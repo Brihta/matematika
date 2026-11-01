@@ -1040,10 +1040,11 @@ const POG = () => S.srv && S.srv.pogum;
 const pogL = () => { const p = POG(); return p ? `${p.t} ${p.op === 'x' ? '×' : '÷'}` : ''; };
 const pogTarget = p => Math.min(Number(p.base_acc) + 10, 95);
 
-function buildAlbum() {
+/* from: sličica je v albumu šele od te sezone naprej (enako kot v bazi). */
+function buildAlbum(season = 1) {
   const pages = [];
   let no = 0;
-  const add = p => { p.stickers.forEach(s => { s.no = ++no; s.page = p.id; s.state = 'none'; }); pages.push(p); };
+  const add = p => { p.stickers = p.stickers.filter(s => !s.from || s.from <= season); p.stickers.forEach(s => { s.no = ++no; s.page = p.id; s.state = 'none'; }); pages.push(p); };
   add({ id: 'post', name: 'Poštevanke',
     get desc() { return 'Sličico dobiš, ko poštevanko obvladaš v Brihtometru: vseh 10 računov vsaj enkrat pravilno, vsaj 20 odgovorov, 90 % pravilnih in 80 % hitreje kot v 3 sekundah. Šteje tipkovnica, tekmovanje in bitka — kviz ne. Zlata: znaš jo tudi 14 dni pozneje. Šteje samo, kar pokažeš v tej sezoni — tudi pri poštevankah, ki si jih ' + g('znal', 'znala') + ' že prej.'; },
     sections: [['x', 'Množenje ×'], ['d', 'Deljenje ÷']],
@@ -1075,7 +1076,9 @@ function buildAlbum() {
     { id: 'z1', label: '3 dni', cond: 'Vadi 3 dni zapored. Vikendi in počitnice niza ne prekinejo.', streak: 3, art: g => frame('#e0574f', ICON.flame('3'), g) },
     { id: 'z2', label: 'Cel teden', cond: 'Vadi 5 dni zapored. Vikendi in počitnice niza ne prekinejo.', streak: 5, art: g => frame('#e06fb4', ICON.flame('5'), g) },
     { id: 'z3', label: '10 dni', cond: 'Vadi 10 dni zapored. Vikendi in počitnice niza ne prekinejo.', streak: 10, art: g => frame('#8a6fe0', ICON.flame('10'), g) },
+    { id: 'z6', from: 2, label: '15 dni', cond: 'Vadi 15 dni zapored. Vikendi in počitnice niza ne prekinejo.', streak: 15, art: g => frame('#3fb8c9', ICON.flame('15'), g) },
     { id: 'z4', label: '20 dni', cond: 'Vadi 20 dni zapored. Vikendi in počitnice niza ne prekinejo.', streak: 20, art: g => frame('#5a8fe0', ICON.flame('20'), g) },
+    { id: 'z7', from: 2, label: '30 dni vadbe', cond: 'Vadi 30 različnih dni (dan šteje, ko imaš vsaj 10 pravilnih).', days: 30, art: g => frame('#7cc35d', ICON.calendar('30'), g) },
     { id: 'z5', label: '50 dni vadbe', cond: 'Vadi 50 različnih dni (dan šteje, ko imaš vsaj 10 pravilnih).', days: 50, art: g => frame('#3f9a8a', ICON.calendar('50'), g) }
   ] });
   /* Pogum (gamifikacija/README.md): trud pri najtežji poštevanki — štejejo tudi napačni odgovori. */
@@ -1099,7 +1102,7 @@ const S = {
   view: 'album', page: 'post', trying: null,
   look: { skin: '#f7d2b4', hair: '#5a3a24', eye: '#4a8a3c', style: 'kratki', form: 'm' },
   equip: {}, active: 'vitez', seasonChar: 'vitez', coins: 0, owned: new Set(),
-  album: buildAlbum()
+  album: Object.assign(buildAlbum(), { season: 1 })
 };
 const $ = id => document.getElementById(id);
 const EQ = () => S.equip[S.active] || (S.equip[S.active] = {});
@@ -1134,6 +1137,7 @@ function vojRank(total) {
 function apply(st) {
   if (!st || st.unreachable) { S.error = 'Album se ni naložil. Preveri internetno povezavo in poskusi znova.'; return render(); }
   S.srv = st; S.error = null;
+  if (S.album.season !== seasonId()) { S.album = buildAlbum(seasonId()); S.album.season = seasonId(); }
   S.coins = st.coins || 0;
   S.owned = new Set(st.items || []);
   { const g = rewardFor('razred'); let seen = true; try { seen = !!localStorage.getItem(gradKey()); } catch (e) {}

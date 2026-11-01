@@ -175,6 +175,8 @@ create table if not exists album_testers (
   student_id uuid primary key references students(id) on delete cascade,
   since      date not null default current_date
 );
+-- Predogled: preizkuševalec z izbrano sezono vidi to sezono, tudi ko teče druga.
+alter table album_testers add column if not exists season smallint references seasons(id);
 
 -- Tekmovanje: vsaka igra prijavljenega učenca. Piše samo add_comp_round, ki
 -- preveri, da je rezultat mogoč. Javna lestvica (scores) ostane, kot je.
@@ -421,13 +423,18 @@ end; $$;
 
 -- Sezona za tega učenca: prava, če teče; sicer za preizkuševalca prva
 -- sezona, ki še ni odprta, z začetkom na dan, ko je postal preizkuševalec.
+-- Preizkuševalec z izbrano sezono (album_testers.season) vidi vedno njo.
 create or replace function public._album_season_for(p_student uuid)
 returns seasons language plpgsql stable security definer set search_path = public as $$
-declare s seasons; v_since date;
+declare s seasons; v_since date; v_season smallint;
 begin
+  select since, season into v_since, v_season from album_testers where student_id = p_student;
+  if v_season is not null then
+    select * into s from seasons where id = v_season;
+    if s.id is not null then s.starts := least(v_since, _album_today()); return s; end if;
+  end if;
   s := _album_season();
   if s.id is not null then return s; end if;
-  select since into v_since from album_testers where student_id = p_student;
   if v_since is null then return s; end if;
   select * into s from seasons
    where (starts is null or starts > _album_today()) and ends >= _album_today()
@@ -1070,6 +1077,11 @@ $$;
 --   insert into album_testers (student_id)
 --   select id from students where lower(username) in ('nik7a', 'lar4')
 --   on conflict do nothing;
+--
+-- Predogled sezone, ki še ni odprta (tudi ko teče druga), od danes naprej:
+--   update album_testers set season = 2, since = current_date
+--    where student_id = (select id from students where lower(username) = 'nik7a');
+-- Nazaj na sezono, ki teče: update album_testers set season = null where …;
 --
 -- Začetek sezone za vse — najprej pobriši, kar so preizkuševalci nabrali
 -- med preizkusom, da vsi začnejo enako:
