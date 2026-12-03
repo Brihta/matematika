@@ -846,7 +846,14 @@ const CHARS = {
                                                                 ['Vajenka', 'Čarovnica', 'Mojstrica urokov', 'Velika čarovnica', 'Zvezdna čarovnica', 'Legendarna čarovnica', 'Velika modrica']], starter: { obleka: 'halja', ozadje: 'travnik' } }
 };
 /* Čini nad 30 so dosegljivi samo v več sezonah z istim likom — nagrada za zvestobo liku. */
-const RANK_AT = [0, 10, 20, 30, 45, 60, 80];
+/* Meje činov (koliko prilepljenih sličic). Lik sezone dobi samo sličice svoje sezone
+   (lik izbere baza po sezoni), zato mora biti najvišji čin dosegljiv v ENI sezoni.
+   Vitez: 1. sezona ima 44 sličic (20 poštevank, 6 zvestoba, 4 pogum, 8 tekmovanje, 6 bitka).
+   Prej je bilo 45/60/80 "več sezon", kar je bilo nedosegljivo (popravek 3. 12. 2026).
+   Velja za vse like. Ko bo znano število sličic 2. sezone (čarovnik), preveri meje in mu
+   po potrebi daj svoje: CHARS.carovnik.rankAt = [...]. */
+const RANK_AT = [0, 10, 20, 30, 36, 40, 44];
+const rankAt = ch => (CHARS[ch] && CHARS[ch].rankAt) || RANK_AT;
 const RANK_COLORS = ['#b07a50', '#b9c2cc', '#5a8fe0', '#f4c542', '#8e44ad', '#e0574f', '#3fb8c9'];
 
 const SLOTS = {
@@ -1106,9 +1113,9 @@ const seasonId = () => S.srv && S.srv.season ? S.srv.season.id : 1;
 const rewardFor = page => Object.keys(ITEMS).find(id => ITEMS[id].reward && ITEMS[id].reward[0] === seasonId() && ITEMS[id].reward[1] === page
   && (!ITEMS[id].char || ITEMS[id].char === S.seasonChar));
 function rankInfo(ch = S.active) {
-  const n = (S.srv && S.srv.ranks && S.srv.ranks[ch]) || 0, r = CHARS[ch].ranks[F() ? 1 : 0], top = RANK_AT.length - 1;
-  let i = 0; while (i < top && n >= RANK_AT[i + 1]) i++;
-  return { n, i, name: r[i], next: r[i + 1], need: i < top ? RANK_AT[i + 1] - n : 0, frac: i < top ? (n - RANK_AT[i]) / (RANK_AT[i + 1] - RANK_AT[i]) : 1 };
+  const n = (S.srv && S.srv.ranks && S.srv.ranks[ch]) || 0, r = CHARS[ch].ranks[F() ? 1 : 0], at = rankAt(ch), top = at.length - 1;
+  let i = 0; while (i < top && n >= at[i + 1]) i++;
+  return { n, i, name: r[i], next: r[i + 1], need: i < top ? at[i + 1] - n : 0, frac: i < top ? (n - at[i]) / (at[i + 1] - at[i]) : 1 };
 }
 
 /* Vojaška služba (supabase_album.sql, razdelek 7): čin po cekinih, zasluženih v službi.
@@ -1205,7 +1212,7 @@ function chevrons(i) {
 function ladder() {
   const r = rankInfo(), names = CHARS[S.active].ranks[F() ? 1 : 0];
   openModal(`<h3>Pot čina: ${cname(S.active)}</h3><p>Vsaka sličica šteje. Čini nad 30 so za tiste, ki pri liku ostanejo več sezon.</p>
-    <div class="checks">${names.map((nm, i) => `<div class="check" style="${i === r.i ? 'outline:2px solid var(--accent)' : ''}"><span>${chevrons(i).replace('class="chev"', 'width="26" height="26"')}</span><div><b>${nm}</b>${i === r.i ? ' · <b style="color:var(--accent)">ti</b>' : ''}<br><small style="color:var(--muted)">${RANK_AT[i]} sličic${i >= 4 ? ' · več sezon · lik dobi sijaj' : ''}</small></div></div>`).join('')}</div>
+    <div class="checks">${names.map((nm, i) => `<div class="check" style="${i === r.i ? 'outline:2px solid var(--accent)' : ''}"><span>${chevrons(i).replace('class="chev"', 'width="26" height="26"')}</span><div><b>${nm}</b>${i === r.i ? ' · <b style="color:var(--accent)">ti</b>' : ''}<br><small style="color:var(--muted)">${rankAt(S.active)[i]} sličic${i >= 4 ? ' · lik dobi sijaj' : ''}</small></div></div>`).join('')}</div>
     <p>Imaš <b>${r.n}</b> ${nSlic(r.n)} s tem likom.</p><div class="btns"><button class="btn btn-main" data-do="close">V redu</button></div>`);
 }
 
