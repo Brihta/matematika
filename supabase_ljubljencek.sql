@@ -258,6 +258,12 @@ create table if not exists student_pets (
 alter table student_pets enable row level security;
 -- oprema iz trgovine (3b): {"glava": "kapa", "vrat": "sal", "obraz": "ocala"}
 alter table student_pets add column if not exists equip jsonb not null default '{}'::jsonb;
+-- Prehod sezone (3. 12. 2026, pet_carry): obdržan ljubljenček se premakne v novo
+-- sezono in raste naprej — since = od kdaj se štejeta trud in mejniki (null =
+-- začetek sezone). Spuščen v divjino dobi released_at: izgine iz zbirke in ne
+-- more biti spremljevalec (vrstica ostane, zato je to mogoče povrniti).
+alter table student_pets add column if not exists since date;
+alter table student_pets add column if not exists released_at timestamptz;
 -- 19. 10. 2026: ježka je zamenjala mucka (pet-art.js riše stare ježke kot mucke)
 update student_pets set species = 'macka' where species = 'jez';
 
@@ -353,16 +359,16 @@ returns json language sql stable security definer set search_path = public as $$
            'season', p.season, 'season_name', se.name,
            'species', p.species, 'name', p.name, 'body', p.body, 'belly', p.belly,
            'eyes', p.eyes, 'pattern', p.pattern, 'equip', p.equip,
-           'stage', _pet_stage(_pet_count(p_student, coalesce(se.starts, _album_today()), least(se.ends, _album_today())),
-                               _pet_effort(p_student, coalesce(se.starts, _album_today()), least(se.ends, _album_today()))))
+           'stage', _pet_stage(_pet_count(p_student, coalesce(p.since, se.starts, _album_today()), least(se.ends, _album_today())),
+                               _pet_effort(p_student, coalesce(p.since, se.starts, _album_today()), least(se.ends, _album_today()))))
     from student_pets p join seasons se on se.id = p.season
-   where p.student_id = p_student and p.season = p_season;
+   where p.student_id = p_student and p.season = p_season and p.released_at is null;
 $$;
 
 -- Vse, kar potrebuje stran ljubljenčka.
 create or replace function public.pet_state(p_student uuid)
 returns json language plpgsql stable security definer set search_path = public as $$
-declare s seasons; v_to date; v_count int; v_effort int;
+declare s seasons; v_to date; v_count int; v_effort int; v_from date;
 begin
   if not exists (select 1 from students where id = p_student) then return null; end if;
   -- zaprto: kot da sezone ni — aplikacija gumba ne pokaže
@@ -371,8 +377,10 @@ begin
   v_to := _album_today();
 
   if s.id is not null then
-    v_count := _pet_count(p_student, s.starts, v_to);
-    v_effort := _pet_effort(p_student, s.starts, v_to);
+    -- obdržan ljubljenček iz prejšnje sezone šteje od svojega začetka (since)
+    v_from := coalesce((select since from student_pets where student_id = p_student and season = s.id), s.starts);
+    v_count := _pet_count(p_student, v_from, v_to);
+    v_effort := _pet_effort(p_student, v_from, v_to);
   end if;
   v_count := coalesce(v_count, 0); v_effort := coalesce(v_effort, 0);
 
@@ -403,19 +411,26 @@ begin
     'milestones', case when s.id is null then '[]'::json else (
        select json_agg(json_build_object(
                 'g', g, 'op', o,
-                'done', _pet_mastered(p_student, g, o, s.starts, v_to),
+                'done', _pet_mastered(p_student, g, o, v_from, v_to),
                 'facts_done', pr.facts_done, 'facts_total', pr.facts_total,
                 'answers', pr.answers, 'correct', pr.correct,
                 'timed', pr.timed, 'fast', pr.fast) order by gi, oi)
          from unnest(array['d10', 'b20', 'pr']) with ordinality g(g, gi),
               unnest(array['p', 'm']) with ordinality o(o, oi),
-              lateral _pet_progress(p_student, g, o, s.starts, v_to) pr) end,
+              lateral _pet_progress(p_student, g, o, v_from, v_to) pr) end,
+    -- nova sezona, ljubljenček iz prejšnje še čaka na odločitev: Obdrži / Spusti (pet_carry)
+    'carry', case when s.id is null
+                    or exists (select 1 from student_pets where student_id = p_student and season = s.id)
+                  then null else (
+       select _pet_json(p_student, p.season) from student_pets p
+        where p.student_id = p_student and p.season < s.id and p.released_at is null
+        order by p.season desc limit 1) end,
     -- zbirka: ljubljenčki preteklih sezon, s stopnjo, ki so jo dosegli
     'collection', coalesce((
        select json_agg(_pet_json(p_student, p.season) order by p.season)
          from student_pets p join seasons se on se.id = p.season
         where p.student_id = p_student and p.season is distinct from s.id
-          and se.starts is not null), '[]'::json)
+          and se.starts is not null and p.released_at is null), '[]'::json)
   );
 end; $$;
 
@@ -425,7 +440,7 @@ create or replace function public.pet_save(
   p_student uuid, p_species text, p_name text,
   p_body text, p_belly text, p_eyes text, p_pattern text)
 returns json language plpgsql security definer set search_path = public as $$
-declare s seasons; v_count int; v_old text; v_name text;
+declare s seasons; v_count int; v_old text; v_name text; v_from date;
 begin
   if not exists (select 1 from students where id = p_student) then return null; end if;
   if not _pet_visible(p_student) then return json_build_object('error', 'ZAPRTO'); end if;
@@ -433,7 +448,8 @@ begin
   if s.id is null then return json_build_object('error', 'NI_SEZONE'); end if;
   perform pg_advisory_xact_lock(hashtext('pet:' || p_student::text));
 
-  v_count := _pet_count(p_student, s.starts, _album_today());
+  v_from := coalesce((select since from student_pets where student_id = p_student and season = s.id), s.starts);
+  v_count := _pet_count(p_student, v_from, _album_today());
   v_name := btrim(regexp_replace(coalesce(p_name, ''), '\s+', ' ', 'g'));
   if length(v_name) > 14 or v_name !~ '^[[:alpha:] ]*$' or _ime_prepovedano(v_name) then
     return json_build_object('error', 'IME');
@@ -446,7 +462,7 @@ begin
 
   select species into v_old from student_pets where student_id = p_student and season = s.id;
   if v_old is not null and v_old <> p_species
-     and _pet_hatched(_pet_effort(p_student, s.starts, _album_today()), v_count) then
+     and _pet_hatched(_pet_effort(p_student, v_from, _album_today()), v_count) then
     return json_build_object('error', 'IZVALJEN');
   end if;
 
@@ -457,6 +473,41 @@ begin
          belly = excluded.belly, eyes = excluded.eyes, pattern = excluded.pattern,
          updated_at = now();
 
+  return pet_state(p_student);
+end; $$;
+
+-- Prehod sezone (3. 12. 2026): ljubljenček iz prejšnje sezone ostane in raste
+-- naprej (p_keep = true: premakne se v to sezono, trud in mejniki se štejejo od
+-- njegovega začetka) ali gre v divjino (false: izgine iz zbirke in kot
+-- spremljevalec; otrok izbere novo jajce). Vrne pet_state ali {"error": ...}.
+create or replace function public.pet_carry(p_student uuid, p_keep boolean)
+returns json language plpgsql security definer set search_path = public as $$
+declare s seasons; v_season smallint; v_since date;
+begin
+  if not exists (select 1 from students where id = p_student) then return null; end if;
+  if not _pet_visible(p_student) then return json_build_object('error', 'ZAPRTO'); end if;
+  if p_keep is null then return json_build_object('error', 'IZBIRA'); end if;
+  s := _album_season_for(p_student);
+  if s.id is null then return json_build_object('error', 'NI_SEZONE'); end if;
+  perform pg_advisory_xact_lock(hashtext('pet:' || p_student::text));
+  if exists (select 1 from student_pets where student_id = p_student and season = s.id) then
+    return json_build_object('error', 'ZE_IMAS');
+  end if;
+  select sp.season, coalesce(sp.since, se.starts) into v_season, v_since
+    from student_pets sp join seasons se on se.id = sp.season
+   where sp.student_id = p_student and sp.season < s.id and sp.released_at is null
+   order by sp.season desc limit 1;
+  if v_season is null then return json_build_object('error', 'NI_LJUBLJENCKA'); end if;
+
+  if p_keep then
+    update student_pets set season = s.id, since = v_since, updated_at = now()
+     where student_id = p_student and season = v_season;
+    update pet_companion set season = s.id where student_id = p_student and season = v_season;
+  else
+    update student_pets set released_at = now(), updated_at = now()
+     where student_id = p_student and season = v_season;
+    delete from pet_companion where student_id = p_student and season = v_season;
+  end if;
   return pet_state(p_student);
 end; $$;
 
@@ -625,8 +676,8 @@ begin
     delete from do20_facts where student_id = v_from;
 
     -- ljubljenčki: če ima ciljni račun v sezoni že svojega, ostane njegov
-    insert into student_pets (student_id, season, species, name, body, belly, eyes, pattern, created_at, updated_at)
-    select v_into, season, species, name, body, belly, eyes, pattern, created_at, updated_at
+    insert into student_pets (student_id, season, species, name, body, belly, eyes, pattern, equip, since, released_at, created_at, updated_at)
+    select v_into, season, species, name, body, belly, eyes, pattern, equip, since, released_at, created_at, updated_at
       from student_pets where student_id = v_from
     on conflict (student_id, season) do nothing;
     delete from student_pets where student_id = v_from;

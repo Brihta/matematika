@@ -73,6 +73,8 @@ h2 { font-size: .74rem; font-weight: 800; letter-spacing: .08em; text-transform:
 .species-btn:disabled { cursor: default; opacity: .45; }
 .pick .species-btn { flex: 1 1 160px; padding: 12px 8px 14px; font-size: 1rem; }
 .pick .species-btn svg { width: 150px; height: 150px; }
+.carry-pet svg { width: 180px; height: 180px; display: block; margin: 0 auto; }
+.carry .species-btn.sure { border-color: #c9584a; background: #fdf0ec; }
 .note { font-size: .8rem; color: var(--muted); font-weight: 600; margin-top: 6px; }
 /* bližnjica v zavihek Moj lik (svet.js) */
 .to-lik { margin-top: 8px; background: none; border: 0; padding: 0; font: 800 .85rem inherit; font-family: inherit; color: var(--forest); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
@@ -207,6 +209,7 @@ async function save(next, okMsg) {
 
 function render() {
   if (!S) return;
+  if (S.carry) return renderCarry();
   if (!draft) return renderPick();
   const count = S.count, stage = S.stage, hatched = !!S.hatched;
   const ef = S.effort || { correct: 0, hatch_at: 40, crack_every: 10, cracks: 0 };
@@ -355,6 +358,34 @@ function milestone(m) {
     : `Še brez vaje · ${m.facts_total} računov`;
   return `<div class="m"><div class="m-ico">${OPS[m.op]}</div><div class="m-body"><div class="m-t">${name}</div><div class="m-s">${sub}</div></div>
     <button class="m-go" data-g="${m.g}" data-op="${m.op}">Vadi</button></div>`;
+}
+
+/* Nova sezona: ljubljenček iz prejšnje čaka na odločitev (pet_carry v bazi).
+   Obdrži = raste naprej z vsem, kar je že dosegel; Spusti = izgine iz zbirke,
+   otrok izbere novo jajce. Spust zahteva drugi klik. */
+function renderCarry() {
+  const c = S.carry, sp = A.SPECIES.find(x => x.id === c.species) || A.SPECIES[0];
+  const name = c.name ? esc(c.name) : sp.name;
+  $('app').innerHTML = `
+    <h1>❄️ Začela se je nova sezona: ${esc(S.season.name)}<small>Kaj bo s tvojim ljubljenčkom iz sezone ${esc(c.season_name)}?</small></h1>
+    <div class="card pick carry" style="margin-top:16px;text-align:center">
+      <div class="carry-pet">${A.draw(c, c.stage)}</div>
+      <div style="font:800 1.2rem system-ui,sans-serif;color:var(--forest)">${name}</div>
+      <div class="note">${esc(A.stageName(c.stage, c.species) || '')}</div>
+      <div class="row" style="margin-top:14px">
+        <button class="species-btn on" data-carry="1">💚 Obdrži ljubljenčka<br><small style="font-weight:600">Ostane s tabo in raste naprej. Vse, kar sta že dosegla, ostane.</small></button>
+        <button class="species-btn" data-carry="0" id="carryGo">🌲 Spusti v divjino<br><small style="font-weight:600">Izbereš novo jajce ali košarico. Ta ljubljenček izgine iz tvoje zbirke.</small></button>
+      </div>
+    </div>`;
+  document.querySelectorAll('[data-carry]').forEach(b => b.addEventListener('click', () => {
+    const keep = b.dataset.carry === '1';
+    if (!keep && !b.classList.contains('sure')) {
+      b.classList.add('sure');
+      b.innerHTML = `🌲 Res? Klikni še enkrat<br><small style="font-weight:600">${name} odide v divjino in ne bo več v tvoji zbirki.</small>`;
+      return;
+    }
+    act('pet_carry', { p_keep: keep }, keep ? `${c.name || sp.name} ostane s tabo! 💚` : 'Ljubljenček je odšel v divjino. Izberi novega! 🌲');
+  }));
 }
 
 function renderPick() {
