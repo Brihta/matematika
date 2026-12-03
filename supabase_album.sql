@@ -762,13 +762,16 @@ begin
    where i.price = 0 and i.season <= s.id and (i.char_id is null or i.char_id = v_char)
   on conflict do nothing;
 
-  -- videz: prvič ustvari, lik oblečen v začetno opremo
+  -- videz: prvič ustvari, lik oblečen v začetno opremo. Ko učenec prvič odpre
+  -- sezono z novim likom (npr. zima: čarovnik), postane ta lik aktiven; stari
+  -- lik ostane v "Moji liki" in lahko kadar koli preklopi nazaj. To se zgodi
+  -- samo enkrat na lik (pozneje ima equip že ključ v_char).
   insert into student_avatar (student_id, active_char) values (p_student, v_char) on conflict do nothing;
   update student_avatar a
      set equip = a.equip || jsonb_build_object(v_char, (
                    select coalesce(jsonb_object_agg(i.slot, i.id), '{}'::jsonb) from items i
                     where i.price = 0 and i.season <= s.id and (i.char_id is null or i.char_id = v_char))),
-         active_char = coalesce(a.active_char, v_char)
+         active_char = v_char
    where a.student_id = p_student and not (a.equip ? v_char);
 
   select * into c from _album_comp(p_student, s.starts, v_to);
