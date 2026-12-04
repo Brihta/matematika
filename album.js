@@ -43,6 +43,22 @@
   .al-note-box p { margin: 0 0 10px; line-height: 1.45; color: #4a4152; }
   .al-note-box button { margin-top: 6px; background: #f08c2e; color: #fff; border: 0; border-radius: 999px; padding: 10px 28px;
     font: 800 1rem inherit; font-family: inherit; cursor: pointer; }
+  /* Zaslon ob koncu sezone (lik.html: recapHtml) */
+  .al-rc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 4px 0 12px; }
+  .al-rc-grid div { background: #fff; border: 1px solid #f0d9b5; border-radius: 14px; padding: 8px 6px; }
+  .al-rc-grid b { display: block; font-size: 1.6rem; line-height: 1.1; color: #c25e00; }
+  .al-rc-grid b span { font-size: .95rem; color: #7a7184; }
+  .al-rc-grid small { color: #7a7184; font-weight: 700; font-size: .78rem; }
+  .al-rc-rank { display: flex; align-items: center; gap: 10px; text-align: left; background: #f3ecff; border-radius: 14px; padding: 6px 12px 6px 6px; margin-bottom: 10px; }
+  .al-rc-rank .pic { width: 46px; height: 46px; border-radius: 50%; overflow: hidden; background: #f6dcbc; flex: 0 0 auto; }
+  .al-rc-rank small { display: block; color: #7a7184; font-weight: 700; font-size: .78rem; }
+  .al-rc-rank b { font-size: 1.1rem; color: #5b3fb0; }
+  .al-rc-h { margin: 0 0 6px !important; font-weight: 800; color: #2b2233 !important; }
+  .al-rc-items { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 10px; }
+  .al-rc-item { width: 76px; }
+  .al-rc-item .pic { width: 64px; height: 64px; margin: 0 auto 2px; border-radius: 12px; overflow: hidden; background: radial-gradient(circle at 50% 40%, #fff6ea, #f6dcbc); }
+  .al-rc-item svg, .al-rc-rank svg { width: 100%; height: 100%; display: block; }
+  .al-rc-item small { display: block; font-size: .72rem; font-weight: 700; color: #4a4152; line-height: 1.2; }
   .al-note-box button.later { background: none; color: #7a7184; padding: 6px 12px; font-weight: 700; font-size: .9rem; }
   @media (max-width: 600px) { .al-buddy.on { display: none; } }   /* na telefonu bi prekril namig pod tipkovnico */
   @media (max-width: 700px) { .al-buddy { width: 84px; height: 84px; } }
@@ -165,6 +181,21 @@
           + `<p>Zato smo ti vrnili <b>${n} ${coin}</b>${what ? ` za ${what}` : ''}.</p>`;
       }
     },
+    /* Konec jeseni (supabase_konec_sezone.sql): povzetek sezone, ko jesen ni več aktivna.
+       Kdor jeseni ni prilepil nobene sličice, ga ne vidi. */
+    'konec-jeseni-2026': {
+      when() {
+        if (!state || !ready() || (state.season && state.season.id === 1)) return 'wait';
+        if (recap === undefined) {
+          recap = null;
+          supabaseRPC('album_recap', { p_student: profile.id, p_season: 1 }).then(r => { recap = r || false; }, () => { recap = false; });
+        }
+        if (recap === null) return 'wait';
+        return recap && recap.have > 0 ? 'show' : 'skip';
+      },
+      html: () => W().recapHtml(recap),
+      go: { label: 'Naprej ❄️', tab: 'lik' }
+    },
     /* Ob odprtju ljubljenčka za vse (supabase_ljubljencek_obvestilo.sql).
        Počaka, da pet.js naloži stanje; kdor si ga je medtem že izbral,
        obvestila ne vidi. */
@@ -180,7 +211,7 @@
       go: { label: 'Izberi ljubljenčka', tab: 'pet' }
     }
   };
-  let noticesChecked = false;
+  let noticesChecked = false, recap;   // recap: undefined = ne vem, null = nalagam, false = ni
   const notices = [];
   async function checkNotices() {
     if (noticesChecked || !isPupil()) return;

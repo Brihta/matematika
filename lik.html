@@ -1346,6 +1346,26 @@ function nextSeason() {
   }
   return null;
 }
+/* Zaslon ob koncu sezone (album.js, obvestilo konec-jeseni-2026): r = album_recap (supabase_konec_sezone.sql). */
+function recapHtml(r) {
+  const cur = SEASONS[r.season] || {}, nx = SEASONS[r.season + 1], ch = r.char && CHARS[r.char] ? r.char : 'vitez';
+  const tile = (n, t) => `<div><b>${n}</b><small>${t}</small></div>`;
+  const pics = (r.rewards || []).filter(id => ITEMS[id]).map(id => `<div class="al-rc-item"><div class="pic">${itemPic(id, S.equip[ITEMS[id].char || ch] || {})}</div><small>${ITEMS[id].name}</small></div>`).join('');
+  const face = hero(S.look, S.equip[ch] || {}, '150 40 212 212', true);
+  let next = '';
+  if (nx) {
+    const now = S.srv && S.srv.season && S.srv.season.id === r.season + 1;
+    const st = nx.starts ? new Date(nx.starts + 'T00:00:00') : null;
+    next = now ? `Zdaj se začne ${nx.name.toLowerCase()} ${nx.ico}: ${nx.news}.`
+      : st ? `${DNEVI[st.getDay()].replace(/^v /, 'V ')}, ${datum(st)}, se začne ${nx.name.toLowerCase()} ${nx.ico}: ${nx.news}.` : '';
+  }
+  return `<div class="ico">${cur.ico || '⭐'}</div><h3>${r.name || 'Sezona'} je končana!</h3>`
+    + `<p>Takole si ${F() ? 'zbirala' : 'zbiral'} to ${(r.name || '').toLowerCase() === 'jesen' ? 'jesen' : 'sezono'}:</p>`
+    + `<div class="al-rc-grid">${tile(`${r.have}<span> / ${r.total}</span>`, 'sličice')}${tile(r.gold, 'zlate')}${tile(r.earned, 'zasluženi cekini')}${tile((r.pages || []).length, 'polne strani')}</div>`
+    + `<div class="al-rc-rank"><div class="pic">${face}</div><div><small>${cname(ch)} · čin</small><b>${rankInfo(ch).name}</b></div></div>`
+    + (pics ? `<p class="al-rc-h">Tvoje nagrade</p><div class="al-rc-items">${pics}</div>` : '')
+    + `<p>${next} Lik, oprema in cekini ostanejo tvoji.</p>`;
+}
 const MESECI = ['januarja', 'februarja', 'marca', 'aprila', 'maja', 'junija', 'julija', 'avgusta', 'septembra', 'oktobra', 'novembra', 'decembra'];
 const DNEVI = ['v nedeljo', 'v ponedeljek', 'v torek', 'v sredo', 'v četrtek', 'v petek', 'v soboto'];
 const datum = d => `${d.getDate()}. ${MESECI[d.getMonth()]}`;
