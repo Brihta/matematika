@@ -449,7 +449,7 @@ function armor(plate, tabard, trim) {
    robom in zvezdasto zaponko (kamen: pozneje barva hiše), zlat pas z vozlom
    in dolgima koncema, usnjena torbica, copati z zavihano konico. Čarovnik
    lebdi (ITEMS …float, hero). */
-function robe(col, trim = '#f1c40f', gem = '#4fd1c5') {
+function robe(col, trim = '#f1c40f', gem = '#4fd1c5', deco = trim, glint = '#fff6b0') {   // deco: zvezde, luna, zaponka
   const dk = shade(col);
   const edge = 'M158 306 Q176 316 196 310 C218 304 240 294 256 280 C272 294 294 304 316 310 Q336 316 354 306';
   return part('M190 270 C180 234 210 216 256 216 C302 216 332 234 322 270 Q256 290 190 270 Z', col, { shadow: 'M290 210 L330 210 L330 290 L290 290 Z', w: 5 })   // kapuca
@@ -458,8 +458,8 @@ function robe(col, trim = '#f1c40f', gem = '#4fd1c5') {
     + part('M212 250 Q256 240 300 250 L320 330 L364 466 Q256 486 148 466 L192 330 Z', col,
            { shadow: 'M284 240 Q320 340 318 490 L400 490 L400 240 Z', hi: 'M210 300 L222 300 L184 450 L170 448 Z M248 360 L256 360 L254 470 L244 470 Z' })
     + part('M152 452 Q256 472 360 452 L364 466 Q256 486 148 466 Z', trim, { w: 4 })
-    + star(206, 404, 7, trim) + star(186, 440, 6, trim) + star(296, 446, 6, trim)
-    + `<path d="M318 404 a19 19 0 1 0 19 26 a15 15 0 1 1 -19 -26 Z" fill="${trim}" stroke="${OL}" stroke-width="2.5"/>`   // luna
+    + star(206, 404, 7, deco) + star(186, 440, 6, deco) + star(296, 446, 6, deco)
+    + `<path d="M318 404 a19 19 0 1 0 19 26 a15 15 0 1 1 -19 -26 Z" fill="${deco}" stroke="${OL}" stroke-width="2.5"/>`   // luna
     // široki zvonasti rokavi (zgornji del skrije ogrinjalce)
     + part('M214 254 C192 262 180 294 170 326 L138 372 Q178 388 218 370 L220 318 Z', col, { shadow: 'M130 340 L230 330 L230 400 L130 400 Z' })
     + part('M298 254 C320 262 332 294 342 326 L374 372 Q334 388 294 370 L292 318 Z', col, { shadow: 'M300 240 L390 240 L390 400 L330 400 Q330 300 300 240 Z' })
@@ -476,11 +476,11 @@ function robe(col, trim = '#f1c40f', gem = '#4fd1c5') {
     + part('M204 246 Q256 232 308 246 C334 258 352 284 354 306 Q336 316 316 308 C294 304 272 294 256 280 C240 294 218 304 196 310 Q176 316 158 306 C160 284 178 258 204 246 Z', col,
            { shadow: 'M290 236 C330 256 360 290 360 316 L360 236 Z', hi: 'M196 264 Q212 254 230 250 Q208 266 190 288 Z' })
     + line(edge, 10) + line(edge, 5, trim)
-    + star(256, 278, 17, trim, 3) + `<circle cx="256" cy="278" r="7" fill="${gem}" stroke="${OL}" stroke-width="2.5"/><circle cx="254" cy="276" r="2.2" fill="#fff"/>`
+    + star(256, 278, 17, deco, 3) + `<circle cx="256" cy="278" r="7" fill="${gem}" stroke="${OL}" stroke-width="2.5"/><circle cx="254" cy="276" r="2.2" fill="#fff"/>`
     // copati z zavihano konico
     + part('M210 464 L250 466 L250 478 Q228 486 206 480 Q188 478 188 464 Q194 474 210 472 Z', dk, { w: 3.5 }) + line('M214 474 Q226 480 240 474', 3, trim)
     + part('M302 464 L262 466 L262 478 Q284 486 306 480 Q324 478 324 464 Q318 474 302 472 Z', dk, { w: 3.5 }) + line('M298 474 Q286 480 272 474', 3, trim)
-    + sparkle(150, 448, 8) + sparkle(370, 432, 6) + sparkle(342, 478, 5) + sparkle(168, 480, 4);
+    + sparkle(150, 448, 8, glint) + sparkle(370, 432, 6, glint) + sparkle(342, 478, 5, glint) + sparkle(168, 480, 4, glint);
 }
 function helmet(plume) {
   return part('M256 50 C250 20 280 2 320 10 C300 16 290 26 300 40 C284 36 270 44 266 52 Z', plume, { shadow: 'M280 20 L330 20 L330 50 L280 50 Z', w: 4 })
@@ -925,7 +925,7 @@ const ITEMS = {
   'ogrinjalo-mascevalca': { slot: 'hrbet', char: 'vitez', season: 1, name: 'Ogrinjalo maščevalca', rarity: 'epski', price: 350, draw: avengerCape, front: avengerFur },
   'plasc-zima': { slot: 'hrbet', char: 'vitez', season: 2, name: 'Zimski plašč', rarity: 'nagrada', reward: [2, 'post'], draw: () => cape('#e9eef5', '#ffffff') },
   halja:        { slot: 'obleka', char: 'carovnik', season: 2, name: 'Čarovniška halja', acc: 'Čarovniško haljo', rarity: 'navaden', price: 0, robe: true, long: true, float: true, draw: () => robe('#5a4fc0') },
-  'halja-noc':  { slot: 'obleka', char: 'carovnik', season: 2, name: 'Nočna halja', acc: 'Nočno haljo', rarity: 'nagrada', reward: [2, 'bit'], robe: true, long: true, float: true, draw: () => robe('#2f2a6e', '#9fd8ff', '#ff7fb0') },
+  'halja-noc':  { slot: 'obleka', char: 'carovnik', season: 2, name: 'Nočna halja', acc: 'Nočno haljo', rarity: 'nagrada', reward: [2, 'bit'], robe: true, long: true, float: true, draw: () => robe('#33357f', '#a8d8ff', '#ff7fb0', '#eef2f8', '#cfe6ff') },   // po zasnovi gamifikacija/carovnik-nocna-zasnova-chatgpt.webp
   klobuk:       { slot: 'glava', char: 'carovnik', season: 2, name: 'Čarovniški klobuk', rarity: 'navaden', price: 100, draw: () => wizHat('#5a4fc0', '#f1c40f') },
   'klobuk-noc': { slot: 'glava', char: 'carovnik', season: 2, name: 'Zvezdni klobuk', rarity: 'nagrada', reward: [2, 'tek'], draw: () => wizHat('#2f2a6e', '#7fe0ff') },
   palica:       { slot: 'v-roki', char: 'carovnik', season: 2, name: 'Čarobna palica', acc: 'Čarobno palico', rarity: 'nagrada', reward: [2, 'post'], draw: () => `<g transform="translate(-6 -12)"><circle cx="368" cy="116" r="44" fill="#9ff0ff" opacity=".25"/>`
