@@ -443,14 +443,33 @@ function armor(plate, tabard, trim) {
     + part('M314 246 C340 246 350 274 342 294 Q316 300 290 282 C286 262 298 248 314 246 Z', plate, { shadow: 'M300 236 L360 236 L360 310 L320 310 Z' })
     + line('M174 284 Q196 290 218 276', 3) + line('M338 284 Q316 290 294 276', 3);
 }
-function robe(col) {
-  return part('M204 250 Q256 236 308 250 L322 330 L344 456 Q256 472 168 456 L190 330 Z', col, { shadow: 'M280 230 Q310 340 300 480 L380 480 L380 230 Z', hi: 'M214 262 L226 262 L206 440 L192 440 Z' })
-    + part('M170 444 Q256 460 342 444 L344 456 Q256 472 168 456 Z', '#f1c40f', { w: 4 }) + line('M256 262 L256 462', 3)
-    + part('M228 246 Q256 270 284 246 L290 258 Q256 286 222 258 Z', '#f1c40f', { w: 4 }) + line('M204 330 Q256 346 308 330', 6, '#f1c40f')
-    + star(222, 392, 9, '#ffe27a') + star(292, 372, 7, '#ffe27a') + star(270, 420, 6, '#ffe27a') + star(232, 302, 5, '#ffe27a')
-    + part('M214 254 C190 258 180 290 172 330 L156 366 Q182 380 210 366 L210 320 Z', col, { shadow: 'M140 340 L220 340 L220 400 L140 400 Z' })
-    + part('M298 254 C322 258 332 290 340 330 L356 366 Q330 380 302 366 L302 320 Z', col, { shadow: 'M300 240 L380 240 L380 400 L330 400 Q330 300 300 240 Z' })
-    + part('M158 360 Q182 374 210 362 L210 370 Q182 384 156 368 Z', '#f1c40f', { w: 4 }) + part('M354 360 Q330 374 302 362 L302 370 Q330 384 356 368 Z', '#f1c40f', { w: 4 });
+/* Čarovniška halja (4. 12. 2026): lastna postava, ne vitezova v drugem plašču —
+   dolga halja do tal (nog in škornjev ni), široki zvonasti rokavi, kapuca na
+   hrbtu, ogrinjalce z zvezdasto zaponko (kamen: pozneje barva hiše), pas s
+   torbico, copati z zavihano konico. Čarovnik lebdi (ITEMS …float, hero). */
+function robe(col, trim = '#f1c40f', gem = '#4fd1c5') {
+  const dk = shade(col);
+  return part('M178 268 C166 222 204 200 256 200 C308 200 346 222 334 268 Q256 290 178 268 Z', dk, { w: 5 })            // kapuca na hrbtu
+    + part('M196 262 C192 232 220 218 256 218 C292 218 320 232 316 262 Q256 278 196 262 Z', shade(dk), { w: 3 })
+    + part('M206 250 Q256 238 306 250 L326 330 L370 462 Q256 484 142 462 L186 330 Z', col,
+           { shadow: 'M282 236 Q318 340 316 490 L400 490 L400 236 Z', hi: 'M214 266 L226 266 L188 446 L172 444 Z' })
+    + part('M146 450 Q256 470 366 450 L370 462 Q256 484 142 462 Z', trim, { w: 4 })
+    + part('M248 300 L264 300 L270 470 L242 470 Z', light(col), { w: 3 })
+    + star(204, 420, 8, '#ffe27a') + star(312, 404, 6, '#ffe27a') + star(286, 446, 5, '#ffe27a')
+    + `<path d="M222 372 a14 14 0 1 0 12 22 a11 11 0 1 1 -12 -22 Z" fill="#ffe27a" stroke="${OL}" stroke-width="2.5"/>`
+    + part('M188 322 Q256 338 324 322 L327 340 Q256 356 185 340 Z', trim, { w: 4 })                                 // pas
+    + part('M268 338 L282 340 L286 386 L274 392 Z', trim, { w: 3 }) + part('M282 338 L294 336 L304 378 L292 382 Z', trim, { w: 3 })
+    + part('M206 344 L238 348 L236 380 Q222 388 206 380 Z', '#9a6a3c', { w: 3.5 }) + line('M206 356 L237 360', 2.5)   // torbica
+    + part('M198 248 Q256 228 314 248 L334 296 Q256 318 178 296 Z', dk, { shadow: 'M286 230 L340 300 L340 230 Z' })  // ogrinjalce
+    + part('M180 288 Q256 310 332 288 L334 298 Q256 320 178 298 Z', trim, { w: 3 })
+    + star(256, 266, 15, trim, 3) + `<circle cx="256" cy="266" r="6" fill="${gem}" stroke="${OL}" stroke-width="2.5"/>`
+    + part('M212 254 C186 262 178 296 172 324 L146 390 Q180 404 216 386 L216 318 Z', col, { shadow: 'M130 350 L230 340 L230 410 L130 410 Z' })
+    + part('M300 254 C326 262 334 296 340 324 L366 390 Q332 404 296 386 L296 318 Z', col, { shadow: 'M300 240 L390 240 L390 410 L340 410 Q336 300 300 240 Z' })
+    + part('M146 380 Q180 394 216 378 L216 388 Q180 404 144 390 Z', trim, { w: 3.5 })
+    + part('M366 380 Q332 394 296 378 L296 388 Q332 404 368 390 Z', trim, { w: 3.5 })
+    + part('M212 462 L250 464 L250 476 Q226 482 204 476 Q190 474 192 462 Q196 470 212 470 Z', dk, { w: 3.5 })        // copati
+    + part('M300 462 L262 464 L262 476 Q286 482 308 476 Q322 474 320 462 Q316 470 300 470 Z', dk, { w: 3.5 })
+    + sparkle(150, 440, 8) + sparkle(372, 424, 6) + sparkle(340, 470, 5);
 }
 function helmet(plume) {
   return part('M256 50 C250 20 280 2 320 10 C300 16 290 26 300 40 C284 36 270 44 266 52 Z', plume, { shadow: 'M280 20 L330 20 L330 50 L280 50 Z', w: 4 })
@@ -894,8 +913,8 @@ const ITEMS = {
   'plasc-kralj':{ slot: 'hrbet', char: 'vitez', season: 1, name: 'Kraljevi plašč', rarity: 'epski', price: 300, draw: () => cape('#6a4fc0', '#f4c542') },
   'ogrinjalo-mascevalca': { slot: 'hrbet', char: 'vitez', season: 1, name: 'Ogrinjalo maščevalca', rarity: 'epski', price: 350, draw: avengerCape, front: avengerFur },
   'plasc-zima': { slot: 'hrbet', char: 'vitez', season: 2, name: 'Zimski plašč', rarity: 'nagrada', reward: [2, 'post'], draw: () => cape('#e9eef5', '#ffffff') },
-  halja:        { slot: 'obleka', char: 'carovnik', season: 2, name: 'Čarovniška halja', acc: 'Čarovniško haljo', rarity: 'navaden', price: 0, robe: true, pants: '#3a3550', boots: '#4a3060', draw: () => robe('#5a4fc0') },
-  'halja-noc':  { slot: 'obleka', char: 'carovnik', season: 2, name: 'Nočna halja', acc: 'Nočno haljo', rarity: 'nagrada', reward: [2, 'bit'], robe: true, pants: '#2a2550', boots: '#2a2040', draw: () => robe('#2f2a6e') },
+  halja:        { slot: 'obleka', char: 'carovnik', season: 2, name: 'Čarovniška halja', acc: 'Čarovniško haljo', rarity: 'navaden', price: 0, robe: true, long: true, float: true, draw: () => robe('#5a4fc0') },
+  'halja-noc':  { slot: 'obleka', char: 'carovnik', season: 2, name: 'Nočna halja', acc: 'Nočno haljo', rarity: 'nagrada', reward: [2, 'bit'], robe: true, long: true, float: true, draw: () => robe('#2f2a6e', '#9fd8ff', '#ff7fb0') },
   klobuk:       { slot: 'glava', char: 'carovnik', season: 2, name: 'Čarovniški klobuk', rarity: 'navaden', price: 100, draw: () => wizHat('#5a4fc0', '#f1c40f') },
   'klobuk-noc': { slot: 'glava', char: 'carovnik', season: 2, name: 'Zvezdni klobuk', rarity: 'nagrada', reward: [2, 'tek'], draw: () => wizHat('#2f2a6e', '#7fe0ff') },
   palica:       { slot: 'v-roki', char: 'carovnik', season: 2, name: 'Čarobna palica', acc: 'Čarobno palico', rarity: 'nagrada', reward: [2, 'post'], draw: () => `<g transform="translate(-6 -12)"><circle cx="368" cy="116" r="44" fill="#9ff0ff" opacity=".25"/>`
@@ -931,10 +950,13 @@ function hero(look, eq, viewBox = '0 0 512 512', noBg, pet = PET_COMP) {
   const it = s => eq[s] ? ITEMS[eq[s]] : null;
   const out = it('obleka') || ITEMS.oproda, hat = it('glava'), hide = (hat && hat.hidesHair) || out.hidesHair;
   let s = !noBg && it('ozadje') ? it('ozadje').draw() : '';
-  s += `<ellipse cx="256" cy="480" rx="112" ry="14" fill="rgba(60,30,40,.18)"/>`;
+  /* Čarovnik (float) lebdi: manjša senca, čarobni sij na tleh, lik dvignjen. */
+  s += out.float
+    ? `<ellipse cx="256" cy="486" rx="80" ry="10" fill="rgba(60,30,40,.14)"/><ellipse cx="256" cy="484" rx="96" ry="14" fill="#9ff0ff" opacity=".25"/><g transform="translate(0 -18)">`
+    : `<ellipse cx="256" cy="480" rx="112" ry="14" fill="rgba(60,30,40,.18)"/>`;
   if (it('hrbet')) s += it('hrbet').draw();
   if (!hide) s += hairBack(look);
-  s += legs(out.pants, out.boots);
+  if (!out.long) s += legs(out.pants, out.boots);   // dolga halja skrije noge
   const pose = it('v-roki') && POSES[it('v-roki').pose];
   if (!out.robe) s += arms(out.sleeve, out.cuff, pose);
   s += out.draw();
@@ -958,6 +980,7 @@ function hero(look, eq, viewBox = '0 0 512 512', noBg, pet = PET_COMP) {
   if (it('v-roki')) s += it('v-roki').draw();
   s += hand(186, 374, look.skin, true) + hand(pose ? pose.hand[0] : 326, pose ? pose.hand[1] : 374, look.skin, false);
   if (it('scit')) s += it('scit').draw();
+  if (out.float) s += '</g>';   // ljubljenček in spremljevalec ostaneta na tleh
   /* Ljubljenček iz Do 20 (pet.js, supabase_ljubljencek.sql) stoji na mestu
      spremljevalca iz trgovine — razen ko otrok v trgovini preizkuša
      spremljevalca (__item), da ga sploh vidi. */
