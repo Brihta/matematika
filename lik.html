@@ -443,33 +443,44 @@ function armor(plate, tabard, trim) {
     + part('M314 246 C340 246 350 274 342 294 Q316 300 290 282 C286 262 298 248 314 246 Z', plate, { shadow: 'M300 236 L360 236 L360 310 L320 310 Z' })
     + line('M174 284 Q196 290 218 276', 3) + line('M338 284 Q316 290 294 276', 3);
 }
-/* Čarovniška halja (4. 12. 2026): lastna postava, ne vitezova v drugem plašču —
-   dolga halja do tal (nog in škornjev ni), široki zvonasti rokavi, kapuca na
-   hrbtu, ogrinjalce z zvezdasto zaponko (kamen: pozneje barva hiše), pas s
-   torbico, copati z zavihano konico. Čarovnik lebdi (ITEMS …float, hero). */
+/* Čarovniška halja (4. 12. 2026, po zasnovi iz ChatGPT: gamifikacija/carovnik-zasnova-chatgpt.webp):
+   lastna postava, ne vitezova v drugem plašču — dolga halja do tal (nog ni),
+   široki zvonasti rokavi, kapuca okoli vratu, široko ogrinjalce z zlatim
+   robom in zvezdasto zaponko (kamen: pozneje barva hiše), zlat pas z vozlom
+   in dolgima koncema, usnjena torbica, copati z zavihano konico. Čarovnik
+   lebdi (ITEMS …float, hero). */
 function robe(col, trim = '#f1c40f', gem = '#4fd1c5') {
   const dk = shade(col);
-  return part('M178 268 C166 222 204 200 256 200 C308 200 346 222 334 268 Q256 290 178 268 Z', dk, { w: 5 })            // kapuca na hrbtu
-    + part('M196 262 C192 232 220 218 256 218 C292 218 320 232 316 262 Q256 278 196 262 Z', shade(dk), { w: 3 })
-    + part('M206 250 Q256 238 306 250 L326 330 L370 462 Q256 484 142 462 L186 330 Z', col,
-           { shadow: 'M282 236 Q318 340 316 490 L400 490 L400 236 Z', hi: 'M214 266 L226 266 L188 446 L172 444 Z' })
-    + part('M146 450 Q256 470 366 450 L370 462 Q256 484 142 462 Z', trim, { w: 4 })
-    + part('M248 300 L264 300 L270 470 L242 470 Z', light(col), { w: 3 })
-    + star(204, 420, 8, '#ffe27a') + star(312, 404, 6, '#ffe27a') + star(286, 446, 5, '#ffe27a')
-    + `<path d="M222 372 a14 14 0 1 0 12 22 a11 11 0 1 1 -12 -22 Z" fill="#ffe27a" stroke="${OL}" stroke-width="2.5"/>`
-    + part('M188 322 Q256 338 324 322 L327 340 Q256 356 185 340 Z', trim, { w: 4 })                                 // pas
-    + part('M268 338 L282 340 L286 386 L274 392 Z', trim, { w: 3 }) + part('M282 338 L294 336 L304 378 L292 382 Z', trim, { w: 3 })
-    + part('M206 344 L238 348 L236 380 Q222 388 206 380 Z', '#9a6a3c', { w: 3.5 }) + line('M206 356 L237 360', 2.5)   // torbica
-    + part('M198 248 Q256 228 314 248 L334 296 Q256 318 178 296 Z', dk, { shadow: 'M286 230 L340 300 L340 230 Z' })  // ogrinjalce
-    + part('M180 288 Q256 310 332 288 L334 298 Q256 320 178 298 Z', trim, { w: 3 })
-    + star(256, 266, 15, trim, 3) + `<circle cx="256" cy="266" r="6" fill="${gem}" stroke="${OL}" stroke-width="2.5"/>`
-    + part('M212 254 C186 262 178 296 172 324 L146 390 Q180 404 216 386 L216 318 Z', col, { shadow: 'M130 350 L230 340 L230 410 L130 410 Z' })
-    + part('M300 254 C326 262 334 296 340 324 L366 390 Q332 404 296 386 L296 318 Z', col, { shadow: 'M300 240 L390 240 L390 410 L340 410 Q336 300 300 240 Z' })
-    + part('M146 380 Q180 394 216 378 L216 388 Q180 404 144 390 Z', trim, { w: 3.5 })
-    + part('M366 380 Q332 394 296 378 L296 388 Q332 404 368 390 Z', trim, { w: 3.5 })
-    + part('M212 462 L250 464 L250 476 Q226 482 204 476 Q190 474 192 462 Q196 470 212 470 Z', dk, { w: 3.5 })        // copati
-    + part('M300 462 L262 464 L262 476 Q286 482 308 476 Q322 474 320 462 Q316 470 300 470 Z', dk, { w: 3.5 })
-    + sparkle(150, 440, 8) + sparkle(372, 424, 6) + sparkle(340, 470, 5);
+  const edge = 'M158 306 Q176 316 196 310 C218 304 240 294 256 280 C272 294 294 304 316 310 Q336 316 354 306';
+  return part('M190 270 C180 234 210 216 256 216 C302 216 332 234 322 270 Q256 290 190 270 Z', col, { shadow: 'M290 210 L330 210 L330 290 L290 290 Z', w: 5 })   // kapuca
+    + part('M206 262 C204 238 226 228 256 228 C286 228 308 238 306 262 Q256 276 206 262 Z', shade(dk), { w: 3 })
+    // halja: razširjena do tal
+    + part('M212 250 Q256 240 300 250 L320 330 L364 466 Q256 486 148 466 L192 330 Z', col,
+           { shadow: 'M284 240 Q320 340 318 490 L400 490 L400 240 Z', hi: 'M210 300 L222 300 L184 450 L170 448 Z M248 360 L256 360 L254 470 L244 470 Z' })
+    + part('M152 452 Q256 472 360 452 L364 466 Q256 486 148 466 Z', trim, { w: 4 })
+    + star(206, 404, 7, trim) + star(186, 440, 6, trim) + star(296, 446, 6, trim)
+    + `<path d="M318 404 a19 19 0 1 0 19 26 a15 15 0 1 1 -19 -26 Z" fill="${trim}" stroke="${OL}" stroke-width="2.5"/>`   // luna
+    // široki zvonasti rokavi (zgornji del skrije ogrinjalce)
+    + part('M214 254 C192 262 180 294 170 326 L138 372 Q178 388 218 370 L220 318 Z', col, { shadow: 'M130 340 L230 330 L230 400 L130 400 Z' })
+    + part('M298 254 C320 262 332 294 342 326 L374 372 Q334 388 294 370 L292 318 Z', col, { shadow: 'M300 240 L390 240 L390 400 L330 400 Q330 300 300 240 Z' })
+    + part('M138 372 Q178 388 218 370 L218 381 Q178 400 136 384 Z', trim, { w: 3.5 })
+    + part('M374 372 Q334 388 294 370 L294 381 Q334 400 376 384 Z', trim, { w: 3.5 })
+    // pas z vozlom in dolgima koncema, torbica
+    + part('M194 322 Q256 336 318 322 L321 340 Q256 354 191 340 Z', trim, { w: 4 })
+    + part('M262 340 L280 342 L282 420 L271 411 L262 418 Z', trim, { w: 3 }) + part('M280 342 L294 340 L302 400 L292 394 L286 402 Z', trim, { w: 3 })
+    + part('M264 326 L288 326 L290 346 L262 346 Z', trim, { w: 3.5 })
+    + line('M214 338 L222 346', 3, '#6b4425')
+    + part('M204 346 L240 348 L238 384 Q222 392 204 384 Z', '#9a6a3c', { shadow: 'M224 346 L244 346 L244 392 L224 392 Z', w: 3.5 })
+    + part('M202 344 L242 346 L241 362 Q222 370 203 362 Z', '#8a5a30', { w: 3 }) + `<circle cx="222" cy="364" r="3.5" fill="${trim}" stroke="${OL}" stroke-width="2"/>`
+    // široko ogrinjalce z zlatim robom in zvezdasto zaponko
+    + part('M204 246 Q256 232 308 246 C334 258 352 284 354 306 Q336 316 316 308 C294 304 272 294 256 280 C240 294 218 304 196 310 Q176 316 158 306 C160 284 178 258 204 246 Z', col,
+           { shadow: 'M290 236 C330 256 360 290 360 316 L360 236 Z', hi: 'M196 264 Q212 254 230 250 Q208 266 190 288 Z' })
+    + line(edge, 10) + line(edge, 5, trim)
+    + star(256, 278, 17, trim, 3) + `<circle cx="256" cy="278" r="7" fill="${gem}" stroke="${OL}" stroke-width="2.5"/><circle cx="254" cy="276" r="2.2" fill="#fff"/>`
+    // copati z zavihano konico
+    + part('M210 464 L250 466 L250 478 Q228 486 206 480 Q188 478 188 464 Q194 474 210 472 Z', dk, { w: 3.5 }) + line('M214 474 Q226 480 240 474', 3, trim)
+    + part('M302 464 L262 466 L262 478 Q284 486 306 480 Q324 478 324 464 Q318 474 302 472 Z', dk, { w: 3.5 }) + line('M298 474 Q286 480 272 474', 3, trim)
+    + sparkle(150, 448, 8) + sparkle(370, 432, 6) + sparkle(342, 478, 5) + sparkle(168, 480, 4);
 }
 function helmet(plume) {
   return part('M256 50 C250 20 280 2 320 10 C300 16 290 26 300 40 C284 36 270 44 266 52 Z', plume, { shadow: 'M280 20 L330 20 L330 50 L280 50 Z', w: 4 })
