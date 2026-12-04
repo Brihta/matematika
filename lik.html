@@ -599,10 +599,40 @@ function flail() {
     + `<circle cx="366" cy="179" r="6" fill="none" stroke="${OL}" stroke-width="3.5"/>`
     + part('M309 414 L328 418 L325 434 L306 430 Z', STEEL, { w: 3.5 });
 }
-function wizHat(col, band) {
-  return part('M128 92 C128 74 384 74 384 92 C384 110 128 110 128 92 Z', shade(col), { w: 5 })
-    + part('M190 88 C204 54 226 22 262 8 C286 0 312 4 326 20 C300 18 286 30 292 50 C298 66 312 78 322 88 Z', col, { shadow: 'M270 0 C300 40 300 70 330 100 L400 100 L400 0 Z', hi: 'M210 70 Q226 40 246 24 Q232 50 222 80 Z' })
-    + part('M192 80 Q256 96 320 80 L322 92 Q256 108 190 92 Z', band, { w: 4 }) + star(256, 60, 12, '#ffe27a') + sparkle(330, 34, 7) + sparkle(178, 50, 5);
+/* Čarovniški klobuk (po zasnovi gamifikacija/carovnik-oprema-zasnova-chatgpt.webp):
+   visok stožec s konico, upognjeno v levo, širok krajec nizko čez lase (obraz
+   ostane viden), zlat trak, velika in mala zvezda. */
+function wizHat(col, band, deco = band) {
+  return part('M104 124 C104 92 408 92 408 124 C408 150 104 150 104 124 Z', shade(col), { w: 5 })                     // krajec
+    + part('M140 124 C150 108 362 108 372 124 C362 132 150 132 140 124 Z', shade(shade(col)), { w: 0 })
+    + part('M156 118 C166 92 186 76 204 60 C212 44 218 34 226 26 C208 22 186 26 164 36 C190 10 238 4 272 20 C304 40 334 78 356 118 Z', col,
+           { shadow: 'M268 20 C310 50 330 86 340 120 L400 120 L400 20 Z', hi: 'M296 42 C318 60 334 80 342 96 L332 98 C322 80 308 62 288 48 Z' })
+    + part('M160 96 Q256 114 352 96 L355 116 Q256 136 157 116 Z', band, { w: 4 })
+    + star(270, 70, 14, deco) + star(236, 46, 7, deco) + sparkle(348, 48, 7) + sparkle(150, 58, 5);
+}
+/* Čarobna palica: zvita lesena palica, na vrhu dve veji objemata svetel kristal. */
+function wizStaff(wood, crystal, glow) {
+  const shaft = 'M322 478 C316 444 334 414 326 382 C318 350 340 320 334 290 C328 258 350 228 344 198 C340 176 352 162 356 150';
+  return `<circle cx="360" cy="104" r="50" fill="${glow}" opacity=".22"/><circle cx="360" cy="104" r="30" fill="${glow}" opacity=".3"/>`
+    + line(shaft, 22) + line(shaft, 14, wood)
+    + line('M330 456 C340 432 318 418 330 396 M332 344 C344 322 324 306 338 284 M340 236 C352 214 334 198 348 178', 3, shade(wood))
+    + line('M356 152 C340 140 336 118 346 100', 8) + line('M356 152 C340 140 336 118 346 100', 4, wood)
+    + line('M356 152 C374 140 380 120 372 98', 8) + line('M356 152 C374 140 380 120 372 98', 4, wood)
+    + part('M360 58 L376 78 L374 124 L360 138 L346 124 L344 78 Z', crystal, { shadow: 'M360 58 L380 78 L378 126 L360 140 Z', hi: 'M352 80 L358 72 L356 118 L350 116 Z', w: 4 })
+    + line('M344 78 L360 92 L376 78 M360 92 L360 138', 2, shade(crystal))
+    + sparkle(398, 70, 8, '#d8fbff') + sparkle(326, 66, 6, '#d8fbff') + sparkle(394, 132, 5, '#d8fbff');
+}
+/* Svetilka: kovinska, drži jo za obroček na vrhu; svetla stekla s prečkama. */
+function lantern(metal, light1) {
+  return `<circle cx="326" cy="430" r="54" fill="${light1}" opacity=".22"/><circle cx="326" cy="430" r="32" fill="${light1}" opacity=".3"/>`
+    + `<circle cx="326" cy="378" r="12" fill="none" stroke="${OL}" stroke-width="8"/><circle cx="326" cy="378" r="12" fill="none" stroke="${metal}" stroke-width="4"/>`
+    + part('M314 398 Q326 382 338 398 Z', metal, { w: 3.5 })
+    + part('M308 396 L344 396 L352 410 L300 410 Z', metal, { shadow: 'M326 390 L356 390 L356 412 L326 412 Z', w: 4 })
+    + part('M306 410 L346 410 L343 452 L309 452 Z', light1, { hi: 'M314 414 L322 414 L320 448 L314 448 Z', w: 4 })
+    + `<ellipse cx="326" cy="432" rx="9" ry="13" fill="#fff8d6"/>`
+    + line('M310 414 L342 448 M342 414 L310 448', 3, metal) + line('M326 410 L326 452', 3, metal)
+    + part('M302 452 L350 452 L346 466 L306 466 Z', metal, { shadow: 'M326 450 L352 450 L352 468 L326 468 Z', w: 4 })
+    + sparkle(286, 420, 7, '#fff2a8') + sparkle(370, 438, 6, '#fff2a8') + sparkle(292, 458, 4, '#fff2a8');
 }
 function sword(blade, guard, glow) {
   return `<g transform="rotate(16 326 374)">` + (glow ? `<path d="M326 120 L350 170 L350 350 L302 350 L302 170 Z" fill="${glow}" opacity=".3"/>` : '')
@@ -926,14 +956,10 @@ const ITEMS = {
   'plasc-zima': { slot: 'hrbet', char: 'vitez', season: 2, name: 'Zimski plašč', rarity: 'nagrada', reward: [2, 'post'], draw: () => cape('#e9eef5', '#ffffff') },
   halja:        { slot: 'obleka', char: 'carovnik', season: 2, name: 'Čarovniška halja', acc: 'Čarovniško haljo', rarity: 'navaden', price: 0, robe: true, long: true, float: true, draw: () => robe('#5a4fc0') },
   'halja-noc':  { slot: 'obleka', char: 'carovnik', season: 2, name: 'Nočna halja', acc: 'Nočno haljo', rarity: 'nagrada', reward: [2, 'bit'], robe: true, long: true, float: true, draw: () => robe('#33357f', '#a8d8ff', '#ff7fb0', '#eef2f8', '#cfe6ff') },   // po zasnovi gamifikacija/carovnik-nocna-zasnova-chatgpt.webp
-  klobuk:       { slot: 'glava', char: 'carovnik', season: 2, name: 'Čarovniški klobuk', rarity: 'navaden', price: 100, draw: () => wizHat('#5a4fc0', '#f1c40f') },
-  'klobuk-noc': { slot: 'glava', char: 'carovnik', season: 2, name: 'Zvezdni klobuk', rarity: 'nagrada', reward: [2, 'tek'], draw: () => wizHat('#2f2a6e', '#7fe0ff') },
-  palica:       { slot: 'v-roki', char: 'carovnik', season: 2, name: 'Čarobna palica', acc: 'Čarobno palico', rarity: 'nagrada', reward: [2, 'post'], draw: () => `<g transform="translate(-6 -12)"><circle cx="368" cy="116" r="44" fill="#9ff0ff" opacity=".25"/>`
-      + line('M318 476 L364 150', 18) + line('M318 476 L364 150', 10, '#8a5a3b') + line('M352 150 C340 134 344 116 356 108', 7) + line('M378 150 C390 134 386 116 376 108', 7)
-      + part('M368 82 L386 116 L368 150 L350 116 Z', '#7fe0ff', { shadow: 'M368 82 L390 116 L368 150 Z', hi: 'M362 96 L368 88 L364 112 L358 112 Z', w: 4 }) + sparkle(404, 84, 8) + sparkle(334, 92, 6) + `</g>` },
-  svetilka:     { slot: 'v-roki', char: 'carovnik', season: 2, name: 'Svetilka', acc: 'Svetilko', rarity: 'navaden', price: 60, draw: () =>
-      `<circle cx="326" cy="430" r="44" fill="#ffd75e" opacity=".25"/>` + line('M326 374 L326 400', 5)
-      + part('M308 398 L344 398 L344 408 L308 408 Z', '#3a3550', { w: 4 }) + part('M311 408 L341 408 L341 452 L311 452 Z', '#ffd75e', { w: 4 }) + line('M326 410 L326 450', 3) + part('M308 452 L344 452 L344 461 L308 461 Z', '#3a3550', { w: 4 }) },
+  klobuk:       { slot: 'glava', char: 'carovnik', season: 2, name: 'Čarovniški klobuk', rarity: 'navaden', price: 100, crop: '96 -10 320 320', draw: () => wizHat('#5a4fc0', '#f1c40f') },
+  'klobuk-noc': { slot: 'glava', char: 'carovnik', season: 2, name: 'Zvezdni klobuk', rarity: 'nagrada', reward: [2, 'tek'], crop: '96 -10 320 320', draw: () => wizHat('#33357f', '#a8d8ff', '#eef2f8') },
+  palica:       { slot: 'v-roki', char: 'carovnik', season: 2, name: 'Čarobna palica', acc: 'Čarobno palico', rarity: 'nagrada', reward: [2, 'post'], draw: () => wizStaff('#8a5a3b', '#8fe6ff', '#9ff0ff') },
+  svetilka:     { slot: 'v-roki', char: 'carovnik', season: 2, name: 'Svetilka', acc: 'Svetilko', rarity: 'navaden', price: 60, draw: () => lantern('#7a4a26', '#ffd75e') },
   sova:         { slot: 'spremljevalec', char: null, season: 1, name: 'Sovica Brihta', acc: 'Sovico Brihta', rarity: 'nagrada', reward: [1, 'post'], draw: owl },
   /* Mačka, Lisička in Zmajček so bili tu do 20. 10. 2026. Spremljevalce
      zdaj dobiš pri Do 20 (ljubljenček); kupcem so bili cekini vrnjeni
