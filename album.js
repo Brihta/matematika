@@ -62,6 +62,9 @@
   const W = () => frame && frame.contentWindow;
   const ready = () => { try { return !!(W() && W().hero && W().S); } catch (e) { return false; } };
   const active = () => isPupil() && state && state.season;
+  /* Med sezonama (1.–3. 1.): zavihek Moj lik pokaže odštevanje do nove sezone (lik.html: nextSeason). */
+  const gap = () => { if (!isPupil() || !state || state.season || !ready()) return null;
+    try { const n = W().nextSeason && W().nextSeason(); return n && n.days <= 14 ? n : null; } catch (e) { return null; } };
 
   /* Stran lika naložimo v ozadju takoj po prijavi: nariše glavo na gumbu in
      lika med vadbo, ob nalaganju pa baza preveri nove sličice. */
@@ -206,7 +209,16 @@
 
   function render() {
     const hh = $('homeHero');
-    if (!active()) { buddy.classList.remove('on'); if (hh) { hh.innerHTML = ''; hh.parentNode.classList.remove('has-hero'); } Svet.update(); return; }
+    if (!active()) {
+      buddy.classList.remove('on'); if (hh) { hh.innerHTML = ''; hh.parentNode.classList.remove('has-hero'); }
+      const n = gap();
+      if (n) {
+        let face = '';
+        try { const S = W().S, eq = (S.equip && S.equip[S.active]) || {}; face = W().hero(S.look, eq, eq.glava ? '132 -6 248 248' : '150 40 212 212', true); } catch (e) {}
+        Svet.chip('lik', { face, left: `${n.ico} še ${n.days} ${W().dniW(n.days)}`, leftTitle: `Še ${n.days} ${W().dniW(n.days)} ${n.to || 'do nove sezone'}` });
+      } else Svet.update();
+      return;
+    }
     const w = ready() ? W() : null;
     const pend = (state.stickers || []).filter(s => s.state === 'pending').length;
     let face = '';
@@ -229,7 +241,10 @@
         hh.parentNode.classList.add('has-hero');
       }
     }
-    Svet.chip('lik', { face, coins: state.coins, cek: w ? w.cek(state.coins) : 'cekinov', badge: pend ? `✉${pend}` : '' });
+    /* Zadnjih 14 dni sezone: "🍂 še 5 dni" na gumbu (lik.html: soonOn). */
+    const soon = w && w.soonOn ? w.soonOn(state.season) : null;
+    Svet.chip('lik', { face, coins: state.coins, cek: w ? w.cek(state.coins) : 'cekinov', badge: pend ? `✉${pend}` : '',
+                       left: soon ? soon.short : '', leftTitle: soon ? soon.long : '' });
   }
 
   function toast(html, ms = 5000) {
@@ -243,7 +258,7 @@
   const hh0 = $('homeHero');
   if (hh0) hh0.addEventListener('click', e => { if (!active()) return; e.stopPropagation(); open(); });
   Svet.register('lik', {
-    label: 'Moj lik', theme: 'dark', available: () => !!active(),
+    label: 'Moj lik', theme: 'dark', available: () => !!active() || !!gap(),
     onShow() { ensureFrame(); if (ready() && W().albumReload) W().albumReload(); },
     /* Zaprl ali preklopil je, ne da bi prilepil: teh sličic ne odpiramo več
        sami, ostanejo v ovojnici (značka). */

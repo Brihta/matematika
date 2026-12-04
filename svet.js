@@ -35,6 +35,8 @@
   .sv-badge { position: absolute; top: -6px; right: -6px; background: #f08c2e; color: #fff; border-radius: 999px; min-width: 18px; height: 18px;
     display: none; place-items: center; font-size: .68rem; font-weight: 800; padding: 0 5px; animation: svPulse 1.4s infinite; }
   .sv-badge.on { display: grid; }
+  .sv-left { background: #f08c2e; color: #fff; border-radius: 999px; padding: 3px 8px; font-size: .74rem; }
+  body.do20 .sv-left { color: #fff; }
   @keyframes svPulse { 50% { transform: scale(1.15); } }
 
   .sv-overlay { position: fixed; inset: 0; z-index: 900; background: rgba(10,8,16,.55); display: none; padding: 18px; }
@@ -65,6 +67,7 @@
   .sv-pane.cur { display: block; }
   .sv-pane iframe { width: 100%; height: 100%; border: 0; display: block; }
   @media (max-width: 1180px) { .sv-chip .sv-word { display: none; } }
+  @media (max-width: 420px) { .sv-chip .sv-left { display: none; } }
   @media (max-width: 700px) {
     .sv-overlay { padding: 0; } .sv-frame { border-radius: 0; }
     .sv-tab { font-size: .85rem; padding-right: 10px; } .sv-tab .pic { width: 26px; height: 26px; }
@@ -86,6 +89,7 @@
   chip.innerHTML = `<span class="sv-faces" id="svFaces"><span class="sv-face" id="svFace"></span><span class="sv-mini" id="svMini"></span></span>`
     + `<span class="sv-num" id="svCoinsBox"><span class="sv-coin"></span><span id="svCoins"></span><span class="sv-word" id="svCek"></span></span>`
     + `<span class="sv-num treats" id="svTreatsBox">🍎<span id="svTreats"></span></span>`
+    + `<span class="sv-num sv-left" id="svLeftBox"></span>`
     + `<span class="sv-badge" id="svBadge"></span>`;
   const profileBtn = document.getElementById('profileBtn');
   profileBtn.parentNode.insertBefore(chip, profileBtn);
@@ -132,6 +136,10 @@
     if (hasLik) { $('svCoins').textContent = lik.chip.coins; $('svCek').textContent = lik.chip.cek || ''; }
     $('svTreatsBox').classList.toggle('on', hasPet && pet.chip.treats != null);
     if (hasPet) $('svTreats').textContent = pet.chip.treats;
+    // odštevanje do konca sezone ali do nove sezone (lik → left, npr. "🍂 še 5 dni")
+    $('svLeftBox').classList.toggle('on', hasLik && !!lik.chip.left);
+    $('svLeftBox').textContent = hasLik ? lik.chip.left || '' : '';
+    chip.title = hasLik && lik.chip.leftTitle ? lik.chip.leftTitle : 'Moj svet: lik, album in ljubljenček';
     // značka: nove sličice (lik) imajo prednost pred "izberi ljubljenčka" (!)
     const badge = (hasLik && lik.chip.badge) || (hasPet && pet.chip.badge) || '';
     $('svBadge').textContent = badge; $('svBadge').classList.toggle('on', !!badge);
