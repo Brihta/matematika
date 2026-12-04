@@ -417,6 +417,31 @@ const HAIR = {
       + part('M228 106 C222 92 216 80 204 70 C218 70 228 74 234 80 C228 62 222 48 210 36 C228 38 238 48 244 58 C242 40 244 24 254 8 C260 24 264 38 264 54 C272 40 284 30 302 28 C292 42 286 54 282 68 C292 62 304 60 316 62 C304 74 296 90 288 106 C268 98 248 98 228 106 Z', o.hair,
         { w: 4.5, shadow: 'M258 0 L330 0 L330 120 L258 120 Z', hi: 'M244 80 Q242 50 252 22 Q252 52 250 82 Z' })
       + strands(o, ['M244 96 Q238 74 226 58', 'M264 96 Q268 72 282 52', 'M254 96 L254 64'], 2.5) },
+  /* Afro: velik okrogel oblak kodrov, kodrčki čez čelo. */
+  afro: { name: 'Afro',
+    B: 'M358 201 Q383 196 376 174 Q398 163 385 144 Q403 129 385 113 Q398 94 376 83 Q384 62 359 57 Q361 33 335 35 Q330 12 306 19 Q295 -2 273 11 Q256 -7 239 11 Q217 -2 206 19 Q182 12 177 35 Q151 33 153 57 Q128 62 136 83 Q114 94 127 113 Q109 129 127 144 Q114 163 136 174 Q129 196 154 201 L190 200 L322 200 Z',
+    F: 'M140 182 L158 170 L160 156 Q172 135 166 135 Q184 115 182 116 Q204 99 208 102 Q230 86 239 95 Q256 81 273 95 Q282 86 304 102 Q308 99 330 116 Q328 115 346 135 Q340 135 352 156 L356 170 L372 182',
+    hi: 'M196 46 Q232 26 270 28 Q236 40 214 60 Z',
+    L: ["M215 35 Q221 24 227 35", "M242 31 Q248 20 254 31", "M266 33 Q272 22 278 33", "M292 24 Q304 28 294 34", "M182 56 Q188 45 194 56", "M207 58 Q213 47 219 58", "M232 48 Q244 52 234 58", "M257 46 Q269 50 259 56", "M278 54 Q284 43 290 54", "M304 57 Q310 46 316 57", "M326 54 Q332 43 338 54", "M173 73 Q185 77 175 83", "M196 69 Q208 73 198 79", "M312 79 Q318 68 324 79", "M340 74 Q346 63 352 74", "M155 100 Q161 89 167 100"],
+    BL: ["M145 69 Q157 73 147 79", "M350 91 Q362 95 352 101", "M148 120 Q154 109 160 120", "M365 120 Q371 109 377 120", "M136 137 Q148 141 138 147", "M352 145 Q358 134 364 145", "M146 157 Q158 161 148 167", "M360 159 Q372 163 362 169", "M157 178 Q169 182 159 188", "M350 180 Q362 184 352 190", "M336 206 Q342 195 348 206"] },
+  /* Paž: ravna šiška čez čelo, lasje do brade, konci rahlo navznoter. */
+  bob: { name: 'Paž', lashes: true,
+    B: 'M160 150 C150 76 200 38 256 38 C312 38 362 76 352 150 C356 186 360 214 366 236 C354 248 336 246 324 236 L188 236 C176 246 158 248 146 236 C152 214 156 186 160 150 Z',
+    F: 'M140 246 L148 238 C160 230 166 218 168 200 C170 176 172 150 176 128 C178 120 180 116 184 112 L200 114 L204 106 L220 112 L230 104 L244 112 L256 104 L268 112 L282 104 L292 112 L308 106 L312 114 L328 112 C332 116 334 120 336 128 C340 150 342 176 344 200 C346 218 352 230 364 238 L372 246',
+    hi: 'M200 70 Q228 52 256 50 Q230 64 214 88 Z',
+    L: ['M230 104 Q226 76 236 50', 'M282 104 Q286 76 276 50', 'M204 106 Q200 84 212 62', 'M308 106 Q312 84 300 62', 'M172 160 Q168 196 158 228', 'M340 160 Q344 196 354 228'] },
+  /* Figi: dve figi na vrhu glave z elastikama, preča na sredini, kodrasta pramena ob licih. */
+  figi: { name: 'Figi', lashes: true,
+    B: 'M160 156 C150 80 200 40 256 40 C312 40 362 80 352 156 Q350 172 340 176 L172 176 Q162 172 160 156 Z',
+    F: 'M150 180 L164 176 C166 160 170 144 180 130 C196 110 226 98 256 98 C286 98 316 110 332 130 C342 144 346 160 348 176 L362 180',
+    hi: 'M206 76 Q230 60 252 58 Q234 72 222 90 Z',
+    L: ['M256 98 L256 44', 'M240 100 Q214 112 196 134', 'M272 100 Q298 112 316 134'],
+    top: o => [[196, 46, -1], [316, 46, 1]].map(([x, y, f]) =>
+        part(`M${x - 32} ${y + 6} C${x - 36} ${y - 22} ${x - 12} ${y - 38} ${x + 6} ${y - 34} C${x + 30} ${y - 30} ${x + 38} ${y - 6} ${x + 32} ${y + 12} C${x + 26} ${y + 30} ${x - 24} ${y + 32} ${x - 32} ${y + 6} Z`, o.hair,
+             { shadow: `M${x + 4} ${y - 60} L${x + 60} ${y - 60} L${x + 60} ${y + 60} L${x + 4} ${y + 60} Z`, hi: `M${x - 20} ${y - 14} Q${x - 10} ${y - 28} ${x + 6} ${y - 26} Q${x - 8} ${y - 20} ${x - 14} ${y - 8} Z` })
+      + strands(o, [`M${x - 18} ${y + 6} C${x - 20} ${y - 14} ${x + 10} ${y - 22} ${x + 16} ${y - 4}`, `M${x - 6} ${y + 14} C${x + 6} ${y + 12} ${x + 18} ${y + 6} ${x + 22} ${y - 8}`])
+      + `<rect x="${x - 22}" y="${y + 16}" width="44" height="12" rx="5" transform="rotate(${f * 14} ${x} ${y + 22})" fill="#e0574f" stroke="${OL}" stroke-width="3"/>`).join('')
+      + [['M178 146 C164 166 182 182 170 202 C164 212 168 222 178 218', 1], ['M334 146 C348 166 330 182 342 202 C348 212 344 222 334 218', 1]].map(([d]) => line(d, 9) + line(d, 4.5, o.hair)).join('') },
   /* Viking: valoviti lasje do ramen, razmršena šiška, polna brada z brki. */
   viking: { name: 'Viking',
     B: 'M158 150 C146 80 198 34 256 34 C314 34 366 80 354 150 C368 176 352 196 366 218 C354 236 372 254 360 274 C368 290 352 308 334 302 C326 312 312 308 312 296 L200 296 C200 308 186 312 178 302 C160 308 144 290 152 274 C140 254 158 236 146 218 C160 196 144 176 158 150 Z',
@@ -451,7 +476,9 @@ function braid(o, x0, y0, x1, y1) {
 }
 const hairStyle = o => HAIR[o.style] || HAIR.kratki;
 const hairBack = o => { const h = hairStyle(o);
-  return h.B ? part(h.B, o.hair, { shadow: HAIR_SH }) + strands(o, h.BL) : ''; };
+  if (!h.B) return '';
+  const id = 'hb' + (++uid);
+  return part(h.B, o.hair, { shadow: HAIR_SH }) + (h.BL ? `<clipPath id="${id}"><path d="${h.B}"/></clipPath><g clip-path="url(#${id})">${strands(o, h.BL)}</g>` : ''); };
 const hairMid = (o, low) => hairStyle(o).mid ? hairStyle(o).mid(o, low) : '';
 /* Šiška: zapolni vse nad spodnjim robom F (odrezano na obris B), da se zlije z lasmi brez
    notranje obrobe; nato obroba B še enkrat (ne čez obraz in ušesa) in senca šiške na čelu. */
@@ -462,8 +489,9 @@ const hairFront = o => { const h = hairStyle(o);
   return `<clipPath id="${id}f"><path d="${FACE}"/></clipPath><clipPath id="${id}b"><path d="${h.B}"/></clipPath>`
     + `<mask id="${id}m"><rect x="-60" y="-60" width="632" height="632" fill="#fff"/><path d="${FACE} ${EARS}" fill="#000"/></mask>`
     + `<g clip-path="url(#${id}f)"><path d="${fd}" transform="translate(2 8)" fill="${shade(o.skin)}" opacity=".45"/></g>`
-    + `<g clip-path="url(#${id}b)">${part(fd, o.hair, { shadow: HAIR_SH, hi: h.hi })}${strands(o, h.L)}</g>`
-    + `<path d="${h.B}" fill="none" stroke="${OL}" stroke-width="5" stroke-linejoin="round" mask="url(#${id}m)"/>`; };
+    + `<clipPath id="${id}d"><path d="${fd}"/></clipPath>`
+    + `<g clip-path="url(#${id}b)">${part(fd, o.hair, { shadow: HAIR_SH, hi: h.hi })}<g clip-path="url(#${id}d)">${strands(o, h.L)}</g></g>`
+    + `<path d="${h.B}" fill="none" stroke="${OL}" stroke-width="5" stroke-linejoin="round" mask="url(#${id}m)"/>` + (h.top ? h.top(o) : ''); };
 
 /* ── oblike predmetov s parametri (ista oblika, druge barve) ── */
 const TORSO = 'M206 250 Q256 238 306 250 L314 320 L322 398 Q256 410 190 398 L198 320 Z';
