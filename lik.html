@@ -956,8 +956,8 @@ const ITEMS = {
   'plasc-zima': { slot: 'hrbet', char: 'vitez', season: 2, name: 'Zimski plašč', rarity: 'nagrada', reward: [2, 'post'], draw: () => cape('#e9eef5', '#ffffff') },
   halja:        { slot: 'obleka', char: 'carovnik', season: 2, name: 'Čarovniška halja', acc: 'Čarovniško haljo', rarity: 'navaden', price: 0, robe: true, long: true, float: true, draw: () => robe('#5a4fc0') },
   'halja-noc':  { slot: 'obleka', char: 'carovnik', season: 2, name: 'Nočna halja', acc: 'Nočno haljo', rarity: 'nagrada', reward: [2, 'bit'], robe: true, long: true, float: true, draw: () => robe('#33357f', '#a8d8ff', '#ff7fb0', '#eef2f8', '#cfe6ff') },   // po zasnovi gamifikacija/carovnik-nocna-zasnova-chatgpt.webp
-  klobuk:       { slot: 'glava', char: 'carovnik', season: 2, name: 'Čarovniški klobuk', rarity: 'navaden', price: 100, crop: '96 -10 320 320', draw: () => wizHat('#5a4fc0', '#f1c40f') },
-  'klobuk-noc': { slot: 'glava', char: 'carovnik', season: 2, name: 'Zvezdni klobuk', rarity: 'nagrada', reward: [2, 'tek'], crop: '96 -10 320 320', draw: () => wizHat('#33357f', '#a8d8ff', '#eef2f8') },
+  klobuk:       { slot: 'glava', char: 'carovnik', season: 2, name: 'Čarovniški klobuk', rarity: 'navaden', price: 100, crop: '96 -10 320 320', hairClip: 106, draw: () => wizHat('#5a4fc0', '#f1c40f') },
+  'klobuk-noc': { slot: 'glava', char: 'carovnik', season: 2, name: 'Zvezdni klobuk', rarity: 'nagrada', reward: [2, 'tek'], crop: '96 -10 320 320', hairClip: 106, draw: () => wizHat('#33357f', '#a8d8ff', '#eef2f8') },
   palica:       { slot: 'v-roki', char: 'carovnik', season: 2, name: 'Čarobna palica', acc: 'Čarobno palico', rarity: 'nagrada', reward: [2, 'post'], draw: () => wizStaff('#8a5a3b', '#8fe6ff', '#9ff0ff') },
   svetilka:     { slot: 'v-roki', char: 'carovnik', season: 2, name: 'Svetilka', acc: 'Svetilko', rarity: 'navaden', price: 60, draw: () => lantern('#7a4a26', '#ffd75e') },
   sova:         { slot: 'spremljevalec', char: null, season: 1, name: 'Sovica Brihta', acc: 'Sovico Brihta', rarity: 'nagrada', reward: [1, 'post'], draw: owl },
@@ -992,20 +992,26 @@ function hero(look, eq, viewBox = '0 0 512 512', noBg, pet = PET_COMP) {
     ? `<ellipse cx="256" cy="486" rx="80" ry="10" fill="rgba(60,30,40,.14)"/><ellipse cx="256" cy="484" rx="96" ry="14" fill="#9ff0ff" opacity=".25"/><g transform="translate(0 -18)">`
     : `<ellipse cx="256" cy="480" rx="112" ry="14" fill="rgba(60,30,40,.18)"/>`;
   if (it('hrbet')) s += it('hrbet').draw();
-  if (!hide) s += hairBack(look);
+  /* Pokrivalo, ki ne skrije las (klobuk, vikinška čelada): lasje in glava nad
+     krajcem (hat.hairClip = y) se ne rišejo — lasje so V klobuku, ne za njim.
+     Pod krajcem (ob straneh, kitke, čop na hrbtu) ostanejo. */
+  const clipY = hat && !hide && hat.hairClip, cid = clipY ? 'hc' + (++uid) : null;
+  if (clipY) s += `<clipPath id="${cid}"><rect x="-50" y="${clipY}" width="612" height="${600 - clipY}"/></clipPath>`;
+  const under = h => clipY ? `<g clip-path="url(#${cid})">${h}</g>` : h;
+  if (!hide) s += under(hairBack(look));
   if (!out.long) s += legs(out.pants, out.boots);   // dolga halja skrije noge
   const pose = it('v-roki') && POSES[it('v-roki').pose];
   if (!out.robe) s += arms(out.sleeve, out.cuff, pose);
   s += out.draw();
   if (it('hrbet') && it('hrbet').front) s += it('hrbet').front();   // krzno ogrinjala čez ramena
-  if (!hide) s += hairMid(look);   // kitke čez rame: po obleki, pred glavo
+  if (!hide) s += under(hairMid(look));   // kitke čez rame: po obleki, pred glavo
   /* Zaprt šlem (hidesFace) pokrije vso glavo — glave ne rišemo, šlem je zato
      lahko manjši in sedi na ramenih. */
   /* Pod kapuco (oblačilo, ki skrije lase in gre čez glavo) ušes ne rišemo — kapuca je zato lahko tesno ob obrazu. */
-  if (!(hat && hat.hidesFace)) s += head(look, !hide && !hairStyle(look).noFringe, !!(out.over && out.hidesHair));
+  if (!(hat && hat.hidesFace)) s += under(head(look, !hide && !hairStyle(look).noFringe, !!(out.over && out.hidesHair)));
   /* Brada je del frizure, a ostane tudi pod odprto čelado; skrije jo le zaprt šlem. */
   if (!(hat && hat.hidesFace) && hairStyle(look).beard) s += hairStyle(look).beard(look);
-  if (!hide) s += hairFront(look);
+  if (!hide) s += under(hairFront(look));
   /* Oblačilo z delom čez glavo (kapuca): telo je narisano zgoraj, kapuca in
      ovratnik pa šele po glavi — in pred pokrivalom, da gre krona čez kapuco. */
   if (out.over) {
