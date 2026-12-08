@@ -42,6 +42,9 @@ language sql stable security definer set search_path = public as $$
            where score >= 80
            order by student_id, score desc, created_at asc) b
     join students s on s.id = b.student_id
+   -- Učiteljevi testni računi (dummy) nikoli v dvorano: učenci ne smejo videti
+   -- oblačil, ki jih učitelj šele pripravlja (Nino, 8. 12. 2026).
+   where lower(s.username) not in ('pik5')
    order by b.score desc, b.created_at asc;
 $$;
 

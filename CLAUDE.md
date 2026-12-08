@@ -28,6 +28,7 @@ na vse te strani, zato bodi previden.
 - Barve pri Do 20 so svetle in naravne (krem, pesek, limeta, list, gozd). Nobene temne ali neonsko zelene.
 - Tekmovanja so odprta 7:00–19:00 (`COMP_CLOSE_HOUR` v script.js).
 - Testna učenca sta `nik7a` in `lar4` (Ninova otroka). Pri statistiki ju loči od pravih učencev.
+- `pik5` je Ninov testni (dummy) račun: NIKOLI ga ne kaži v dvorani slavnih ali na lestvicah, ki jih vidijo učenci (tam preizkuša nova oblačila, ki morajo ostati skrivnost). Izključen je v `get_hall_of_fame` (supabase_dvorana.sql); pri novih javnih lestvicah ga izključi tudi tam (Nino, 8. 12. 2026).
 - Računi učencev: prikazno ime je samo ime. Začetnico priimka dodaš le, ko imata dva v razredu isto ime.
   Geslo sta 2 živali, vsaka dvakrat (AABB). Listki z gesli gredo v PDF na Namizje, **nikoli v repozitorij** (je javen).
 - Logotip (sova) je kopiran v matematika, sola, anglescina, naravoslovje in test. Sprememba logotipa mora iti v vse.
