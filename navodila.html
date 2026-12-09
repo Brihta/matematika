@@ -104,8 +104,10 @@ const VIDEI = [
   { id: '03-vitez',       ime: 'Vitez in cekini',      opis: 'Tvoj lik, sličice v albumu in oprema za cekine.' },
   { id: '04-vaja',        ime: 'Vaja in tekmovanje',   opis: 'Vadi račune na tipkovnici in tekmuj 60 sekund.' },
   { id: '05-bitka',       ime: 'Bitka s prijatelji',   opis: 'Pomeri se s sošolci v bitki poštevanke.' },
-  { id: '06-nagajivec',   ime: 'Odženi nagajivce!',    opis: 'Ljubljenčki skupaj premagajo nagajivca.' }
-];
+  { id: '06-nagajivec',   ime: 'Odženi nagajivce!',    opis: 'Ljubljenčki skupaj premagajo nagajivca.' },
+  { id: '07-carovniki',   ime: 'Sezona čarovnikov',    opis: 'Čarovniške hiše, nov album, ljubljenček in čarovnikova oprema.', od: '2027-01-04', prvi: true }
+].filter(v => !v.od || new Date() >= new Date(v.od + 'T00:00:00'))      // od: pokaže se šele ta dan (presenečenje sezone)
+ .sort((a, b) => (b.prvi ? 1 : 0) - (a.prvi ? 1 : 0));                  // prvi: na vrh seznama
 const SEEN = 'brihta_navodila_v1';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
