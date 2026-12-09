@@ -1464,7 +1464,7 @@ function buildAlbum(season = 1) {
 /* gen: "še 5 dni jeseni"; starts: prvi dan sezone (za odštevanje, ko nobena ne teče; mora se ujemati s seasons.starts v bazi);
    news: kaj prinese (pasica v zadnjih 14 dneh prejšnje sezone in odštevanje). */
 const SEASONS = { 1: { name: 'Jesen', ico: '🍂', gen: 'jeseni' },
-                  2: { name: 'Zima', ico: '❄️', gen: 'zime', to: 'do zime', starts: '2027-01-04', news: 'nov album, čarovniški lik in novi svetovi' } };
+                  2: { name: 'Čarovniki', title: 'Sezona čarovnikov', ico: '🔮', gen: 'sezone čarovnikov', to: 'do čarovnikov', starts: '2027-01-04', news: 'nov album, čarovniški lik in čarovniške hiše' } };   // do 24. 6. 2027 (dve sezoni na šolsko leto)
 const SOON = 14;   // toliko zadnjih dni sezone kažemo "Še X dni jeseni"
 function dniW(n) { return n === 1 ? 'dan' : n === 2 ? 'dneva' : n < 5 ? 'dnevi' : 'dni'; }
 /* Za gumb Moj svet (album.js): v zadnjih SOON dneh sezone "🍂 še 5 dni", sicer null. */
@@ -1494,8 +1494,8 @@ function recapHtml(r) {
   if (nx) {
     const now = S.srv && S.srv.season && S.srv.season.id === r.season + 1;
     const st = nx.starts ? new Date(nx.starts + 'T00:00:00') : null;
-    next = now ? `Zdaj se začne ${nx.name.toLowerCase()} ${nx.ico}: ${nx.news}.`
-      : st ? `${DNEVI[st.getDay()].replace(/^v /, 'V ')}, ${datum(st)}, se začne ${nx.name.toLowerCase()} ${nx.ico}: ${nx.news}.` : '';
+    next = now ? `Zdaj se začne ${(nx.title || nx.name).toLowerCase()} ${nx.ico}: ${nx.news}.`
+      : st ? `${DNEVI[st.getDay()].replace(/^v /, 'V ')}, ${datum(st)}, se začne ${(nx.title || nx.name).toLowerCase()} ${nx.ico}: ${nx.news}.` : '';
   }
   return `<div class="ico">${cur.ico || '⭐'}</div><h3>${r.name || 'Sezona'} je končana!</h3>`
     + `<p>Takole si ${F() ? 'zbirala' : 'zbiral'} to ${(r.name || '').toLowerCase() === 'jesen' ? 'jesen' : 'sezono'}:</p>`
@@ -1823,7 +1823,7 @@ function render() {
     const nx = nextSeason();
     $('view').innerHTML = nx
       ? `<div class="panel countdown"><div class="cd-ico">${nx.ico}</div><div class="cd-num">${nx.days}</div><div class="cd-txt">še ${nx.days} ${dniW(nx.days)} ${nx.to || 'do nove sezone'}</div>`
-        + `<p>${nx.name} se začne ${DNEVI[nx.date.getDay()]}, ${datum(nx.date)}. Takrat te čakajo ${nx.news || 'nov album'}.</p><p>Lik, oprema in cekini ostanejo tvoji.</p></div>`
+        + `<p>${nx.title || nx.name} se začne ${DNEVI[nx.date.getDay()]}, ${datum(nx.date)}. Takrat te čakajo ${nx.news || 'nov album'}.</p><p>Lik, oprema in cekini ostanejo tvoji.</p></div>`
       : `<div class="panel"><p class="shop-note" style="font-size:1rem">Sezona se še ni začela. Kmalu!</p></div>`;
     return;
   }
@@ -1836,7 +1836,7 @@ function render() {
     const end = new Date(se.ends + 'T00:00:00');
     $('view').insertAdjacentHTML('afterbegin', `<div class="soon-bar"><span class="ico">${cur.ico || '⏳'}</span><div>`
       + `<b>${se.days_left <= 0 ? `Danes je zadnji dan ${cur.gen || 'sezone'}!` : `Še ${se.days_left} ${dniW(se.days_left)} ${cur.gen || 'sezone'}!`}</b> Sličice zbiraš do ${datum(end)}.`
-      + (nx && nx.starts ? ` ${DNEVI[new Date(nx.starts + 'T00:00:00').getDay()].replace(/^v /, 'V ')}, ${datum(new Date(nx.starts + 'T00:00:00'))}, se začne ${nx.name.toLowerCase()} ${nx.ico}: ${nx.news}.` : '')
+      + (nx && nx.starts ? ` ${DNEVI[new Date(nx.starts + 'T00:00:00').getDay()].replace(/^v /, 'V ')}, ${datum(new Date(nx.starts + 'T00:00:00'))}, se začne ${(nx.title || nx.name).toLowerCase()} ${nx.ico}: ${nx.news}.` : '')
       + `</div></div>`);
   }
 }
@@ -1882,7 +1882,7 @@ const envSvg = open => `<svg viewBox="0 0 220 160">${open ? part('M20 60 L110 6 
 function openEnvelope() {
   if (!ALL().some(s => s.state === 'pending')) return;
   /* Dobrodošlico otrok dobi ob prihodu, ne za vajo. */
-  const first = ALL().find(s => s.state === 'pending'), adj = { 1: 'jesenski', 2: 'zimski' }[seasonId()];
+  const first = ALL().find(s => s.state === 'pending'), adj = { 1: 'jesenski', 2: 'čarovniški' }[seasonId()];
   const msg = first && first.id === 'z0' && adj ? `${g('Dobrodošel', 'Dobrodošla')} v ${adj} sezoni!` : 'Zaslužena z veliko vaje. Čestitam!';
   openModal(`<div class="env-art shake" id="envArt">${envSvg(false)}</div><h3>Nova sličica!</h3><p>${msg}</p><div class="btns"><button class="btn btn-main" data-do="reveal">Odpri</button></div>`);
 }
