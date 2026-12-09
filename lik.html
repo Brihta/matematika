@@ -270,6 +270,8 @@ html { touch-action: manipulation; }
   .hs-reveal + .art { width: 104px; height: 104px; margin: 0 auto; }
   .hs-reveal { padding: 10px 12px !important; margin: 4px 0 8px !important; }
   .hs-govor { font-size: .92rem; line-height: 1.45; font-style: italic; margin: 4px 0 8px; }
+  .hs-say.pulse { animation: svPulseHs 1.2s infinite; box-shadow: 0 0 0 3px var(--accent); }
+  @keyframes svPulseHs { 50% { transform: scale(1.18); } }
   .hs-say { border: 0; background: var(--purple-soft); border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-size: 1rem; vertical-align: middle; }
   .hs-geslo { font-weight: 900; font-size: 1.1rem; margin-top: 6px !important; opacity: 1 !important; }
   .hs-home { border-top: 8px solid var(--hc); }
@@ -1218,7 +1220,13 @@ const HOUSES = {
 /* Govor Starega Čarovnika ob razkritju: Ninov glas (postaran, orodje Brihta-video/star_glas.py), zvok/hise/<hiša>.mp3. */
 let hsAudio = null;
 function hsSpeak(h) {
-  try { if (hsAudio) hsAudio.pause(); hsAudio = new Audio(`zvok/hise/${h}.mp3`); hsAudio.play().catch(() => {}); } catch (e) {}
+  try {
+    if (hsAudio) hsAudio.pause();
+    hsAudio = new Audio(`zvok/hise/${h}.mp3`);
+    const a = hsAudio;
+    a.play().catch(() => { a.pause(); const b = document.querySelector(`.hs-say[data-h="${h}"]`); if (b) b.classList.add('pulse'); });   // brskalnik ne pusti zvoka brez klika
+    return a;
+  } catch (e) { return null; }
 }
 function hsHush() { try { if (hsAudio) hsAudio.pause(); } catch (e) {} }
 let HOUSE = null, HOUSE_COUNTS = null;     // hiša prijavljenega učenca v tej sezoni in člani hiš v razredu (album_house)
@@ -1960,7 +1968,7 @@ document.addEventListener('click', e => {
     case 'hsGo': return hsGo();
     case 'hsAns': return hsAnswer(b.dataset.h);
     case 'hsRetry': return hsGo();
-    case 'hsSay': return hsSpeak(b.dataset.h);
+    case 'hsSay': b.classList.remove('pulse'); return hsSpeak(b.dataset.h);
     case 'hsDone': hsHush(); closeModal(); S.calmUntil = 0; try { parent.albumChanged && parent.albumChanged(S.srv); } catch (e) {} return;
     case 'env': return openEnvelope();
     case 'reveal': { const a = $('envArt'); a.classList.remove('shake'); a.innerHTML = envSvg(true); return setTimeout(reveal, 450); }
@@ -1993,7 +2001,7 @@ function markFormChosen() { try { localStorage.setItem(formKey(), '1'); } catch 
 const HS_QS = [
   ['Ne znaš računa. Kaj narediš?', [['Poskusim znova in znova, dokler ne gre.', 'medvedi'], ['Vprašam sošolca in skupaj ugotoviva.', 'volkovi'], ['Hitro preizkusim drug način.', 'gamsi'], ['Izberem še težjega, da se naučim.', 'orli']]],
   ['Kaj ti je pri Brihti najbolj všeč?', [['Da vadim vsak dan in niz raste.', 'medvedi'], ['Bitke s sošolci.', 'volkovi'], ['Tekmovanje na čas.', 'gamsi'], ['Ko končno obvladam težko poštevanko.', 'orli']]],
-  ['Greš v gore. Kakšen si?', [['Hodim počasi, a pridem do konca.', 'medvedi'], ['Pazim, da nihče ne zaostane.', 'volkovi'], ['Skačem po skalah.', 'gamsi'], ['Hočem na najvišji vrh.', 'orli']]],
+  ['Greš v gore. Kaj delaš na poti?', [['Hodim počasi, a pridem do konca.', 'medvedi'], ['Pazim, da nihče ne zaostane.', 'volkovi'], ['Skačem po skalah.', 'gamsi'], ['Hočem na najvišji vrh.', 'orli']]],
   ['Kaj bi rad bil?', [['vztrajen|vztrajna', 'medvedi'], ['dober prijatelj|dobra prijateljica', 'volkovi'], ['hiter in spreten|hitra in spretna', 'gamsi'], ['pogumen|pogumna', 'orli']]]
 ];
 const HS = { i: 0, ans: [], res: null, busy: false };
@@ -2018,9 +2026,10 @@ function hsIntro() {
   S.calmUntil = Date.now() + 15 * 60000;   // album.js: ovojnice počakajo, da se razvrščanje konča
   HS.i = 0; HS.ans = []; HS.res = null;
   openModal(`<div class="hs-sage">${sageSvg()}</div><h3>Stari Čarovnik Brihta</h3>
-    <p>Pozdravljen${fem() ? 'a, mlada čarovnica' : ', mladi čarovnik'}! Vsak čarovnik spada v eno od štirih hiš. Vse so dobre, vsaka ima svojo moč. Odgovori mi na štiri vprašanja, pa bom videl, kam spadaš.</p>
+    <p>Pozdravljen${fem() ? 'a, mlada čarovnica' : ', mladi čarovnik'}! Jaz sem Stari Čarovnik Brihta. Vsak čarovnik spada v eno od štirih hiš: k Medvedom, Volkovom, Gamsom ali Orlom. Vse so enako dobre, vsaka ima svojo moč. Odgovori mi na štiri vprašanja, pa bom videl, kam spadaš. <button class="hs-say" data-do="hsSay" data-h="uvod-${fem() ? 'f' : 'm'}" title="Poslušaj" aria-label="Poslušaj">🔊</button></p>
     <div class="hs-badges">${Object.values(HOUSES).map(x => `<div class="hs-badge" style="background:${x.col};color:${x.ink}"><span class="e">${x.e}</span>${x.name}<small>${x.pod}</small></div>`).join('')}</div>
     <button class="btn btn-main" data-do="hsGo">Začniva</button>`, true);
+  hsSpeak(`uvod-${fem() ? 'f' : 'm'}`);
 }
 async function hsGo() {
   if (HS.busy) return;
@@ -2028,6 +2037,7 @@ async function hsGo() {
   const r = await rpc('album_house_join');
   HS.busy = false;
   if (!r || r.unreachable || !r.house) {
+    hsHush();
     return openModal(`<div class="hs-sage">${sageSvg()}</div><h3>Ups, čarovnija ni uspela</h3><p>Preveri internetno povezavo in poskusi znova.</p>
       <button class="btn btn-main" data-do="hsRetry">Poskusi znova</button>`, true);
   }
@@ -2039,9 +2049,11 @@ function hsQuestion() {
   const [q, opts] = HS_QS[HS.i];
   const mixed = opts.map(o => [o, Math.random()]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
   openModal(`<div class="hs-dots">${HS_QS.map((_, k) => `<i class="${k <= HS.i ? 'on' : ''}"></i>`).join('')}</div>
-    <div class="hs-q">${HS.i === 3 && fem() ? 'Kaj bi rada bila?' : q}</div>
+    <div class="hs-q">${HS.i === 3 ? (fem() ? 'Kaj bi rada postala?' : 'Kaj bi rad postal?') : q} <button class="hs-say" data-do="hsSay" data-h="${hsQKey()}" title="Poslušaj" aria-label="Poslušaj">🔊</button></div>
     <div class="hs-ans">${mixed.map(([t, h]) => `<button type="button" data-do="hsAns" data-h="${h}">${hsW(t)}</button>`).join('')}</div>`, true);
+  hsSpeak(hsQKey());
 }
+const hsQKey = () => HS.i === 3 ? `v4-${fem() ? 'f' : 'm'}` : `v${HS.i + 1}`;
 function hsAnswer(h) {
   HS.ans.push(h);
   HS.i++;
@@ -2062,7 +2074,12 @@ function hsThink() {
     const m = $('hsMagic'); if (!m) return;
     m.style.setProperty('--hc', HOUSES[HS.res].col); m.classList.add('settle');
   }, 1300 * 4);
-  setTimeout(hsReveal, 1300 * 4 + 1000);
+  const a = hsSpeak('premislek'), t0 = Date.now();
+  (function wait() {   // razkritje po iskricah in po koncu premisleka (največ 14 s)
+    const dt = Date.now() - t0;
+    if (dt >= 1300 * 4 + 1000 && (!a || a.ended || a.paused || a.error || dt > 14000)) return hsReveal();
+    setTimeout(wait, 250);
+  })();
 }
 const mates = h => { const n = Math.max(0, ((HOUSE_COUNTS || {})[h] || 1) - 1); return n === 0 ? 'Si prvi v svojem razredu.' : `V tvojem razredu ${n === 1 ? 'je že 1 sošolec' : n === 2 ? 'sta že 2 sošolca' : n < 5 ? `so že ${n} sošolci` : `je že ${n} sošolcev`} iz te hiše.`; };
 function hsReveal() {
