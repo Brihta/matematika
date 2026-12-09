@@ -241,6 +241,50 @@ html { touch-action: manipulation; }
   .opt small { color: var(--muted); display: block; margin-bottom: 10px; min-height: 3.6em; }
   .opt .btn { width: 100%; }
   .keepnote { color: var(--muted); font-size: .85rem; margin-top: 12px; }
+  /* razvrščanje v hiše */
+  .hs-sage { width: 150px; height: 210px; margin: -4px auto 0; }
+  .hs-sage svg, .hs-magic svg { width: 100%; height: 100%; display: block; overflow: hidden; }
+  .hs-badges { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 10px 0 16px; }
+  .hs-badge { border-radius: 14px; padding: 8px 4px; font-weight: 800; font-size: .85rem; }
+  .hs-badge .e, .hs-reveal .e { display: block; font-size: 1.7rem; line-height: 1.2; }
+  .hs-dots { display: flex; gap: 6px; justify-content: center; margin: 2px 0 10px; }
+  .hs-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); } .hs-dots i.on { background: var(--purple); }
+  .hs-q { font-size: 1.2rem; font-weight: 900; margin: 4px 0 14px; }
+  .hs-ans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .hs-ans button { border: 2px solid var(--line); background: var(--card); border-radius: 16px; padding: 14px 12px; min-height: 78px;
+    font: inherit; font-weight: 700; font-size: 1rem; color: inherit; cursor: pointer; text-align: center; }
+  .hs-ans button:hover, .hs-ans button:focus-visible { border-color: var(--purple); background: var(--purple-soft); }
+  .hs-magic { position: relative; width: 240px; height: 240px; margin: 0 auto; }
+  .hs-magic .sage { position: absolute; inset: 40px; }
+  .hs-magic .sp { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px; border-radius: 50%;
+    box-shadow: 0 0 10px currentColor; animation: hsOrbit 1.4s linear infinite; }
+  @keyframes hsOrbit { from { transform: rotate(var(--a)) translateX(104px); } to { transform: rotate(calc(var(--a) + 360deg)) translateX(104px); } }
+  .hs-magic.settle .sp { animation: hsSettle 1s ease-in forwards; background: var(--hc) !important; color: var(--hc) !important; }
+  @keyframes hsSettle { from { transform: rotate(var(--a)) translateX(104px); } to { transform: rotate(calc(var(--a) + 200deg)) translateX(0) scale(.3); opacity: 0; } }
+  .hs-think { min-height: 1.6em; font-weight: 800; font-size: 1.1rem; margin: 6px 0 4px; }
+  .hs-reveal { border-radius: 18px; padding: 14px 12px; margin: 8px 0 12px; animation: reveal .6s cubic-bezier(.2, 1.4, .4, 1); }
+  .hs-reveal .e { font-size: 3rem; }
+  .hs-reveal h2 { margin: 2px 0 6px; font-size: 2rem; letter-spacing: .05em; }
+  .hs-reveal p { color: inherit; opacity: .92; margin: 2px 0; }
+  .hs-badge small { display: block; font-weight: 600; font-size: .72rem; opacity: .85; margin-top: 2px; }
+  .hs-geslo { font-weight: 900; font-size: 1.1rem; margin-top: 6px !important; opacity: 1 !important; }
+  .hs-home { border-top: 8px solid var(--hc); }
+  .hs-crest { display: flex; gap: 14px; align-items: center; background: var(--hc); color: var(--hi); border-radius: 18px; padding: 12px 16px; }
+  .hs-crest .e { font-size: 3rem; line-height: 1; }
+  .hs-crest h2 { margin: 0; font-size: 1.5rem; } .hs-crest small { font-weight: 700; opacity: .9; }
+  .hs-geslo-big { font-size: 1.35rem; font-weight: 900; text-align: center; margin: 16px 0 2px; }
+  .hs-geslo2 { text-align: center; color: var(--muted); font-style: italic; margin: 0 0 14px; }
+  .hs-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .hs-facts div, .hs-power { background: var(--bg); border-radius: 14px; padding: 10px 12px; }
+  .hs-facts small, .hs-power small { display: block; color: var(--muted); font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+  .hs-power { margin-top: 10px; border-left: 6px solid var(--hc); }
+  .hs-bars { display: grid; gap: 8px; }
+  .hs-bar { display: grid; grid-template-columns: 110px minmax(0, 1fr) 28px; gap: 10px; align-items: center; font-weight: 700; }
+  .hs-bar i { height: 12px; background: var(--slot); border-radius: 6px; overflow: hidden; } .hs-bar em { display: block; height: 100%; border-radius: 6px; }
+  .hs-bar.me span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+  .hs-bar b { text-align: right; }
+  @media (max-width: 520px) { .hs-facts { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 520px) { .hs-badges { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hs-ans { grid-template-columns: minmax(0, 1fr); } }
 
   .burst { position: fixed; pointer-events: none; z-index: 70; width: 10px; height: 10px; border-radius: 50%; animation: burst .8s ease-out forwards; }
   @keyframes burst { to { transform: translate(var(--x), var(--y)) scale(.3); opacity: 0; } }
@@ -1143,6 +1187,28 @@ const SLOTS = {
   hrbet: { name: 'Hrbet', crop: '46 110 420 420' }, spremljevalec: { name: 'Spremljevalci', crop: '26 360 136 136' },
   ozadje: { name: 'Svetovi', crop: '0 0 512 512', fixed: true }
 };
+/* Čarovniške hiše (zima, 9. 12. 2026; baza: gamifikacija/supabase_hise.sql). Hišo določi baza
+   (uravnoteženo po razredu), velja vso sezono. Barva hiše = barva osnovne halje in klobuka. */
+const HOUSES = {
+  medvedi: { name: 'Medvedi', dat: 'MEDVEDOM', gen: 'Medvedov', e: '🐻', col: '#2f7d4a', trim: '#e8a33a', gem: '#f0a030', ink: '#fff',
+    pod: 'Varuhi gozda', dom: 'brlog pod starim hrastom, globoko v kočevskih gozdovih', el: 'zemlja', kamen: 'jantar',
+    odlike: ['vztrajnost', 'zanesljivost', 'moč'], v: 'vztrajnost', moc: 'Zvestoba: vadiš vsak dan in tvoj niz ne poči.',
+    geslo: 'Medved ne odneha!', geslo2: 'Kjer stoji medved, se zemlja ne zamaje.' },
+  volkovi: { name: 'Volkovi', dat: 'VOLKOVOM', gen: 'Volkov', e: '🐺', col: '#2c4a8c', trim: '#c9d3de', gem: '#cfe3ff', ink: '#fff',
+    pod: 'Nočni trop', dom: 'ledena votlina pod Snežnikom', el: 'noč in veter', kamen: 'mesečev kamen',
+    odlike: ['sodelovanje', 'zvestoba', 'bistrost'], v: 'sodelovanje', moc: 'Bitka in Naš razred: skupaj zmoremo več.',
+    geslo: 'Sam sem hiter, s tropom neustavljiv!', geslo2: 'Ko tuli eden, odgovori ves trop.' },
+  gamsi:   { name: 'Gamsi', dat: 'GAMSOM', gen: 'Gamsov', e: '🐐', col: '#b8323a', trim: '#f4c542', gem: '#ff5a6a', ink: '#fff',
+    pod: 'Gorski skakalci', dom: 'skalni greben pod Triglavom', el: 'skala', kamen: 'rubin',
+    odlike: ['spretnost', 'hitrost', 'drznost'], v: 'drznost', moc: 'Tekmovanje: hiter in natančen v 60 sekundah.',
+    geslo: 'Skok za skokom do vrha!', geslo2: 'Kjer drugi vidijo steno, gams vidi pot.' },
+  orli:    { name: 'Orli', dat: 'ORLOM', gen: 'Orlov', e: '🦅', col: '#e0aa24', trim: '#2a4fa8', gem: '#ffe680', ink: '#2a1e08',
+    pod: 'Varuhi neba', dom: 'orlovo gnezdo nad Logarsko dolino', el: 'svetloba', kamen: 'sončni kamen',
+    odlike: ['pogum', 'jasen pogled', 'modrost'], v: 'pogum', moc: 'Poštevanke in Pogum: lotiš se najtežjega.',
+    geslo: 'Najvišje leti, kdor jasno vidi!', geslo2: 'Od zgoraj se vidi vsa pot.' }
+};
+let HOUSE = null, HOUSE_COUNTS = null;     // hiša prijavljenega učenca v tej sezoni in člani hiš v razredu (album_house)
+const HC = () => HOUSES[HOUSE] || null;
 /* char: komu pripada (null = skupno vsem likom). season: od katere sezone obstaja.
    reward: [sezona, stran] — ni naprodaj, odklene ga polna stran albuma. */
 const ITEMS = {
@@ -1175,9 +1241,9 @@ const ITEMS = {
   'plasc-kralj':{ slot: 'hrbet', char: 'vitez', season: 1, name: 'Kraljevi plašč', rarity: 'epski', price: 300, draw: () => cape('#6a4fc0', '#f4c542') },
   'ogrinjalo-mascevalca': { slot: 'hrbet', char: 'vitez', season: 1, name: 'Ogrinjalo maščevalca', rarity: 'epski', price: 350, draw: avengerCape, front: avengerFur },
   'plasc-zima': { slot: 'hrbet', char: 'vitez', season: 2, name: 'Zimski plašč', rarity: 'nagrada', reward: [2, 'post'], draw: () => cape('#e9eef5', '#ffffff') },
-  halja:        { slot: 'obleka', char: 'carovnik', season: 2, name: 'Čarovniška halja', acc: 'Čarovniško haljo', rarity: 'navaden', price: 0, robe: true, long: true, float: true, draw: () => robe('#5a4fc0') },
+  halja:        { slot: 'obleka', char: 'carovnik', season: 2, name: 'Čarovniška halja', acc: 'Čarovniško haljo', rarity: 'navaden', price: 0, robe: true, long: true, float: true, draw: () => HC() ? robe(HC().col, HC().trim, HC().gem) : robe('#5a4fc0') },   // barva hiše (zima)
   'halja-noc':  { slot: 'obleka', char: 'carovnik', season: 2, name: 'Nočna halja', acc: 'Nočno haljo', rarity: 'nagrada', reward: [2, 'bit'], robe: true, long: true, float: true, draw: () => robe('#33357f', '#a8d8ff', '#ff7fb0', '#eef2f8', '#cfe6ff') },   // po zasnovi gamifikacija/carovnik-nocna-zasnova-chatgpt.webp
-  klobuk:       { slot: 'glava', char: 'carovnik', season: 2, name: 'Čarovniški klobuk', rarity: 'navaden', price: 100, crop: '96 -10 320 320', hairClip: 106, draw: () => wizHat('#5a4fc0', '#f1c40f') },
+  klobuk:       { slot: 'glava', char: 'carovnik', season: 2, name: 'Čarovniški klobuk', rarity: 'navaden', price: 100, crop: '96 -10 320 320', hairClip: 106, draw: () => HC() ? wizHat(HC().col, HC().trim) : wizHat('#5a4fc0', '#f1c40f') },
   'klobuk-noc': { slot: 'glava', char: 'carovnik', season: 2, name: 'Zvezdni klobuk', rarity: 'nagrada', reward: [2, 'tek'], crop: '96 -10 320 320', hairClip: 106, draw: () => wizHat('#33357f', '#a8d8ff', '#eef2f8') },
   palica:       { slot: 'v-roki', grip: 'v', char: 'carovnik', season: 2, name: 'Čarobna palica', acc: 'Čarobno palico', rarity: 'nagrada', reward: [2, 'post'], draw: () => wizStaff('#8a5a3b', '#8fe6ff', '#9ff0ff') },
   svetilka:     { slot: 'v-roki', grip: 'top', gripRing: '#7a4a26', char: 'carovnik', season: 2, name: 'Svetilka', acc: 'Svetilko', rarity: 'navaden', price: 60, draw: () => lantern('#7a4a26', '#ffd75e') },
@@ -1567,7 +1633,7 @@ function ladder() {
 function renderHeader() {
   const se = S.srv && S.srv.season, info = se ? SEASONS[se.id] || {} : {};
   $('season').innerHTML = se
-    ? `<span class="ico">${info.ico || '⭐'}</span><span>Sezona ${se.id}: ${se.name} · ${cname(S.active)} ${se.days_left < SOON ? `<span class="soon">${leftTxt(se.days_left)}</span>` : `<small>· ${leftTxt(se.days_left)}</small>`}</span>`
+    ? `<span class="ico">${info.ico || '⭐'}</span><span>Sezona ${se.id}: ${se.name} · ${cname(S.active)}${HC() ? ` · ${HC().e} ${HC().name}` : ''} ${se.days_left < SOON ? `<span class="soon">${leftTxt(se.days_left)}</span>` : `<small>· ${leftTxt(se.days_left)}</small>`}</span>`
     : `<span class="ico">⭐</span><span>Brihtov album</span>`;
   $('wallet').innerHTML = `<span class="coin"></span><span id="coins">${S.coins}</span><small style="font-weight:600;color:var(--muted);font-size:.8rem">${cek(S.coins)}</small>`;
   const pend = ALL().filter(s => s.state === 'pending').length, b = $('envBtn');
@@ -1608,7 +1674,7 @@ function renderStage() {
 }
 
 function renderTabs() {
-  $('mainTabs').innerHTML = [['album', '📒 Album'], ['trgovina', '🛡️ Oprema'], ['sluzba', '⚔️ Služba'], ['videz', '🙂 Moj videz'], ['liki', '⭐ Moji liki']]
+  $('mainTabs').innerHTML = [['album', '📒 Album'], ...(HC() ? [['hisa', `${HC().e} Moja hiša`]] : []), ['trgovina', '🛡️ Oprema'], ['sluzba', '⚔️ Služba'], ['videz', '🙂 Moj videz'], ['liki', '⭐ Moji liki']]
     .map(([k, n]) => `<button class="mt ${S.view === k ? 'on' : ''}" data-view="${k}">${n}</button>`).join('');
 }
 
@@ -1762,7 +1828,8 @@ function render() {
     return;
   }
   renderHeader(); renderStage(); renderTabs();
-  ({ album: renderAlbum, trgovina: renderShop, sluzba: renderVojska, videz: renderLook, liki: renderChars })[S.view]();
+  if (S.view === 'hisa' && !HC()) S.view = 'album';
+  ({ album: renderAlbum, hisa: renderHouse, trgovina: renderShop, sluzba: renderVojska, videz: renderLook, liki: renderChars })[S.view]();
   /* Zadnjih 14 dni: pasica nad albumom, kaj prinese naslednja sezona. */
   const se = S.srv.season, nx = SEASONS[se.id + 1], cur = SEASONS[se.id] || {};
   if (S.view === 'album' && se.days_left < SOON) {
@@ -1876,6 +1943,10 @@ document.addEventListener('click', e => {
   const it = S.trying && ITEMS[S.trying];
   switch (b.dataset.do) {
     case 'close': return closeModal();
+    case 'hsGo': return hsGo();
+    case 'hsAns': return hsAnswer(b.dataset.h);
+    case 'hsRetry': return hsGo();
+    case 'hsDone': closeModal(); S.calmUntil = 0; try { parent.albumChanged && parent.albumChanged(S.srv); } catch (e) {} return;
     case 'env': return openEnvelope();
     case 'reveal': { const a = $('envArt'); a.classList.remove('shake'); a.innerHTML = envSvg(true); return setTimeout(reveal, 450); }
     case 'stick': return stick(b.dataset.id);
@@ -1901,6 +1972,117 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal()
    enkrat: ne, če je lik že shranjen v bazi; izbiro lahko kadarkoli spremeni v "Moj videz". */
 const formKey = () => 'brihta_lik_oblika_' + ((api() && api().profile() && api().profile().id) || '');
 function markFormChosen() { try { localStorage.setItem(formKey(), '1'); } catch (e) {} }
+/* ════════════════ HIŠE (zima) ════════════════ */
+/* Stari Čarovnik Brihta razvrsti otroka: 4 vprašanja (samo za vzdušje, odgovori se ne shranijo),
+   premislek z iskricami, nato hiša. Hišo določi baza že ob prvem koraku (album_house_join). */
+const HS_QS = [
+  ['Ne znaš računa. Kaj narediš?', [['Poskusim znova in znova, dokler ne gre.', 'medvedi'], ['Vprašam sošolca in skupaj ugotoviva.', 'volkovi'], ['Hitro preizkusim drug način.', 'gamsi'], ['Izberem še težjega, da se naučim.', 'orli']]],
+  ['Kaj ti je pri Brihti najbolj všeč?', [['Da vadim vsak dan in niz raste.', 'medvedi'], ['Bitke s sošolci.', 'volkovi'], ['Tekmovanje na čas.', 'gamsi'], ['Ko končno obvladam težko poštevanko.', 'orli']]],
+  ['Greš v gore. Kakšen si?', [['Hodim počasi, a pridem do konca.', 'medvedi'], ['Pazim, da nihče ne zaostane.', 'volkovi'], ['Skačem po skalah.', 'gamsi'], ['Hočem na najvišji vrh.', 'orli']]],
+  ['Kaj bi rad bil?', [['vztrajen|vztrajna', 'medvedi'], ['dober prijatelj|dobra prijateljica', 'volkovi'], ['hiter in spreten|hitra in spretna', 'gamsi'], ['pogumen|pogumna', 'orli']]]
+];
+const HS = { i: 0, ans: [], res: null, busy: false };
+const fem = () => S.look.form === 'f';
+const hsW = t => t.includes('|') ? t.split('|')[fem() ? 1 : 0] : t;
+const SAGE_LOOK = { skin: '#f2cfb4', hair: '#ececec', eye: '#4a6a9c', style: 'viking', form: 'm' };
+const sageSvg = () => hero(SAGE_LOOK, { obleka: 'halja-noc', glava: 'klobuk-noc', 'v-roki': 'palica' }, '86 -14 340 496', true, null);
+async function housesCheck() {
+  const h = await rpc('album_house');
+  if (!h || h.unreachable || !h.houses) { HOUSE = null; return; }
+  HOUSE = h.house || null; HOUSE_COUNTS = h.counts || null;
+  render();
+  if (!HOUSE) hsWhenFree();
+}
+/* Počakaj, da ni odprto kakšno drugo okno (izbira lika, ovojnica). */
+function hsWhenFree() {
+  if (HOUSE) return;
+  if ($('modal').classList.contains('on')) return setTimeout(hsWhenFree, 1500);
+  hsIntro();
+}
+function hsIntro() {
+  S.calmUntil = Date.now() + 15 * 60000;   // album.js: ovojnice počakajo, da se razvrščanje konča
+  HS.i = 0; HS.ans = []; HS.res = null;
+  openModal(`<div class="hs-sage">${sageSvg()}</div><h3>Stari Čarovnik Brihta</h3>
+    <p>Pozdravljen${fem() ? 'a, mlada čarovnica' : ', mladi čarovnik'}! Vsak čarovnik spada v eno od štirih hiš. Vse so dobre, vsaka ima svojo moč. Odgovori mi na štiri vprašanja, pa bom videl, kam spadaš.</p>
+    <div class="hs-badges">${Object.values(HOUSES).map(x => `<div class="hs-badge" style="background:${x.col};color:${x.ink}"><span class="e">${x.e}</span>${x.name}<small>${x.pod}</small></div>`).join('')}</div>
+    <button class="btn btn-main" data-do="hsGo">Začniva</button>`, true);
+}
+async function hsGo() {
+  if (HS.busy) return;
+  HS.busy = true;
+  const r = await rpc('album_house_join');
+  HS.busy = false;
+  if (!r || r.unreachable || !r.house) {
+    return openModal(`<div class="hs-sage">${sageSvg()}</div><h3>Ups, čarovnija ni uspela</h3><p>Preveri internetno povezavo in poskusi znova.</p>
+      <button class="btn btn-main" data-do="hsRetry">Poskusi znova</button>`, true);
+  }
+  HS.res = r.house; HOUSE_COUNTS = r.counts || null;
+  if (HS.ans.length >= HS_QS.length) return hsThink();
+  hsQuestion();
+}
+function hsQuestion() {
+  const [q, opts] = HS_QS[HS.i];
+  const mixed = opts.map(o => [o, Math.random()]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+  openModal(`<div class="hs-dots">${HS_QS.map((_, k) => `<i class="${k <= HS.i ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="hs-q">${HS.i === 3 && fem() ? 'Kaj bi rada bila?' : q}</div>
+    <div class="hs-ans">${mixed.map(([t, h]) => `<button type="button" data-do="hsAns" data-h="${h}">${hsW(t)}</button>`).join('')}</div>`, true);
+}
+function hsAnswer(h) {
+  HS.ans.push(h);
+  HS.i++;
+  if (HS.i < HS_QS.length) return hsQuestion();
+  hsThink();
+}
+function hsThink() {
+  const cnt = {}; HS.ans.forEach(h => { cnt[h] = (cnt[h] || 0) + 1; });
+  const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
+  const v1 = HOUSES[top[0]].v, v2 = top[1] ? HOUSES[top[1]].v : HOUSES[HS.res].v;
+  const cols = Object.values(HOUSES).map(x => x.col);
+  const sparks = Array.from({ length: 16 }, (_, k) => `<span class="sp" style="--a:${k * 22.5}deg;background:${cols[k % 4]};color:${cols[k % 4]};animation-delay:${-k * .09}s"></span>`).join('');
+  openModal(`<div class="hs-magic" id="hsMagic"><div class="sage">${sageSvg()}</div>${sparks}</div>
+    <div class="hs-think" id="hsThink">Hmm …</div><p>Stari čarovnik premišljuje …</p>`, true);
+  const lines = [`Vidim ${v1} …`, `… in ${v2} …`, 'Težka odločitev …'];
+  lines.forEach((l, k) => setTimeout(() => { const el = $('hsThink'); if (el) el.textContent = l; }, 1300 * (k + 1)));
+  setTimeout(() => {
+    const m = $('hsMagic'); if (!m) return;
+    m.style.setProperty('--hc', HOUSES[HS.res].col); m.classList.add('settle');
+  }, 1300 * 4);
+  setTimeout(hsReveal, 1300 * 4 + 1000);
+}
+const mates = h => { const n = Math.max(0, ((HOUSE_COUNTS || {})[h] || 1) - 1); return n === 0 ? 'Si prvi v svojem razredu.' : `V tvojem razredu ${n === 1 ? 'je že 1 sošolec' : n === 2 ? 'sta že 2 sošolca' : n < 5 ? `so že ${n} sošolci` : `je že ${n} sošolcev`} iz te hiše.`; };
+function hsReveal() {
+  const x = HOUSES[HS.res];
+  HOUSE = HS.res;
+  render();
+  openModal(`<div class="hs-reveal" style="background:${x.col};color:${x.ink}"><span class="e">${x.e}</span>
+      <p>Spadaš k …</p><h2>${x.dat}!</h2><p>Odslej je tvoj dom ${x.dom}.</p><p class="hs-geslo">»${x.geslo}«</p></div>
+    <div class="art bgd reveal">${hero(S.look, EQ())}</div>
+    <p><b>${x.odlike.join(' · ')}</b><br>${mates(HS.res)}</p>
+    <p>${S.owned.has('klobuk') ? `Tvoja halja in klobuk sta zdaj v barvah ${x.gen}.` : `Tvoja halja je zdaj v barvah ${x.gen}. Tudi čarovniški klobuk bo, ko ga kupiš.`} Hiša velja vso zimo.</p>
+    <button class="btn btn-main" data-do="hsDone">Super!</button>`, true);
+  confetti();
+}
+/* Zavihek Moja hiša: grb, dom, element, odlike, moč pri Brihti, geslo, člani hiš v razredu. */
+function renderHouse() {
+  const x = HC();
+  if (!x) { $('view').innerHTML = `<div class="panel"><p class="shop-note">Še nimaš hiše.</p></div>`; return; }
+  const c = HOUSE_COUNTS || {}, max = Math.max(1, ...Object.values(c));
+  $('view').innerHTML = `<div class="panel hs-home" style="--hc:${x.col};--hi:${x.ink}">
+      <div class="hs-crest"><span class="e">${x.e}</span><div><h2>Dom ${x.gen}</h2><small>${x.pod}</small></div></div>
+      <p class="hs-geslo-big">»${x.geslo}«</p><p class="hs-geslo2">${x.geslo2}</p>
+      <div class="hs-facts">
+        <div><small>Dom</small><b>${x.dom[0].toUpperCase() + x.dom.slice(1)}</b></div>
+        <div><small>Element</small><b>${x.el}</b></div>
+        <div><small>Kamen v zaponki</small><b>${x.kamen}</b></div>
+        <div><small>Odlike</small><b>${x.odlike.join(' · ')}</b></div>
+      </div>
+      <div class="hs-power"><small>Tvoja moč pri Brihti</small><b>${x.moc}</b></div>
+      <div class="section-title">Hiše v tvojem razredu</div>
+      <div class="hs-bars">${Object.entries(HOUSES).map(([k, h]) => `<div class="hs-bar${k === HOUSE ? ' me' : ''}"><span>${h.e} ${h.name}</span><i><em style="width:${(c[k] || 0) / max * 100}%;background:${h.col}"></em></i><b>${c[k] || 0}</b></div>`).join('')}</div>
+      <p class="keepnote">Vse štiri hiše so enako dobre. Stari Čarovnik Brihta jih napolni enakomerno, zato je v vsakem razredu podobno število članov vsake hiše.</p>
+    </div>`;
+}
+
 function askFormOnce() {
   let asked = false; try { asked = !!localStorage.getItem(formKey()); } catch (e) {}
   if (asked || !S.srv || !S.srv.season) return;
@@ -1941,6 +2123,7 @@ async function load() {
   PET_COMP = pet && !pet.unreachable && pet.companion && pet.companion.stage !== 'jajce' ? pet.companion : null;
   apply(st);
   askFormOnce();
+  housesCheck();
 }
 /* pet.js pokliče, ko se na strani ljubljenčka spremeni spremljevalec ali videz. */
 window.petCompanion = c => {
