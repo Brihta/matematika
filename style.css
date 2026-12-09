@@ -2200,7 +2200,8 @@ body.home .toolbar { box-shadow: none; }
 .home-hi p { font-weight: 600; font-size: 1rem; opacity: .92; }
 /* Brihta.png ima okoli značke prazen rob (~13 %), zato je slika večja od
    prostora in jo negativni robovi potegnejo nazaj. */
-.hi-owl { width: 168px; height: 168px; margin: -22px -14px -22px 0; filter: drop-shadow(0 10px 18px rgba(0,0,0,.3)); animation: hiBob 4s ease-in-out infinite; }
+.hi-owl { display: block; position: relative; width: 168px; height: 168px; margin: -22px -14px -22px 0; filter: drop-shadow(0 10px 18px rgba(0,0,0,.3)); animation: hiBob 4s ease-in-out infinite; }
+.hi-owl img { width: 100%; height: 100%; display: block; }
 @keyframes hiBob { 50% { transform: translateY(-6px) rotate(2deg); } }
 @media (max-width: 599px) { .home-hi { gap: 6px; padding: 20px 16px 20px 20px; } .hi-owl { width: 112px; height: 112px; margin: -14px -12px -14px -8px; } }
 .home-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
@@ -2310,3 +2311,79 @@ body.do20 .pick-box { background: #fffef8; color: #05270b; }
 body.do20 .pick-x { background: #f6e5cd; }
 body.do20 .pick-start { background: #05270b; color: #fdfcf3; }
 body.do20 .mode-switch button { border-color: #ecd9bc; color: #5d6b52; }
+
+/* ══════════════════════════
+   ❄ ZIMA — zimska podoba (Nino, 9. 12. 2026)
+   zima.js doda <html class="zima"> od 4. 1. do 28. 2. 2027 (predogled: ?zima=1).
+   Barve ploščic ostanejo (otroci jih poznajo). Zimo prinesejo: snežna stran
+   z drobnimi snežinkami, sneg, ki pada (samo na začetnem zaslonu), nočno nebo
+   s severnim sijem na pozdravni kartici, snežna kapa na Brihti, snežna odeja
+   na ploščicah in kepe pri Bitki. Do 20 ostane svetel in naraven (kremna,
+   list), dobi le nežne snežinke. Vzorci: vzorci/zima.py.
+══════════════════════════ */
+html.zima body.home {
+  color: #14233b;
+  background:
+    radial-gradient(1000px 460px at 50% -12%, rgba(120,175,240,.22), transparent 65%),
+    url(vzorci/snezinke.svg) 0 0 / 240px 240px,
+    linear-gradient(180deg, #edf4fc 0%, #f6faff 55%, #fbfdff 100%);
+}
+html.zima body.home .toolbar { background: rgba(255,255,255,.9); box-shadow: 0 2px 14px rgba(30,60,110,.08), inset 0 0 0 1px #d8e5f3; }
+html.zima body.home .brand { color: #14335c; }
+html.zima body.home .profile-btn, html.zima body.home .sv-chip { background: #fff; border-color: #d3e2f2; color: #14233b; }
+html.zima body.home .profile-btn:hover, html.zima body.home .sv-chip:hover { border-color: #7fb0e6; }
+
+/* sneg, ki pada: dve plasti z različno hitrostjo; premika se samo transform
+   (lahko za šolske računalnike), zato je plast višja od zaslona */
+html.zima body.home::before, html.zima body.home::after {
+  content: ''; position: fixed; left: -16px; right: -16px; top: -420px; height: calc(100vh + 840px);
+  pointer-events: none; z-index: 50; will-change: transform;
+}
+html.zima body.home::before { background: url(vzorci/sneg-pada-1.svg) 0 0 / 300px 300px; animation: snegPada1 26s linear infinite; }
+html.zima body.home::after { background: url(vzorci/sneg-pada-2.svg) 120px 60px / 420px 420px; animation: snegPada2 26s linear infinite; }
+@keyframes snegPada1 { to { transform: translate3d(0, 300px, 0); } }
+@keyframes snegPada2 { to { transform: translate3d(0, 420px, 0); } }
+@media (prefers-reduced-motion: reduce) { html.zima body.home::before, html.zima body.home::after { animation: none; } }
+
+/* pozdravna kartica: zimska noč s severnim sijem, spodaj zasneženi griči */
+html.zima .home-hi {
+  padding-bottom: 34px;
+  background: linear-gradient(160deg, #0a1a3e 0%, #11305d 55%, #1a4b72 100%);
+  box-shadow: 0 12px 34px rgba(11,29,68,.28);
+}
+html.zima .home-hi::before { inset: 0; width: auto; height: auto; border-radius: 0;
+  background: url(vzorci/zima-nebo.svg) center / cover no-repeat, url(vzorci/zima-sij.svg) center / cover no-repeat; }
+html.zima .home-hi::after { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: auto; aspect-ratio: 15 / 1; border-radius: 0;
+  background: url(vzorci/zima-hrib.svg) center bottom / 100% 100% no-repeat; }
+html.zima .hi-owl::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: url(vzorci/sneg-kapa.svg) center / 100% 100% no-repeat; }
+
+/* ploščice: snežna odeja na vrhu (vsaka z malo drugačnimi kapljami) in zimski vzorci */
+html.zima .home-tile { padding-top: 22px; }
+html.zima .home-tile::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 18px; z-index: 1; pointer-events: none;
+  background: url(vzorci/sneg-rob.svg) 0 0 / 160px 18px repeat-x; filter: drop-shadow(0 2px 1.5px rgba(20,50,90,.18)); }
+html.zima .t-post::after { background-position: -46px 0; }
+html.zima .t-tek::after { background-position: -98px 0; }
+html.zima .t-bit::after { background-position: -20px 0; }
+html.zima .t-nav::after { background-position: -124px 0; }
+html.zima .t-nag::after { background-position: -70px 0; }
+html.zima .t-do20::before { background: url(vzorci/snezinke-bele.svg) 0 0 / 150px 150px, url(vzorci/kocke.svg) 0 0 / 38px 66px; }
+html.zima .t-post::before { background-image: url(vzorci/zobniki.svg), url(vzorci/snezinke-bele.svg);
+  background-position: right -16px bottom -18px, 0 0; background-size: 128px auto, 150px 150px; background-repeat: no-repeat, repeat; }
+html.zima .t-post.has-hero::before { background: url(vzorci/snezinke-bele.svg) 0 0 / 150px 150px repeat; }
+@media (max-width: 899px) { html.zima .t-post::before { background-size: 100px auto, 150px 150px; } }
+html.zima .t-tek::before { background-image: url(vzorci/lovor.svg), url(vzorci/zastava.svg), url(vzorci/snezinke-bele.svg);
+  background-position: left -10px bottom -12px, right 14px bottom 12px, 0 0; background-size: 88px auto, 54px auto, 150px 150px; background-repeat: no-repeat, no-repeat, repeat; }
+html.zima .t-bit::before { background: url(vzorci/kepe.svg) 0 0 / 44px 40px repeat; }
+html.zima .t-nav::before { background-image: url(vzorci/filmtrak.svg), url(vzorci/snezinke-bele.svg);
+  background-position: right -14px top -26px, 0 0; background-size: 112px auto, 150px 150px; background-repeat: no-repeat, repeat; }
+html.zima .home-cont { background: rgba(255,255,255,.94); border-color: #d6e4f3; box-shadow: 0 4px 16px rgba(30,60,110,.06); }
+html.zima .home-cont small { color: #5f7189; }
+
+/* med vajo: komaj vidne snežinke (temna poštevanka, tekmovanje, bitka) in na kremni Do 20 */
+html.zima body:not(.do20) { background-image: url(vzorci/snezinke-temno.svg); background-size: 260px 260px; }
+html.zima body.do20:not(.home) {
+  background:
+    url(vzorci/snezinke.svg) 0 0 / 240px 240px,
+    radial-gradient(1000px 500px at 50% -10%, rgba(221,226,54,0.16), transparent 65%),
+    var(--g-cream);
+}

@@ -8,6 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Brihta-MAT">
 <title>Brihta — moj lik</title>
+<script src="zima.js"></script>
 <!--
   Moj lik: album sličic, oprema (trgovina), videz in liki.
   Odpre se v oknu čez aplikacijo (album.js) in z bazo govori prek aplikacije:
@@ -23,6 +24,7 @@ html { touch-action: manipulation; }
     --accent: #f08c2e; --accent-soft: #fff1e2; --purple: #6a4fc0; --purple-soft: #efeafd; --gold: #f4c542; --ok: #3f9a5a;
     --navaden: #6f8f5e; --redek: #2a7fcf; --epski: #8e44ad; --nagrada: #c0392b;
     --slot: #f3e8d4; --slot-line: #cdbd9f; --shadow: 0 10px 30px rgba(80, 50, 30, .10);
+    --pic: radial-gradient(circle at 50% 40%, #fff6ea, #f6dcbc);   /* ozadje slik lika in predmetov */
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -30,6 +32,23 @@ html { touch-action: manipulation; }
       --accent-soft: #3a2a1c; --purple-soft: #2e2840; --slot: #34303d; --slot-line: #4c4558; --shadow: 0 10px 30px rgba(0,0,0,.35);
     }
   }
+  /* ❄ Zima (zima.js doda <html class="zima">): sneg, led in čarovniška vijolična namesto jesenskega papirja.
+     Ozadje slik ostane svetlo (lik je narisan za svetlo podlago), tudi v temni shemi. */
+  :root.zima {
+    --bg: #e9f1fb; --card: #ffffff; --paper: #f7fbff; --ink: #1d2742; --muted: #66748c; --line: #d3e0ee;
+    --accent: #2f80d8; --accent-soft: #e2effd; --glow: rgba(47,128,216,.2); --purple: #6a4fc0; --purple-soft: #ece8fb; --ok: #2f9a6a;
+    --slot: #e5eef8; --slot-line: #b1c5dc; --shadow: 0 10px 30px rgba(30, 60, 110, .12);
+    --pic: radial-gradient(130% 34% at 50% 106%, #ffffff 62%, rgba(255,255,255,0) 63%), url(vzorci/snezinke.svg) 30% 20% / 140px 140px, radial-gradient(circle at 50% 40%, #ffffff, #d6e7f8);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root.zima:not([data-theme="light"]) {
+      --bg: #0f1830; --card: #17223b; --paper: #1a2742; --ink: #eef4ff; --muted: #9fb0c9; --line: #2b3b5a;
+      --accent-soft: #1d3352; --purple-soft: #272a4d; --slot: #1f2c47; --slot-line: #3b4e70; --shadow: 0 10px 30px rgba(0,0,0,.4);
+    }
+  }
+  .zima .page { background-image: url(vzorci/snezinka-papir.svg); background-size: 40px 40px; }
+  .zima .soon-bar { background: linear-gradient(135deg, #eaf3ff, #f1ecff); color: #1d2742; border-color: #9cc3ee; }
+  .zima .soon-bar b { color: #2f6fc0; }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body { background: var(--bg); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -45,7 +64,7 @@ html { touch-action: manipulation; }
   .season { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px 6px 8px; font-weight: 700; font-size: .9rem; }
   .season .ico { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); }
   .season small { color: var(--muted); font-weight: 600; }
-  .season .soon { background: #f08c2e; color: #fff; border-radius: 999px; padding: 2px 9px; font-size: .8rem; font-weight: 800; white-space: nowrap; }
+  .season .soon { background: var(--accent); color: #fff; border-radius: 999px; padding: 2px 9px; font-size: .8rem; font-weight: 800; white-space: nowrap; }
   .soon-bar { display: flex; gap: 12px; align-items: center; background: linear-gradient(135deg, #fff1dc, #e6f1ff); color: #3a2a3a; border: 2px solid #f0b46a;
     border-radius: 16px; padding: 10px 14px; margin-bottom: 14px; font-weight: 600; font-size: .92rem; line-height: 1.4; }
   .soon-bar .ico { font-size: 1.8rem; flex: 0 0 auto; }
@@ -66,7 +85,7 @@ html { touch-action: manipulation; }
   .env-btn:disabled { background: var(--line); color: var(--muted); cursor: default; }
   .env-btn .n { background: #fff; color: var(--accent); border-radius: 999px; min-width: 22px; height: 22px; display: grid; place-items: center; font-size: .8rem; }
   .pulse { animation: pulse 1.4s ease-in-out infinite; }
-  @keyframes pulse { 50% { transform: scale(1.06); box-shadow: 0 0 0 8px rgba(240,140,46,.18); } }
+  @keyframes pulse { 50% { transform: scale(1.06); box-shadow: 0 0 0 8px var(--glow, rgba(240,140,46,.18)); } }
 
   main { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 20px; align-items: start; }
 
@@ -131,7 +150,7 @@ html { touch-action: manipulation; }
   .page-prog { display: flex; align-items: center; gap: 10px; font-weight: 800; max-width: 360px; }
   .page-prog .bar { flex: 1; }
   .reward { display: flex; align-items: center; gap: 10px; background: var(--card); border: 2px dashed var(--slot-line); border-radius: 16px; padding: 8px 12px 8px 8px; max-width: 280px; text-align: left; }
-  .reward .pic { width: 64px; height: 64px; border-radius: 12px; overflow: hidden; background: radial-gradient(circle at 50% 40%, #fff6ea, #f6dcbc); flex: 0 0 auto; }
+  .reward .pic { width: 64px; height: 64px; border-radius: 12px; overflow: hidden; background: var(--pic); flex: 0 0 auto; }
   .reward .pic svg { width: 100%; height: 100%; display: block; }
   .reward.locked .pic svg { filter: grayscale(1); opacity: .5; }
   .reward b { display: block; font-size: .95rem; }
@@ -156,7 +175,7 @@ html { touch-action: manipulation; }
   .card { position: relative; text-align: left; border: 2px solid var(--line); background: var(--card); border-radius: 16px; padding: 8px; transition: transform .12s; }
   .card:hover { transform: translateY(-2px); }
   .card.sel { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-  .card .pic { aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: radial-gradient(circle at 50% 40%, #fff6ea, #f6dcbc); }
+  .card .pic { aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--pic); }
   .card .pic svg { width: 100%; height: 100%; display: block; }
   .card.lock .pic svg { filter: grayscale(.85); opacity: .55; }
   .card .nm { font-weight: 800; font-size: .9rem; margin: 8px 2px 6px; }
@@ -177,7 +196,7 @@ html { touch-action: manipulation; }
   .chars { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
   .ch { border: 2px solid var(--line); border-radius: 18px; padding: 10px; background: var(--card); text-align: center; }
   .ch.on { border-color: var(--ok); }
-  .ch .pic { aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: radial-gradient(circle at 50% 40%, #fff6ea, #f6dcbc); }
+  .ch .pic { aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: var(--pic); }
   .ch .pic svg { width: 100%; height: 100%; display: block; }
   .ch.future .pic svg { filter: brightness(0) opacity(.18); }
   .ch b { display: block; margin-top: 8px; font-size: 1.05rem; }
@@ -214,7 +233,7 @@ html { touch-action: manipulation; }
   .box.wide { max-width: 640px; }
   .box .art { width: 170px; height: 170px; margin: 0 auto 8px; border-radius: 18px; overflow: hidden; }
   .box .art svg { width: 100%; height: 100%; display: block; overflow: visible; }
-  .box .art.bgd { background: radial-gradient(circle at 50% 40%, #fff6ea, #f6dcbc); }
+  .box .art.bgd { background: var(--pic); }
   .box h3 { margin: 6px 0 4px; font-size: 1.25rem; }
   .box p { color: var(--muted); margin: 4px 0 14px; }
   .checks { text-align: left; margin: 10px 0 14px; display: grid; gap: 8px; }
@@ -235,7 +254,7 @@ html { touch-action: manipulation; }
   .summary small { color: var(--muted); }
   .choose { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; text-align: left; }
   .opt { border: 2px solid var(--line); border-radius: 18px; padding: 10px; background: var(--card); }
-  .opt .pic { aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: radial-gradient(circle at 50% 40%, #fff6ea, #f6dcbc); }
+  .opt .pic { aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: var(--pic); }
   .opt .pic svg { width: 100%; height: 100%; display: block; }
   .opt b { display: block; margin: 8px 0 2px; font-size: 1.05rem; }
   .opt small { color: var(--muted); display: block; margin-bottom: 10px; min-height: 3.6em; }
@@ -1094,7 +1113,28 @@ function icePalace() {
     + tower(140, 40, 210, 380, 70) + tower(372, 40, 210, 380, 70) + tower(44, 62, 176, 384, 112) + tower(468, 62, 176, 384, 112)
     + `<path d="M0 384 L512 384 L512 392 L0 392 Z" fill="${E}" opacity=".35"/>`;
 }
+/* Zima (zima.js): brezplačni Travnik je zasnežen — drevesa pod snegom, snežak namesto rož.
+   Zimska dežela (gore in smreke) ostane posebno ozadje za nakup. */
+const snowyTree = (x, y, k = 1) => `<rect x="${x - 4 * k}" y="${y - 26 * k}" width="${8 * k}" height="${28 * k}" rx="${2 * k}" fill="#7a5236"/>`
+  + `<circle cx="${x}" cy="${y - 40 * k}" r="${22 * k}" fill="#5f8f6a"/><circle cx="${x - 13 * k}" cy="${y - 30 * k}" r="${15 * k}" fill="#557f5f"/><circle cx="${x + 13 * k}" cy="${y - 31 * k}" r="${15 * k}" fill="#6a9b74"/>`
+  + `<ellipse cx="${x}" cy="${y - 54 * k}" rx="${17 * k}" ry="${9 * k}" fill="#fff"/><ellipse cx="${x - 14 * k}" cy="${y - 41 * k}" rx="${11 * k}" ry="${6 * k}" fill="#f3f8fe"/><ellipse cx="${x + 14 * k}" cy="${y - 42 * k}" rx="${11 * k}" ry="${6 * k}" fill="#fff"/>`;
+const snowman = (x, y, k = 1) => [[0, 0, 22], [0, -31, 15], [0, -53, 10]].map(([dx, dy, r]) => `<circle cx="${x + dx * k}" cy="${y + dy * k}" r="${r * k}" fill="#fff" stroke="#c3d5ea" stroke-width="2"/>`).join('')
+  + `<path d="M${x - 13 * k} ${y - 33 * k} L${x - 30 * k} ${y - 44 * k} M${x - 25 * k} ${y - 41 * k} L${x - 28 * k} ${y - 49 * k} M${x + 13 * k} ${y - 33 * k} L${x + 30 * k} ${y - 46 * k}" stroke="#7a5236" stroke-width="${2.5 * k}" stroke-linecap="round" fill="none"/>`
+  + `<path d="M${x - 10 * k} ${y - 44 * k} Q${x} ${y - 40 * k} ${x + 10 * k} ${y - 44 * k} L${x + 10 * k} ${y - 40 * k} Q${x} ${y - 36 * k} ${x - 10 * k} ${y - 40 * k} Z M${x + 4 * k} ${y - 41 * k} L${x + 8 * k} ${y - 28 * k} L${x + 12 * k} ${y - 29 * k} L${x + 9 * k} ${y - 41 * k} Z" fill="#e0574f"/>`
+  + `<circle cx="${x - 4 * k}" cy="${y - 56 * k}" r="${1.6 * k}" fill="#3a2a3a"/><circle cx="${x + 4 * k}" cy="${y - 56 * k}" r="${1.6 * k}" fill="#3a2a3a"/><path d="M${x} ${y - 52 * k} L${x + 9 * k} ${y - 50 * k} L${x} ${y - 49 * k} Z" fill="#f08c2e"/>`
+  + [-20, -10, 0].map(dy => `<circle cx="${x}" cy="${y + dy * k}" r="${1.8 * k}" fill="#3a2a3a"/>`).join('');
+const winterMeadow = () => sky(['#9cc7ee', '#d9eafb', '#f5faff'])
+  + `<circle cx="438" cy="70" r="52" fill="#fffbe6" opacity=".45"/><circle cx="438" cy="70" r="28" fill="#fff4c4"/>`
+  + cloud(84, 92) + cloud(330, 54, .7) + cloud(470, 170, .55)
+  + `<path d="M0 322 Q80 280 180 312 Q290 268 400 306 Q460 290 512 296 L512 512 L0 512 Z" fill="#dce8f6"/>`
+  + snowyTree(42, 318, .7) + snowyTree(84, 324, .55) + snowyTree(452, 306, .8) + snowyTree(492, 310, .55)
+  + `<path d="M0 380 Q130 338 260 370 T512 360 L512 512 L0 512 Z" fill="#edf4fc"/>`
+  + `<path d="M0 440 Q180 408 330 434 T512 424 L512 512 L0 512 Z" fill="#ffffff"/>`
+  + `<path d="M20 474 Q120 460 220 470 M300 486 Q380 474 470 480" fill="none" stroke="#d6e4f5" stroke-width="4" stroke-linecap="round"/>`
+  + snowman(462, 456, .78)
+  + [[40, 60], [130, 130], [230, 36], [350, 96], [470, 230], [70, 210], [300, 170], [190, 240], [380, 250], [24, 290]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 3 : 4.5}" fill="#fff"/>`).join('');
 function bg(kind) {
+  if (kind === 'travnik' && ZIMA()) return winterMeadow();
   if (kind === 'travnik') return sky(['#86cdf7', '#cfeeff', '#fff6df'])
     + `<circle cx="438" cy="70" r="52" fill="#fff3b0" opacity=".45"/><circle cx="438" cy="70" r="30" fill="#ffe27a"/>`
     + cloud(84, 92) + cloud(330, 54, .7) + cloud(470, 170, .55)
@@ -1358,7 +1398,10 @@ const itemPic = (id, eq) => { const it = ITEMS[id]; return hero(S.look, { ...eq,
 
 /* ════════════════ SLIČICE ════════════════ */
 const TABLE_COLORS = ['#7cc35d', '#3fb8c9', '#5a8fe0', '#8a6fe0', '#e06fb4', '#f08c2e', '#e0574f', '#d9a441', '#3f9a8a', '#b05ad9'];
-function frame(color, inner, gold, winter) {
+/* Zima (zima.js): vse sličice dobijo ledeni okvir in snežno kapo na vrhu. */
+const ZIMA = () => document.documentElement.classList.contains('zima');
+const SNOW_CAP = 'M8 10 C8 2 16 -2 24 1 C30 -3 40 -3 46 1 C54 -2 64 -2 70 1 C78 -3 88 -2 94 1 C102 -1 112 3 112 10 C108 13 104 11 100 12 C97 13 96 19 93 19 C90 19 90 13 86 12 C76 10 66 13 56 12 C50 11 48 17 45 17 C42 17 42 12 38 11 C28 9 16 13 8 10 Z';
+function frame(color, inner, gold, winter = ZIMA()) {
   const g = 'g' + (++uid), sh = 's' + (++uid);
   return `<svg viewBox="0 0 120 120"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${light(color)}"/><stop offset="1" stop-color="${color}"/></linearGradient><clipPath id="${sh}"><rect x="13" y="13" width="94" height="94" rx="16"/></clipPath></defs>
     <rect x="4" y="4" width="112" height="112" rx="22" fill="${gold ? '#f4c542' : winter ? '#dff0ff' : '#fff'}" stroke="${OL}" stroke-width="3"/>
@@ -1366,9 +1409,9 @@ function frame(color, inner, gold, winter) {
     <g clip-path="url(#${sh})"><circle cx="26" cy="30" r="16" fill="#fff" opacity=".18"/><circle cx="98" cy="96" r="22" fill="#fff" opacity=".14"/>${inner}<path d="M13 58 L58 13 L74 13 L13 74 Z" fill="#fff" opacity=".18"/></g>
     <rect x="13" y="13" width="94" height="94" rx="16" fill="none" stroke="${OL}" stroke-width="3"/>
     ${gold ? sparkle(104, 14, 9) + sparkle(14, 104, 7) + `<circle cx="22" cy="22" r="11" fill="#f4c542" stroke="${OL}" stroke-width="2.5"/>` + star(22, 22, 7, '#fff', 1.5) : ''}
-    ${winter ? sparkle(104, 14, 8, '#fff') : ''}</svg>`;
+    ${winter ? `<path d="${SNOW_CAP}" fill="#bcd3ea" transform="translate(0 5.5)"/><path d="${SNOW_CAP}" fill="#fff" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round" transform="translate(0 3)"/>` + sparkle(107, 107, 7, '#fff') : ''}</svg>`;
 }
-const tableArt = (t, op, gold, winter) => frame(TABLE_COLORS[t - 1], txt(56, 86, t, t === 10 ? 50 : 60)
+const tableArt = (t, op, gold, winter = ZIMA()) => frame(TABLE_COLORS[t - 1], txt(56, 86, t, t === 10 ? 50 : 60)
   + `<circle cx="88" cy="32" r="15" fill="#fff" stroke="${OL}" stroke-width="3"/><text x="88" y="40" text-anchor="middle" font-size="24" font-weight="900" fill="${shade(TABLE_COLORS[t - 1])}" font-family="system-ui, sans-serif">${op === 'x' ? '×' : '÷'}</text>`, gold, winter);
 /* progress: število 0–1 (obroček) ali seznam pogojev [true, false, …] —
    takrat 4 četrtine, vsaka obarvana šele, ko je njen pogoj izpolnjen. */
@@ -1377,9 +1420,9 @@ function emptyArt(label, progress) {
   let ring = '';
   if (Array.isArray(progress)) {
     const R = 15, CC = 2 * Math.PI * R, seg = CC / progress.length - 5;
-    ring = progress.map((ok, i) => `<circle cx="60" cy="88" r="${R}" fill="none" stroke="${ok ? '#f08c2e' : 'var(--slot-line)'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${seg.toFixed(1)} ${CC.toFixed(1)}" transform="rotate(${-90 + 2.5 / CC * 360 * 2 + i * 360 / progress.length} 60 88)"/>`).join('');
+    ring = progress.map((ok, i) => `<circle cx="60" cy="88" r="${R}" fill="none" stroke="${ok ? 'var(--accent)' : 'var(--slot-line)'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${seg.toFixed(1)} ${CC.toFixed(1)}" transform="rotate(${-90 + 2.5 / CC * 360 * 2 + i * 360 / progress.length} 60 88)"/>`).join('');
   } else if (progress != null) {
-    ring = `<circle cx="60" cy="92" r="11" fill="none" stroke="var(--slot-line)" stroke-width="5" opacity=".5"/><circle cx="60" cy="92" r="11" fill="none" stroke="#f08c2e" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C * progress).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 92)"/>`;
+    ring = `<circle cx="60" cy="92" r="11" fill="none" stroke="var(--slot-line)" stroke-width="5" opacity=".5"/><circle cx="60" cy="92" r="11" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C * progress).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 92)"/>`;
   }
   return `<svg viewBox="0 0 120 120"><rect x="6" y="6" width="108" height="108" rx="20" fill="var(--slot)" stroke="var(--slot-line)" stroke-width="3" stroke-dasharray="8 6"/>
     <text x="60" y="${Array.isArray(progress) ? 58 : 66}" text-anchor="middle" font-size="${label.length > 3 ? 22 : 34}" font-weight="900" fill="var(--slot-line)" font-family="system-ui, sans-serif">${label}</text>
@@ -1900,7 +1943,11 @@ function stickerDetail(s) {
     <div class="btns"><button class="btn btn-soft" data-do="close">V redu</button></div>`);
 }
 
-const envSvg = open => `<svg viewBox="0 0 220 160">${open ? part('M20 60 L110 6 L200 60 Z', '#e9b37a', { w: 4 }) : ''}${part('M20 60 L200 60 L200 150 L20 150 Z', '#f6cf9f', { w: 4, shadow: 'M110 60 L210 60 L210 160 L110 160 Z' })}${line('M20 150 L110 96 L200 150', 4)}${open ? '' : part('M20 60 L110 116 L200 60 Z', '#e9b37a', { w: 4 })}<circle cx="110" cy="${open ? 30 : 104}" r="16" fill="#e0574f" stroke="${OL}" stroke-width="3"/>${star(110, open ? 30 : 104, 8, '#f4c542', 1.5)}</svg>`;
+const envSvg = open => {
+  const z = ZIMA(), flap = z ? '#a9cdf2' : '#e9b37a', body = z ? '#dcecfd' : '#f6cf9f', seal = z ? '#2f80d8' : '#e0574f', sy = open ? 30 : 104;
+  const flake = [0, 60, 120].map(a => `<g transform="rotate(${a} 110 ${sy})">${line(`M110 ${sy - 9} L110 ${sy + 9} M106 ${sy - 7} L110 ${sy - 4} L114 ${sy - 7} M106 ${sy + 7} L110 ${sy + 4} L114 ${sy + 7}`, 2, '#fff')}</g>`).join('');
+  return `<svg viewBox="0 0 220 160">${open ? part('M20 60 L110 6 L200 60 Z', flap, { w: 4 }) : ''}${part('M20 60 L200 60 L200 150 L20 150 Z', body, { w: 4, shadow: 'M110 60 L210 60 L210 160 L110 160 Z' })}${line('M20 150 L110 96 L200 150', 4)}${open ? '' : part('M20 60 L110 116 L200 60 Z', flap, { w: 4 })}<circle cx="110" cy="${sy}" r="16" fill="${seal}" stroke="${OL}" stroke-width="3"/>${z ? flake : star(110, sy, 8, '#f4c542', 1.5)}</svg>`;
+};
 function openEnvelope() {
   if (!ALL().some(s => s.state === 'pending')) return;
   /* Dobrodošlico otrok dobi ob prihodu, ne za vajo. */

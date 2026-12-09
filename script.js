@@ -779,7 +779,7 @@ function renderHomeHi() {
   const ime = teacherSession ? teacherSession.username
     : profile ? (velikaZacetnica(profile.display_name) || profile.username) : '';
   const pozdrav = h < 10 ? 'Dobro jutro' : h < 18 ? 'Živjo' : 'Dober večer';
-  t.textContent = `${pozdrav}${ime ? ', ' + ime : ''}! 👋`;
+  t.textContent = `${pozdrav}${ime ? ', ' + ime : ''}! ${window.BRIHTA_ZIMA ? '⛄' : '👋'}`;   // zima.js
 }
 function renderHomeCont() {
   const btn = document.getElementById('homeCont');

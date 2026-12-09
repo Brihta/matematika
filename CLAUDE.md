@@ -19,6 +19,9 @@ na vse te strani, zato bodi previden.
 - `pet.js`, `pet-art.js`, `ljubljencek.html`, `supabase_ljubljencek.sql`: ljubljenček (nagrada pri Do 20).
 - `nagajivec.js`, `supabase_nagajivec.sql`: »Odženi nagajivce!« (skupinski boj pri Do 20).
 - `svet.js`: »Moj svet«, en gumb v zgornji vrstici z zavihkoma Moj lik in Ljubljenček.
+- `zima.js`: zimska podoba (Nino, 9. 12. 2026). Doda `<html class="zima">` od 4. 1. do 28. 2. 2027 (datuma `OD`/`DO`),
+  predogled pred tem z `?zima=1` (do zaprtja zavihka), `?zima=0` ga izklopi. Barve in vzorci: razdelek ZIMA v `style.css`,
+  `:root.zima` v `lik.html` (tudi okvirji sličic, ovojnica, zasnežen Travnik), `svet.js`; vzorci iz `vzorci/zima.py`.
 - `navodila.html`, `listki.html`, `plakat.html`: gradiva za učitelje in tisk.
 
 ## Pravila in odločitve

@@ -56,6 +56,10 @@
   .sv-frame.light .sv-tab { color: #5d6b52; }
   .sv-frame.light .sv-tab:hover { color: #05270b; }
   .sv-tab.cur { background: #f0a500; color: #1c1a22; }
+  /* zima (zima.js): nočno modra vrstica okna, modre značke namesto oranžnih */
+  html.zima .sv-frame:not(.light) { background: #0f1830; }
+  html.zima .sv-frame:not(.light) .sv-bar { background: linear-gradient(90deg, #0b1d44, #173f6e); border-bottom-color: rgba(255,255,255,.08); }
+  html.zima .sv-badge, html.zima .sv-left { background: #2f80d8; }
   .sv-frame.light .sv-tab.cur { background: linear-gradient(135deg, #c5e05a, #9ac334); color: #05270b; }
   .sv-tab .pic { width: 30px; height: 30px; border-radius: 50%; overflow: hidden; background: #f6dcbc; flex-shrink: 0; }
   .sv-tab .pic svg { width: 100%; height: 100%; display: block; }
