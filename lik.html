@@ -267,6 +267,10 @@ html { touch-action: manipulation; }
   .hs-reveal h2 { margin: 2px 0 6px; font-size: 2rem; letter-spacing: .05em; }
   .hs-reveal p { color: inherit; opacity: .92; margin: 2px 0; }
   .hs-badge small { display: block; font-weight: 600; font-size: .72rem; opacity: .85; margin-top: 2px; }
+  .hs-reveal + .art { width: 104px; height: 104px; margin: 0 auto; }
+  .hs-reveal { padding: 10px 12px !important; margin: 4px 0 8px !important; }
+  .hs-govor { font-size: .92rem; line-height: 1.45; font-style: italic; margin: 4px 0 8px; }
+  .hs-say { border: 0; background: var(--purple-soft); border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-size: 1rem; vertical-align: middle; }
   .hs-geslo { font-weight: 900; font-size: 1.1rem; margin-top: 6px !important; opacity: 1 !important; }
   .hs-home { border-top: 8px solid var(--hc); }
   .hs-crest { display: flex; gap: 14px; align-items: center; background: var(--hc); color: var(--hi); border-radius: 18px; padding: 12px 16px; }
@@ -1193,20 +1197,30 @@ const HOUSES = {
   medvedi: { name: 'Medvedi', dat: 'MEDVEDOM', gen: 'Medvedov', e: '🐻', col: '#2f7d4a', trim: '#e8a33a', gem: '#f0a030', ink: '#fff',
     pod: 'Varuhi gozda', dom: 'brlog pod starim hrastom, globoko v kočevskih gozdovih', el: 'zemlja', kamen: 'jantar',
     odlike: ['vztrajnost', 'zanesljivost', 'moč'], v: 'vztrajnost', moc: 'Zvestoba: vadim vsak dan, da ne prekinem niza.',
-    geslo: 'Medved ne odneha!', geslo2: 'Kjer stoji medved, se zemlja ne zamaje.' },
+    geslo: 'Medved ne odneha!',
+    govor: 'Vidim srce, ki ne odneha, tudi ko je pot dolga in strma. Tvoja moč je vztrajnost: vsak dan narediš korak naprej in nič te ne ustavi. Na tebe se drugi lahko zanesejo, ker ostaneš, ko drugi obupajo. Zelena halja naj te spominja na stari hrast, ki ga ne podre noben vihar. Dom Medvedov te sprejema. Medved ne odneha!', geslo2: 'Kjer stoji medved, se zemlja ne zamaje.' },
   volkovi: { name: 'Volkovi', dat: 'VOLKOVOM', gen: 'Volkov', e: '🐺', col: '#2c4a8c', trim: '#c9d3de', gem: '#cfe3ff', ink: '#fff',
     pod: 'Nočni trop', dom: 'ledena votlina pod Snežnikom', el: 'noč in veter', kamen: 'mesečev kamen',
     odlike: ['sodelovanje', 'zvestoba', 'bistrost'], v: 'sodelovanje', moc: 'Bitka in Naš trop: skupaj zmoremo več.',
-    geslo: 'Sam si močan, s tropom si neustavljiv!', geslo2: 'Ko tuli eden, odgovori ves trop.' },
+    geslo: 'Sam si močan, s tropom si neustavljiv!',
+    govor: 'Vidim nekoga, ki nikoli ne pusti prijatelja za sabo. Tvoja moč je sodelovanje: ko je težko, pokličeš trop in skupaj najdete pot. Zvestoba in bistrost sta tvoji odliki, zato te drugi radi imajo ob sebi. Modra halja naj ti sveti kot luna nad Snežnikom, ko trop teče skozi noč. Dom Volkov te sprejema. Sam si močan, s tropom si neustavljiv!', geslo2: 'Ko tuli eden, odgovori ves trop.' },
   gamsi:   { name: 'Gamsi', dat: 'GAMSOM', gen: 'Gamsov', e: '🐐', col: '#b8323a', trim: '#f4c542', gem: '#ff5a6a', ink: '#fff',
     pod: 'Gorski skakalci', dom: 'skalni greben pod Triglavom', el: 'skala', kamen: 'rubin',
     odlike: ['spretnost', 'hitrost', 'drznost'], v: 'drznost', moc: 'Tekmovanje: hitri in natančni v 60 sekundah.',
-    geslo: 'Skok za skokom do vrha!', geslo2: 'Kjer drugi vidijo steno, gams vidi pot.' },
+    geslo: 'Skok za skokom do vrha!',
+    govor: 'Vidim hitre noge in še hitrejšo glavo. Tvoja moč je spretnost: skočiš tja, kamor si drugi ne upajo, in vsak skok je natančen. Novih izzivov se ne bojiš, ker veš, da se vsak vrh osvoji skok za skokom. Rdeča halja naj žari kot sončni zahod na Triglavu, ko si spet višje kot včeraj. Dom Gamsov te sprejema. Skok za skokom do vrha!', geslo2: 'Kjer drugi vidijo steno, gams vidi pot.' },
   orli:    { name: 'Orli', dat: 'ORLOM', gen: 'Orlov', e: '🦅', col: '#e0aa24', trim: '#2a4fa8', gem: '#ffe680', ink: '#2a1e08',
     pod: 'Varuhi neba', dom: 'orlovo gnezdo nad Logarsko dolino', el: 'svetloba', kamen: 'sončni kamen',
     odlike: ['pogum', 'jasen pogled', 'modrost'], v: 'pogum', moc: 'Poštevanke in Pogum: vedno se lotim najtežjega.',
-    geslo: 'S pogledom čez oblake do prave rešitve!', geslo2: 'Od zgoraj se vidi vsa pot.' }
+    geslo: 'S pogledom čez oblake do prave rešitve!',
+    govor: 'Preden stopiš naprej, pogledaš še višje in vidiš celotno pot. Tvoja moč je jasen pogled: bistro opaziš vzorce in z mirno glavo najdeš najpametnejšo smer. Najtežjih nalog se ne bojiš, ker veš, da se od zgoraj vidi rešitev. Zlata halja naj ti sveti, ko bo treba razvozlati skrito skrivnost. Dom Orlov te sprejema. S pogledom čez oblake do prave rešitve!', geslo2: 'Od zgoraj se vidi vsa pot.' }
 };
+/* Govor Starega Čarovnika ob razkritju: Ninov glas (postaran, orodje Brihta-video/star_glas.py), zvok/hise/<hiša>.mp3. */
+let hsAudio = null;
+function hsSpeak(h) {
+  try { if (hsAudio) hsAudio.pause(); hsAudio = new Audio(`zvok/hise/${h}.mp3`); hsAudio.play().catch(() => {}); } catch (e) {}
+}
+function hsHush() { try { if (hsAudio) hsAudio.pause(); } catch (e) {} }
 let HOUSE = null, HOUSE_COUNTS = null;     // hiša prijavljenega učenca v tej sezoni in člani hiš v razredu (album_house)
 const HC = () => HOUSES[HOUSE] || null;
 /* char: komu pripada (null = skupno vsem likom). season: od katere sezone obstaja.
@@ -1946,7 +1960,8 @@ document.addEventListener('click', e => {
     case 'hsGo': return hsGo();
     case 'hsAns': return hsAnswer(b.dataset.h);
     case 'hsRetry': return hsGo();
-    case 'hsDone': closeModal(); S.calmUntil = 0; try { parent.albumChanged && parent.albumChanged(S.srv); } catch (e) {} return;
+    case 'hsSay': return hsSpeak(b.dataset.h);
+    case 'hsDone': hsHush(); closeModal(); S.calmUntil = 0; try { parent.albumChanged && parent.albumChanged(S.srv); } catch (e) {} return;
     case 'env': return openEnvelope();
     case 'reveal': { const a = $('envArt'); a.classList.remove('shake'); a.innerHTML = envSvg(true); return setTimeout(reveal, 450); }
     case 'stick': return stick(b.dataset.id);
@@ -2057,10 +2072,12 @@ function hsReveal() {
   openModal(`<div class="hs-reveal" style="background:${x.col};color:${x.ink}"><span class="e">${x.e}</span>
       <p>Spadaš k …</p><h2>${x.dat}!</h2><p>Odslej je tvoj dom ${x.dom}.</p><p class="hs-geslo">»${x.geslo}«</p></div>
     <div class="art bgd reveal">${hero(S.look, EQ())}</div>
+    <p class="hs-govor">${x.govor} <button class="hs-say" data-do="hsSay" data-h="${HS.res}" title="Poslušaj še enkrat" aria-label="Poslušaj še enkrat">🔊</button></p>
     <p><b>${x.odlike.join(' · ')}</b><br>${mates(HS.res)}</p>
     <p>${S.owned.has('klobuk') ? `Tvoja halja in klobuk sta zdaj v barvah ${x.gen}.` : `Tvoja halja je zdaj v barvah ${x.gen}. Tudi čarovniški klobuk bo, ko ga kupiš.`} Hiša velja vso zimo.</p>
     <button class="btn btn-main" data-do="hsDone">Super!</button>`, true);
   confetti();
+  hsSpeak(HS.res);
 }
 /* Zavihek Moja hiša: grb, dom, element, odlike, moč pri Brihti, geslo, člani hiš v razredu. */
 function renderHouse() {
@@ -2069,7 +2086,7 @@ function renderHouse() {
   const c = HOUSE_COUNTS || {}, max = Math.max(1, ...Object.values(c));
   $('view').innerHTML = `<div class="panel hs-home" style="--hc:${x.col};--hi:${x.ink}">
       <div class="hs-crest"><span class="e">${x.e}</span><div><h2>Dom ${x.gen}</h2><small>${x.pod}</small></div></div>
-      <p class="hs-geslo-big">»${x.geslo}«</p><p class="hs-geslo2">${x.geslo2}</p>
+      <p class="hs-geslo-big">»${x.geslo}«</p><p style="text-align:center;margin:0 0 6px"><button class="btn btn-soft" data-do="hsSay" data-h="${HOUSE}">🔊 Kaj ti je rekel Stari Čarovnik</button></p><p class="hs-geslo2">${x.geslo2}</p>
       <div class="hs-facts">
         <div><small>Dom</small><b>${x.dom[0].toUpperCase() + x.dom.slice(1)}</b></div>
         <div><small>Element</small><b>${x.el}</b></div>
