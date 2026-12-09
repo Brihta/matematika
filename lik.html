@@ -1807,8 +1807,8 @@ function renderChars() {
     if (!have) return `<div class="ch future"><div class="pic">${preview}</div><b>${cname(k)}</b><small>Sezona ${c.season}: ${(SEASONS[c.season] || {}).name || ''}</small><button class="btn btn-soft" disabled>Pride v sezoni ${c.season}</button></div>`;
     return `<div class="ch ${on ? 'on' : ''}"><div class="pic">${preview}</div><b>${cname(k)}</b><small>${on ? 'Aktiven lik' : rankInfo(k).name}</small>
       ${on ? '<button class="btn btn-ok" disabled>Igraš s tem likom</button>' : `<button class="btn btn-main" data-switch="${k}">Preklopi</button>`}</div>`;
-  }).join('') + `<div class="ch future"><div class="pic">${hero(S.look, { obleka: 'oproda' })}</div><b>???</b><small>Sezona 3: pomlad</small><button class="btn btn-soft" disabled>Skrivnost</button></div>`;
-  $('view').innerHTML = `<div class="panel"><div class="info">Vsaki dve meseci pride nov lik. Ob koncu sezone izbereš: ostaneš pri svojem liku ali začneš z novim. Stari liki ostanejo tvoji z vso opremo. Spremljevalci in svetovi so skupni vsem likom.</div><div class="chars">${cards}</div></div>`;
+  }).join('') + `<div class="ch future"><div class="pic">${hero(S.look, { obleka: 'oproda' })}</div><b>???</b><small>Sezona 3: septembra</small><button class="btn btn-soft" disabled>Skrivnost</button></div>`;
+  $('view').innerHTML = `<div class="panel"><div class="info">Vsako polletje pride nov lik: od septembra do decembra vitez, od januarja do junija čarovnik. Ob koncu sezone izbereš: ostaneš pri svojem liku ali začneš z novim. Stari liki ostanejo tvoji z vso opremo. Spremljevalci in svetovi so skupni vsem likom.</div><div class="chars">${cards}</div></div>`;
 }
 
 function render() {
