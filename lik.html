@@ -765,6 +765,75 @@ function wizRobe(P, o = {}) {
   const GL = night ? '#dfe9ff' : ice ? '#e8fbff' : '#fff6b0';
   return s + sparkle(144, 440, 8, GL) + sparkle(372, 428, 6, GL) + sparkle(352, 486, 5, GL) + sparkle(160, 488, 4, GL);
 }
+/* Možata čarovniška halja (Nino, 10. 12. 2026: »halja je malo dekliška; pusti jo, a naredi bolj možato
+   različico«). Riše se liku z obliko Čarovnik (look.form 'm'), Čarovnica ima wizRobe (robeFor).
+   Raven, težek kroj brez zvonastega krila in valovitega roba, kapuca na ramenih, ovratnik v obliki
+   črke V, ki se kot trak nadaljuje spredaj do tal, širok usnjen pas z veliko zaponko (znak hiše),
+   konec pasu in torbica, ravni široki rokavi z obrobo, usnjeni škornji, brez bleščic. Blago v barvah
+   hiše (HP); o.night = nočna (temna, srebrne zvezde), o.ice = ledena (krzno, ivje, snežinke). */
+function mageRobe(P, o = {}) {
+  const night = !!o.night, ice = !!o.ice;
+  const C = night ? P.dk : P.col, DK = night ? P.deep : P.dk, IN = mix(DK, '#000000', .35);
+  const T = night ? '#cdd8ea' : ice ? '#eef5fc' : P.trim, M = night || ice ? '#dfe6ee' : P.metal;
+  const LE = night ? '#4a3428' : '#6b4226', LE3 = light(LE);   // usnje
+  const mir = f => x => 256 + (x - 256) * f;
+  let s = '';
+  // kapuca, spuščena na ramena (za vratom)
+  s += part('M188 272 C180 236 210 218 256 218 C302 218 332 236 324 272 Q256 292 188 272 Z', DK, { shadow: 'M292 212 L342 212 L342 300 L292 300 Z' })
+     + part('M206 262 C204 238 228 229 256 229 C284 229 308 238 306 262 Q256 276 206 262 Z', IN, { w: 3 });
+  // usnjeni škornji (pod robom halje)
+  for (const f of [1, -1]) {
+    const X = mir(f);
+    s += part(`M${X(216)} 464 L${X(251)} 466 L${X(252)} 488 Q${X(238)} 499 ${X(210)} 496 Q${X(193)} 494 ${X(196)} 482 Q${X(199)} 469 ${X(216)} 464 Z`, LE,
+              { w: 4, shadow: `M${X(186)} 487 L${X(262)} 487 L${X(262)} 504 L${X(186)} 504 Z`, hi: f > 0 ? 'M203 480 Q205 472 214 469 Q208 476 208 484 Z' : null });
+  }
+  // halja: raven kroj, spodaj le malo širša, raven rob
+  s += part('M212 250 Q256 240 300 250 L310 300 L348 474 Q256 492 164 474 L202 300 Z', C, {
+    shadow: 'M282 250 L292 300 L318 474 L440 494 L440 244 Z', hi: 'M205 304 L213 306 L179 468 L171 466 Z',
+    inner: line('M226 398 L218 470', 2.5, shade(C)) + line('M206 404 L196 466', 3, shade(C))
+         + line('M286 398 L294 470', 2.5, shade(C)) + line('M306 404 L316 466', 3, shade(shade(C))) });
+  if (night) s += star(214, 410, 5, T, 1.6) + star(300, 404, 6, T, 1.6) + star(196, 448, 4, T, 1.4) + star(322, 446, 4.5, T, 1.4) + star(230, 446, 3.5, T, 1.4)
+    + [[178, 420], [232, 428], [334, 402], [290, 448]].map(([x, y], i) => `<g class="tw" style="animation-delay:${i * .5}s">${sparkle(x, y, 5 + i % 2 * 2, '#eef3ff')}</g>`).join('');
+  if (ice) {
+    const flake = (x, y, r) => [0, 60, 120].map(a => `<path d="M${x} ${y - r} L${x} ${y + r} M${x - r * .32} ${y - r * .7} L${x} ${y - r * .45} L${x + r * .32} ${y - r * .7} M${x - r * .32} ${y + r * .7} L${x} ${y + r * .45} L${x + r * .32} ${y + r * .7}" transform="rotate(${a} ${x} ${y})" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" fill="none"/>`).join('');
+    s += flake(214, 416, 12) + flake(298, 410, 10) + flake(196, 448, 7) + flake(318, 446, 8)
+       + `<path d="M168 466 L176 444 L184 462 L194 436 L202 464 L212 446 L220 468 M292 468 L300 446 L310 464 L318 436 L328 462 L336 444 L344 466" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>`;
+  }
+  // temna srajca v izrezu, ovratnik (črka V) in trak spredaj do tal z obrobo po zunanjem robu
+  s += part('M228 246 Q256 258 284 246 L256 322 Z', IN, { w: 3 })
+     + part('M213 253 Q222 245 233 246 L256 306 L279 246 Q290 245 299 253 L268 326 L271 472 L241 472 L244 326 Z', DK,
+            { clip: true, inner: line('M217 255 L248 327 L245 470', 3, T) + line('M295 255 L264 327 L267 470', 3, T) });
+  s += [388, 418, 448].map(y => night ? star(256, y, 6.5, T, 1.6)
+    : `<path d="M256 ${y - 7} L261.5 ${y} L256 ${y + 7} L250.5 ${y} Z" fill="${T}" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/>`).join('');
+  // obroba ob robu halje (ledena: krzno)
+  s += ice ? fluffBand([[166, 467], [188, 471], [210, 474], [233, 476], [256, 477], [279, 476], [302, 474], [324, 471], [346, 467]], 14)
+           : part('M168 456 Q256 474 344 456 L348 474 Q256 492 164 474 Z', DK, { w: 4, clip: true, inner: line('M167 461 Q256 479 345 461', 3, T) });
+  // širok usnjen pas s šivi, konec pasu, torbica (za levo roko), zaponka z znakom hiše
+  s += part('M196 326 Q256 338 316 326 L321 352 Q256 364 191 352 Z', LE, { w: 4, shadow: 'M190 345 Q256 357 322 345 L322 368 L190 368 Z',
+          inner: `<path d="M197 331 Q256 343 315 331 M193 347 Q256 359 319 347" fill="none" stroke="${LE3}" stroke-width="1.6" stroke-dasharray="4 4"/>` })
+     + part('M271 353 L284 352 L284 384 L277.5 392 L271 384 Z', LE, { w: 3.5, shadow: 'M279 348 L290 348 L290 396 L279 396 Z' })
+     + `<rect x="270.5" y="377" width="14" height="6" rx="1.5" fill="${M}" stroke="${OL}" stroke-width="2"/>`
+     + part('M213 356 L240 357 L239 390 Q226 397 214 390 Z', '#9a6a3c', { w: 3.5, shadow: 'M228 350 L246 350 L246 400 L228 400 Z' })
+     + part('M211 354 L242 355 L241 367 Q226 374 212 367 Z', '#8a5a30', { w: 3 }) + `<circle cx="226" cy="367" r="3.5" fill="${M}" stroke="${OL}" stroke-width="2"/>`
+     + `<rect x="237" y="326" width="38" height="32" rx="7" fill="${M}" stroke="${OL}" stroke-width="3.5"/>`
+     + `<rect x="243" y="331.5" width="26" height="21" rx="4" fill="${light(M)}" stroke="${shade(M)}" stroke-width="1.5"/>`
+     + emblem(256, 342, 9, night ? '#9fb2d8' : ice ? '#5aa8e0' : P.emb);
+  // široki ravni rokavi z obrobo (čez pas, roke visijo ob telesu). Notranji rob je obrisan šele od
+  // pazduhe navzdol: nad njo se rokav zlije z ramo (brez črte do vratu, da ni videti kot ogrinjalo).
+  for (const f of [1, -1]) {
+    const X = mir(f), id = 'c' + (++uid);
+    const sl = `M${X(212)} 250 C${X(188)} 252 ${X(174)} 266 ${X(168)} 292 L${X(146)} 374 L${X(217)} 382 L${X(213)} 316 Z`;
+    s += `<path d="${sl}" fill="${C}"/><clipPath id="${id}"><path d="${sl}"/></clipPath><g clip-path="url(#${id})">`
+       + (f > 0 ? `<path d="M120 356 L232 346 L232 400 L120 400 Z" fill="${shade(C)}"/><path d="M193 264 L201 268 C189 294 179 322 167 350 L159 346 C171 318 181 290 193 264 Z" fill="${light(C)}" opacity=".8"/>` + line('M200 300 L188 364', 2.5, shade(C))
+                : `<path d="M280 240 L400 240 L400 400 L318 400 Q300 300 280 240 Z" fill="${shade(C)}"/>` + line('M312 300 L324 364', 2.5, shade(shade(C))))
+       + `</g>` + line(`M${X(212)} 250 C${X(188)} 252 ${X(174)} 266 ${X(168)} 292 L${X(146)} 374 L${X(217)} 382 L${X(216)} 328 Q${X(215)} 312 ${X(224)} 302`, 5);
+    s += ice ? fluffBand([[X(144), 378], [X(162), 380], [X(181), 382], [X(199), 384], [X(218), 386]].sort((a, b) => a[0] - b[0]), 13)
+             : part(`M${X(146)} 374 L${X(217)} 382 L${X(217)} 395 L${X(144)} 387 Z`, DK, { w: 3.5, clip: true, inner: line(`M${X(146)} 378 L${X(217)} 386`, 2.5, T) });
+  }
+  return ice ? s + sparkle(150, 440, 7, '#e8fbff') + sparkle(364, 430, 6, '#e8fbff') : s;
+}
+let DRAW_LOOK;   // videz lika, ki ga hero riše: kroj halje sledi obliki Čarovnik/Čarovnica (Nino, 10. 12. 2026)
+const robeFor = (P, o) => (((DRAW_LOOK || S.look || {}).form === 'f') ? wizRobe : mageRobe)(P, o);
 function helmet(plume) {
   return part('M256 50 C250 20 280 2 320 10 C300 16 290 26 300 40 C284 36 270 44 266 52 Z', plume, { shadow: 'M280 20 L330 20 L330 50 L280 50 Z', w: 4 })
     + part('M162 150 C158 82 204 46 256 46 C308 46 354 82 350 150 L354 212 Q342 238 316 240 L318 140 Q256 118 194 140 L196 240 Q170 238 158 212 Z', '#b9c2cc', { shadow: 'M300 40 C352 80 360 150 356 250 L400 250 L400 40 Z', hi: 'M206 70 Q240 56 272 60 Q240 70 220 96 Z' })
@@ -1593,8 +1662,8 @@ const ITEMS = {
   'plasc-kralj':{ slot: 'hrbet', char: 'vitez', season: 1, name: 'Kraljevi plašč', rarity: 'epski', price: 300, draw: () => cape('#6a4fc0', '#f4c542') },
   'ogrinjalo-mascevalca': { slot: 'hrbet', char: 'vitez', season: 1, name: 'Ogrinjalo maščevalca', rarity: 'epski', price: 350, draw: avengerCape, front: avengerFur },
   'plasc-zima': { slot: 'hrbet', char: 'vitez', season: 2, name: 'Zimski plašč', rarity: 'nagrada', reward: [2, 'post'], draw: () => cape('#e9eef5', '#ffffff') },
-  halja:        { slot: 'obleka', char: 'carovnik', season: 2, name: 'Čarovniška halja', acc: 'Čarovniško haljo', rarity: 'navaden', price: 0, robe: true, long: true, float: true, draw: () => wizRobe(HP()) },   // barve hiše (HP)
-  'halja-noc':  { slot: 'obleka', char: 'carovnik', season: 2, name: 'Nočna halja', acc: 'Nočno haljo', rarity: 'nagrada', reward: [2, 'bit'], robe: true, long: true, float: true, draw: () => wizRobe(HP(), { night: true }) },
+  halja:        { slot: 'obleka', char: 'carovnik', season: 2, name: 'Čarovniška halja', acc: 'Čarovniško haljo', rarity: 'navaden', price: 0, robe: true, long: true, float: true, draw: () => robeFor(HP()) },   // barve hiše (HP); kroj po obliki lika (robeFor)
+  'halja-noc':  { slot: 'obleka', char: 'carovnik', season: 2, name: 'Nočna halja', acc: 'Nočno haljo', rarity: 'nagrada', reward: [2, 'bit'], robe: true, long: true, float: true, draw: () => robeFor(HP(), { night: true }) },
   klobuk:       { slot: 'glava', char: 'carovnik', season: 2, name: 'Čarovniški klobuk', rarity: 'navaden', price: 100, crop: '96 -10 320 320', hairClip: 106, draw: () => wizHat(HP()) },
   'klobuk-noc': { slot: 'glava', char: 'carovnik', season: 2, name: 'Zvezdni klobuk', rarity: 'nagrada', reward: [2, 'tek'], crop: '96 -10 320 320', hairClip: 106, draw: () => wizHat(HP(), { night: true }) },
   palica:       { slot: 'v-roki', grip: 'v', char: 'carovnik', season: 2, name: 'Čarobna palica', acc: 'Čarobno palico', rarity: 'nagrada', reward: [2, 'post'], draw: () => wizStaff('#8a5a3b', '#8fe6ff', '#9ff0ff') },
@@ -1604,7 +1673,7 @@ const ITEMS = {
   'plasc-zvezde': { slot: 'hrbet', char: 'carovnik', season: 2, name: 'Zvezdni plašč', rarity: 'redek', price: 180, draw: () => wizCape(HP().deep, HP().metal, HP().dk) },
   knjiga:       { slot: 'scit', char: 'carovnik', season: 2, name: 'Knjiga urokov', acc: 'Knjigo urokov', rarity: 'redek', price: 200, crop: '80 240 200 200', draw: () => spellBook(HP().col, HP().metal, '#ffe9a8') },
   krogla:       { slot: 'v-roki', char: 'carovnik', season: 2, name: 'Kristalna krogla', acc: 'Kristalno kroglo', rarity: 'epski', price: 300, crop: '226 216 200 200', draw: () => crystalBall('#cfe7ff', '#b48cff') },
-  'halja-led':  { slot: 'obleka', char: 'carovnik', season: 2, name: 'Ledena halja', acc: 'Ledeno haljo', rarity: 'epski', price: 350, robe: true, long: true, float: true, draw: () => wizRobe(HP(), { ice: true }) },
+  'halja-led':  { slot: 'obleka', char: 'carovnik', season: 2, name: 'Ledena halja', acc: 'Ledeno haljo', rarity: 'epski', price: 350, robe: true, long: true, float: true, draw: () => robeFor(HP(), { ice: true }) },
   'palica-led': { slot: 'v-roki', grip: 'v', char: 'carovnik', season: 2, name: 'Ledena palica', acc: 'Ledeno palico', rarity: 'epski', price: 400, crop: '196 -4 300 300', draw: () => iceStaff('#c9d3de', '#bdefff', '#9ff0ff') },
   /* Prenovljena oprema (9. 12. 2026): palice, ki žarijo, napoj in šal hiše; baza gamifikacija/zagon-sql/11-carovnikova-oprema-2.sql. */
   kresnica:      { slot: 'v-roki', grip: 'v', gripRot: 8, char: 'carovnik', season: 2, name: 'Kresnica', acc: 'Kresnico', rarity: 'navaden', price: 110, crop: '196 150 280 280', draw: fireflyWand },
@@ -1641,7 +1710,8 @@ const cname = ch => CHARS[ch].names[F() ? 1 : 0];
    učenca; pri risanju drugih (samo-risanje) ostane null. */
 let PET_COMP = null;
 /* pet: ljubljenček drugega učenca (dvorana slavnih); privzeto lasten. */
-function hero(look, eq, viewBox = '0 0 512 512', noBg, pet = PET_COMP) {
+function hero(look, ...rest) { const o = DRAW_LOOK; DRAW_LOOK = look; try { return heroIn(look, ...rest); } finally { DRAW_LOOK = o; } }
+function heroIn(look, eq, viewBox = '0 0 512 512', noBg, pet = PET_COMP) {
   const it = s => eq[s] ? ITEMS[eq[s]] : null;
   const out = it('obleka') || ITEMS.oproda, hat = it('glava'), hide = (hat && hat.hidesHair) || out.hidesHair;
   let s = !noBg && it('ozadje') ? it('ozadje').draw() : '';
