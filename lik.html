@@ -1918,6 +1918,7 @@ function vojRank(total) {
 function apply(st) {
   if (!st || st.unreachable) { S.error = 'Album se ni naložil. Preveri internetno povezavo in poskusi znova.'; return render(); }
   S.srv = st; S.error = null;
+  if (window.BrihtaZima && st.season) BrihtaZima.preizkus(st.season.id === 2);   // zima.js: predogled preizkuševalca
   if (S.album.season !== seasonId()) { S.album = buildAlbum(seasonId()); S.album.season = seasonId(); }
   S.coins = st.coins || 0;
   S.owned = new Set(st.items || []);

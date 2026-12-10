@@ -25,7 +25,8 @@ na vse te strani, zato bodi previden.
 - `nagajivec.js`, `supabase_nagajivec.sql`: »Odženi nagajivce!« (skupinski boj pri Do 20).
 - `svet.js`: »Moj svet«, en gumb v zgornji vrstici z zavihkoma Moj lik in Ljubljenček.
 - `zima.js`: zimska podoba (Nino, 9. 12. 2026). Doda `<html class="zima">` od 4. 1. do 28. 2. 2027 (datuma `OD`/`DO`),
-  predogled pred tem z `?zima=1` (do zaprtja zavihka), `?zima=0` ga izklopi. Barve in vzorci: razdelek ZIMA v `style.css`,
+  predogled pred tem z `?zima=1` (do zaprtja zavihka), `?zima=0` ga izklopi. Preizkuševalec s predogledom 2. sezone (album_testers.season = 2, pik5)
+  jo vidi sam po prijavi (`BrihtaZima.preizkus()` iz album.js in lik.html; ob odjavi ugasne). Barve in vzorci: razdelek ZIMA v `style.css`,
   `:root.zima` v `lik.html` (tudi okvirji sličic, ovojnica, zasnežen Travnik), `svet.js`; vzorci iz `vzorci/zima.py`.
 - `grbi.js`, `grbi/`: grbi štirih čarovniških hiš (Nino, 9. 12. 2026: za risbe in prikaz povsod na Brihti). Izvirni, ne
   posnemajo grbov iz drugih zgodb: ščit v barvi hiše, žival hiše, pokrajina doma, kamen hiše zgoraj, trak z imenom.

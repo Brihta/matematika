@@ -94,6 +94,7 @@
   function dropFrame() {
     if (frame) frame.remove();
     frame = null; state = null; render();
+    if (window.BrihtaZima) BrihtaZima.preizkus(false);   // odjava: zimski predogled preizkuševalca ugasne
   }
 
   const label = id => {
@@ -113,6 +114,7 @@
   window.albumChanged = function (st) {
     const prev = state;
     state = st;
+    if (window.BrihtaZima && st && st.season) BrihtaZima.preizkus(st.season.id === 2);   // zima.js: predogled preizkuševalca
     render();
     if (!prev && st) checkNotices();
     if (!prev || !st || !st.season) return;
