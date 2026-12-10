@@ -1576,25 +1576,39 @@ body.competition {
               #000 calc(50% + 0.6px), transparent calc(50% + 0.6px));
 }
 .ps-low { font-weight: 800; }
-/* Analiza za učitelja pod tabelo */
-.ps-an { margin-top: 5mm; border-top: 2px solid #000; padding-top: 2mm; }
-.ps-an h2 { font-size: 13pt; margin: 0 0 1.5mm; }
-.ps-an h3 { font-size: 10.5pt; margin: 3mm 0 1mm; }
-.ps-an h4 { font-size: 9.5pt; margin: 0 0 1mm; }
+/* Analiza za učitelja: na svoji strani, z zrakom (Nino, 10. 12. 2026:
+   »podatki zelo tesno skupaj nametani«). */
+.ps-table td.ps-num, .ps-table th.ps-num { white-space: nowrap; }
+.ps-an { break-before: page; font-size: 10.5pt; }
+@media screen { .ps-an { margin-top: 10mm; border-top: 1px dashed #999; padding-top: 6mm; } }
+.ps-an h3 { font-size: 12pt; margin: 6mm 0 1.5mm; }
+.ps-an h4 { font-size: 10.5pt; margin: 0 0 1.5mm; }
 .ps-an-block { break-inside: avoid; }
-.ps-an-sum { margin: 0; font-size: 10pt; }
-.ps-an-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
-.ps-an-table { width: 100%; border-collapse: collapse; font-size: 9pt; }
-.ps-an-table th { font-weight: 600; text-align: left; border-bottom: 1px solid #000; padding: 0.6mm 1.2mm; }
-.ps-an-table td { padding: 0.6mm 1.2mm; border-bottom: 0.5px solid #ccc; font-variant-numeric: tabular-nums; }
+.ps-an-sum { margin: 0 0 2mm; font-size: 10.5pt; }
+.ps-an-short {
+  margin: 0; padding: 2.5mm 4mm 2.5mm 8mm; border: 1px solid #000; border-radius: 2mm;
+  line-height: 1.6; break-inside: avoid;
+}
+.ps-an-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; }
+.ps-an-table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+.ps-an-table th { font-weight: 600; font-size: 9pt; text-align: left; border-bottom: 1px solid #000; padding: 1mm 1.5mm; }
+.ps-an-table td { padding: 1.3mm 1.5mm; border-bottom: 0.5px solid #ccc; font-variant-numeric: tabular-nums; vertical-align: top; }
 .ps-an-table th.ps-num { text-align: right; }
-.ps-an-tables tbody th { border-bottom: 0.5px solid #ccc; font-weight: 600; white-space: nowrap; }
+.ps-an-tables tbody th { border-bottom: 0.5px solid #ccc; font-weight: 600; font-size: 10pt; white-space: nowrap; padding: 1.3mm 1.5mm; }
 .ps-fact { font-weight: 700; white-space: nowrap; }
-.ps-an-slow { font-size: 9pt; margin: 2mm 0 0; line-height: 1.45; break-inside: avoid; }
-.ps-an-kids { columns: 2; column-gap: 6mm; margin: 1mm 0 0; padding-left: 4mm; font-size: 9pt; line-height: 1.4; }
-.ps-an-kids li { break-inside: avoid; margin-bottom: 0.6mm; }
-.ps-an-kids i { font-style: italic; font-weight: 400; }
-.ps-an-note { font-size: 8.5pt; color: #444; margin: 1mm 0; }
+.ps-an-chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.5mm 2mm; }
+.ps-chip {
+  border: 0.5px solid #888; border-radius: 1.5mm; padding: 1mm 2mm;
+  display: flex; justify-content: space-between; white-space: nowrap; font-size: 10pt;
+}
+.ps-an-kidsblock h3 { break-after: avoid; }
+.ps-an-kids tr { break-inside: avoid; }
+.ps-an-kids .k-ime { width: 22%; font-weight: 600; white-space: nowrap; }
+.ps-an-kids .k-op  { width: 30%; font-style: italic; font-size: 9pt; }
+.ps-an-kids .k-help td { background: #eee; }
+.ps-an-kids .k-help .k-ime { font-weight: 800; }
+.k-fact { display: inline-block; margin-right: 3.5mm; white-space: nowrap; }
+.ps-an-note { font-size: 9pt; color: #444; margin: 1mm 0 1.5mm; }
 
 
 /* Združi / izbriši račun (okno učenca v učiteljskem pregledu) */

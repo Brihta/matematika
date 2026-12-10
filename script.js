@@ -3069,7 +3069,7 @@ async function openTeacherDashboard() {
   }
   const pct = (a, b) => b ? Math.round(a / b * 100) : null;
 
-  function analysisHtml(facts, rows, active, imeIzpis) {
+  function analysisHtml(facts, rows, active, imeIzpis, naslov) {
     if (!active.length) return '';
     if (facts === null) return `<p class="ps-an-note">Analize po računih ni bilo mogoče
       naložiti (ni povezave s strežnikom). Poskusi natisniti znova.</p>`;
@@ -3120,9 +3120,12 @@ async function openTeacherDashboard() {
     /* 3. Pravilni, a počasni: znajo, a še štejejo na prste */
     const pocasni = all.filter(a => a.n >= FACT_MIN && a.f / a.n < 0.5)
       .sort((a, b) => a.f / a.n - b.f / b.n).slice(0, 12);
-    const pocasniHtml = pocasni.length ? `<p class="ps-an-slow"><b>Pravilno, a počasi</b>
-      (manj kot polovica pravilnih odgovorov v ${FAST_SECONDS} s):
-      ${pocasni.map(a => `${factLabel(a)} <span class="ps-uname">(${pct(a.f, a.n)} %)</span>`).join(' · ')}</p>` : '';
+    const pocasniHtml = pocasni.length ? `<div class="ps-an-block"><h3>Pravilno, a počasi</h3>
+      <p class="ps-an-note">Otroci te račune znajo, a manj kot polovico pravilnih odgovorov
+        dajo v ${FAST_SECONDS} s (v oklepaju delež hitrih). Primerni za ponavljanje na pamet.</p>
+      <div class="ps-an-chips">${pocasni.map(a =>
+        `<span class="ps-chip"><b>${factLabel(a)}</b> <span class="ps-uname">${pct(a.f, a.n)} %</span></span>`).join('')}</div>
+    </div>` : '';
 
     /* 4. Po poštevankah */
     const T10 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -3154,16 +3157,43 @@ async function openTeacherDashboard() {
       return { r, razlogi, tezko };
     }).filter(u => u.razlogi.length || u.tezko.length)
       .sort((a, b) => (b.razlogi.length > 0) - (a.razlogi.length > 0));
-    const poUcencih = ucenci.length ? `<div class="ps-an-block"><h3>Po učencih</h3>
-      <p class="ps-an-note">⚠ = potrebuje pomoč. Računi so tisti, pri katerih se je otrok zmotil vsaj dvakrat (v oklepaju število napak).</p>
-      <ul class="ps-an-kids">${ucenci.map(u => `<li>${u.razlogi.length ? '<b>⚠ ' : ''}${imeIzpis(u.r.s)}${
-        u.razlogi.length ? '</b> <i>' + u.razlogi.join(', ') + '</i>' : ''}${
-        u.tezko.length ? ': ' + u.tezko.map(f => `${factLabel(f)}&nbsp;(${f.w})`).join(', ') : ''}</li>`).join('')}</ul>
+    const poUcencih = ucenci.length ? `<div class="ps-an-kidsblock"><h3>Po učencih</h3>
+      <p class="ps-an-note">Najprej otroci, ki potrebujejo pomoč (⚠). Računi so tisti, pri katerih
+        se je otrok zmotil vsaj dvakrat; v oklepaju je število napak.</p>
+      <table class="ps-an-table ps-an-kids"><thead><tr>
+        <th class="k-ime">Učenec</th><th class="k-op">Opomba</th><th>Računi z napakami</th></tr></thead>
+      <tbody>${ucenci.map(u => `<tr${u.razlogi.length ? ' class="k-help"' : ''}>
+        <td class="k-ime">${u.razlogi.length ? '⚠ ' : ''}${imeIzpis(u.r.s)}</td>
+        <td class="k-op">${u.razlogi.join('<br>')}</td>
+        <td>${u.tezko.length ? u.tezko.map(f =>
+          `<span class="k-fact">${factLabel(f)}&nbsp;(${f.w})</span>`).join('') : '–'}</td></tr>`).join('')}
+      </tbody></table>
     </div>` : '';
 
+    /* Na kratko: kar bi učiteljica sicer morala razbrati iz tabel. */
+    const tabs = T10.filter(t => byTable[t] && byTable[t].c + byTable[t].w >= 20)
+      .map(t => ({ t, p: pct(byTable[t].c, byTable[t].c + byTable[t].w),
+                   h: byTable[t].n ? pct(byTable[t].f, byTable[t].n) : null }));
+    const naj = (arr, key) => arr.filter(x => x[key] !== null)
+      .sort((a, b) => a[key] - b[key]).slice(0, 2).map(x => x.t);
+    const sibke = naj(tabs, 'p'), pocasne = naj(tabs, 'h');
+    const topX = hardest('x')[0], topD = hardest('d')[0];
+    const pomoc = ucenci.filter(u => u.razlogi.length).length;
+    const kratko = [
+      sibke.length && `Največ napak pri poštevankah <b>${sibke.join(' in ')}</b>${
+        pocasne.length ? `, najpočasneje pri <b>${pocasne.join(' in ')}</b>` : ''}.`,
+      (topX || topD) && `Najtežja računa: ${[topX, topD].filter(Boolean).map(a =>
+        `<b>${factLabel(a)}</b> (${pct(a.c, a.c + a.w)} % pravilno)`).join(' in ')}.`,
+      `Pomoč potrebuje <b>${pomoc}</b> od ${active.length} otrok (⚠ spodaj).`
+    ].filter(Boolean);
+
     return `<div class="ps-an">
-      <h2>Analiza za učitelja</h2>
-      ${povzetek}${tezki}${pocasniHtml}${poPostevankah}${poUcencih}
+      <div class="ps-head">
+        <div class="ps-title">Analiza za učitelja · ${esc(naslov || '')}</div>
+      </div>
+      ${povzetek}
+      <ul class="ps-an-short">${kratko.map(k => `<li>${k}</li>`).join('')}</ul>
+      ${tezki}${pocasniHtml}${poPostevankah}${poUcencih}
       <p class="ps-an-note">Analiza po računih šteje tipkovnico, tekmovanje in bitko; kviza ne
         (tam lahko otrok odgovor ugane). Na seznamu najtežjih so računi z vsaj ${FACT_MIN} poskusi.</p>
     </div>`;
@@ -3299,7 +3329,7 @@ async function openTeacherDashboard() {
         <span class="ps-box few">7</span> še vadi ·
         <span class="ps-box ne">7</span> ne zna (napačnih vsaj toliko kot pravilnih) ·
         <span class="ps-box malo">7</span> premalo računov za oceno (manj kot ${PRINT_MIN})`}</p>
-      ${do20 ? '' : analysisHtml(facts, active, active, imeIzpis)}`;
+      ${do20 ? '' : analysisHtml(facts, active, active, imeIzpis, title)}`;
     printNode(sheet);
   }
   /* List se pokaže kot predogled z gumbom Natisni in ostane, dokler ga ne
