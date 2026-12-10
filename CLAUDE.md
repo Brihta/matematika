@@ -34,6 +34,9 @@ na vse te strani, zato bodi previden.
   Za druge strani (tudi Šolo) so v `grbi/` SVG in PNG 1024 px s prozornim ozadjem (`-scit` brez traku, `vsi.png` vsi štirje).
   Po spremembi risbe poženi `gamifikacija/izvozi-grbe.sh`. Barve so iste kot `HOUSES`/`HPAL` v `lik.html`: spremeni obe mesti.
 - `navodila.html`, `listki.html`, `plakat.html`: gradiva za učitelje in tisk.
+- Učiteljev list »Natisni« (poštevanke, `printSheet` v script.js): pod tabelo je **Analiza za učitelja** iz `get_class_facts`
+  (najtežji računi × in ÷, pravilno a počasi, po poštevankah, po učencih z ⚠). Stolpec % in ločeni kvadratki »ne zna« (prečrtano)
+  in »premalo računov« (črtkano). Nino, 10. 12. 2026, po uri v računalnici s 5.a in 5.b. Kviz v analizi ne šteje.
 
 ## Pravila in odločitve
 - Nagrade izhajajo iz pravega učenja in se računajo **na strežniku** (učenec je le UUID).

@@ -3027,14 +3027,154 @@ async function openTeacherDashboard() {
      premešan brez ponavljanja: en krog = 20 računov na poštevanko, in za
      črno je treba vsaj 16 pravilnih (80 %). Tekmovanje premeša vsako
      minuto znova, zato je 20 tam le povprečje — PRINT_MIN je zato pol
-     kroga, ne cel. */
+     kroga, ne cel.
+     Pri poštevankah (Nino, 10. 12. 2026) sta »premalo računov« in »ne zna«
+     ločena: otrok s 50 računi in 97 % je bil prej ves bel, kot da ne zna
+     ničesar. Zdaj:  ⬚ premalo računov (črtkano)  ⊠ ne zna (prečrtano). */
   const PRINT_KNOWS = 12;
   const PRINT_MIN   = 10;
   const WIN_LABEL = { today: 'Danes', recent: 'Zadnja 2 tedna', all: 'Ves čas' };
+
+  /* ── Analiza po računih za list poštevank ──
+     Nino, 10. 12. 2026, po uri v računalnici s 5.a in 5.b: na listu se ni
+     videlo, KATERI računi otrokom delajo težave. fact_stats
+     (supabase_racuni.sql) ima vsak račun posebej: pravilni, napačni in
+     hitrost. Kviz se tam ne beleži (odgovor lahko ugane med štirimi), zato
+     so številke analize nekoliko manjše od ✔ in ✘ v tabeli.
+     get_class_facts vrne vso šolo; PostgREST zna filtrirati izhod funkcije,
+     zato v URL pošljemo samo učence z lista. */
+  const FACT_MIN  = 6;    // poskusov v razredu, da račun pride na seznam
+  const HELP_PCT  = 80;   // pod tem odstotkom pravilnih: otrok rabi pomoč
+  async function fetchFacts(usernames, since) {
+    const CHUNK = 60, chunks = [];
+    for (let i = 0; i < usernames.length; i += CHUNK) chunks.push(usernames.slice(i, i + CHUNK));
+    const parts = await Promise.all(chunks.map(async names => {
+      const flt = encodeURIComponent('in.(' + names.map(n =>
+        '"' + String(n).replace(/["\\]/g, '') + '"').join(',') + ')');
+      const rows = [];
+      for (let offset = 0; ; offset += RPC_PAGE) {
+        const page = await supabaseRPC(`get_class_facts?username=${flt}`
+          + `&order=username,table_n,op,factor&limit=${RPC_PAGE}&offset=${offset}`,
+          { p_teacher_id: teacherSession.id, p_since: since });
+        if (!Array.isArray(page)) return null;
+        rows.push(...page);
+        if (page.length < RPC_PAGE) return rows;
+      }
+    }));
+    return parts.some(p => p === null) ? null : parts.flat();
+  }
+  /* Račun se zapiše tako, kot ga je otrok videl: 8 × 7 oz. 56 : 7. */
+  function factLabel(f) {
+    return f.op === 'x' ? `${f.k} × ${f.t}` : `${f.k * f.t} : ${f.t}`;
+  }
+  const pct = (a, b) => b ? Math.round(a / b * 100) : null;
+
+  function analysisHtml(facts, rows, active, imeIzpis) {
+    if (!active.length) return '';
+    if (facts === null) return `<p class="ps-an-note">Analize po računih ni bilo mogoče
+      naložiti (ni povezave s strežnikom). Poskusi natisniti znova.</p>`;
+    const byFact = {}, byTable = {}, byStudent = {};
+    for (const r of facts) {
+      const c = +r.correct, w = +r.wrong, n = +r.timed, f = +r.fast;
+      const t = +r.table_n, k = +r.factor, op = r.op;
+      const key = t + op + k;
+      const a = byFact[key] || (byFact[key] = { t, op, k, c: 0, w: 0, n: 0, f: 0, kids: 0 });
+      a.c += c; a.w += w; a.n += n; a.f += f; if (w > 0) a.kids++;
+      const tb = byTable[t] || (byTable[t] = { c: 0, w: 0, n: 0, f: 0 });
+      tb.c += c; tb.w += w; tb.n += n; tb.f += f;
+      if (w > 0) (byStudent[r.username] = byStudent[r.username] || []).push({ t, op, k, c, w });
+    }
+    const all = Object.values(byFact);
+    if (!all.length) return `<p class="ps-an-note">Analize po računih ni: v tem obdobju so
+      otroci vadili samo v kvizu (tam se posamezni računi ne beležijo).</p>`;
+
+    /* 1. Povzetek razreda */
+    const C = rows.reduce((s, r) => s + r.correct, 0), W = rows.reduce((s, r) => s + r.wrong, 0);
+    const N = all.reduce((s, a) => s + a.n, 0), F = all.reduce((s, a) => s + a.f, 0);
+    const povzetek = `<p class="ps-an-sum">Vadilo je otrok: <b>${active.length}</b> · skupaj <b>${C + W}</b> računov ·
+      pravilnih <b>${pct(C, C + W)} %</b>${N ? ` · pravilnih v manj kot ${FAST_SECONDS} s
+      <b>${pct(F, N)} %</b>` : ''}</p>`;
+
+    /* 2. Najtežji računi, posebej × in ÷ */
+    function hardest(op) {
+      return all.filter(a => a.op === op && a.c + a.w >= FACT_MIN && a.w >= 2)
+        .sort((a, b) => b.w / (b.c + b.w) - a.w / (a.c + a.w) || b.w - a.w)
+        .slice(0, 10);
+    }
+    function hardTable(list, naslov) {
+      if (!list.length) return `<div><h4>${naslov}</h4><p class="ps-an-note">
+        Ni računa z izrazito več napakami.</p></div>`;
+      return `<div><h4>${naslov}</h4><table class="ps-an-table">
+        <thead><tr><th>Račun</th><th class="ps-num">✘</th><th class="ps-num">od</th>
+          <th class="ps-num">pravilno</th><th class="ps-num">otrok z ✘</th></tr></thead>
+        <tbody>${list.map(a => `<tr><td class="ps-fact">${factLabel(a)}</td>
+          <td class="ps-num">${a.w}</td><td class="ps-num">${a.c + a.w}</td>
+          <td class="ps-num">${pct(a.c, a.c + a.w)} %</td><td class="ps-num">${a.kids}</td></tr>`
+        ).join('')}</tbody></table></div>`;
+    }
+    const tezki = `<div class="ps-an-block">
+      <h3>Najtežji računi razreda</h3>
+      <div class="ps-an-cols">${hardTable(hardest('x'), 'Množenje')}${hardTable(hardest('d'), 'Deljenje')}</div>
+    </div>`;
+
+    /* 3. Pravilni, a počasni: znajo, a še štejejo na prste */
+    const pocasni = all.filter(a => a.n >= FACT_MIN && a.f / a.n < 0.5)
+      .sort((a, b) => a.f / a.n - b.f / b.n).slice(0, 12);
+    const pocasniHtml = pocasni.length ? `<p class="ps-an-slow"><b>Pravilno, a počasi</b>
+      (manj kot polovica pravilnih odgovorov v ${FAST_SECONDS} s):
+      ${pocasni.map(a => `${factLabel(a)} <span class="ps-uname">(${pct(a.f, a.n)} %)</span>`).join(' · ')}</p>` : '';
+
+    /* 4. Po poštevankah */
+    const T10 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    const tRow = (label, fn) => `<tr><th>${label}</th>${T10.map(t => {
+      const v = fn(byTable[t]);
+      return `<td class="ps-num${v !== null && v < HELP_PCT ? ' ps-low' : ''}">${
+        v === null ? '–' : v + ' %'}</td>`; }).join('')}</tr>`;
+    const poPostevankah = `<div class="ps-an-block"><h3>Po poštevankah</h3>
+      <table class="ps-an-table ps-an-tables">
+        <thead><tr><th>poštevanka</th>${T10.map(t => `<th class="ps-num">${t}</th>`).join('')}</tr></thead>
+        <tbody>
+          <tr><th>računov</th>${T10.map(t =>
+            `<td class="ps-num">${byTable[t] ? byTable[t].c + byTable[t].w : 0}</td>`).join('')}</tr>
+          ${tRow('pravilnih', b => b ? pct(b.c, b.c + b.w) : null)}
+          ${tRow(`v ${FAST_SECONDS} s`, b => b && b.n ? pct(b.f, b.n) : null)}
+        </tbody></table></div>`;
+
+    /* 5. Po učencih: kdo rabi pomoč in njegovi težki računi */
+    const nums = active.map(r => r.answers).sort((a, b) => a - b);
+    const median = nums[Math.floor(nums.length / 2)] || 0;
+    const ucenci = active.map(r => {
+      const tot = r.correct + r.wrong, p = pct(r.correct, tot);
+      const razlogi = [];
+      if (tot >= 20 && p < HELP_PCT) razlogi.push(`${p} % pravilnih`);
+      if (tot >= 1.5 * median && tot >= 200 && p < 85) razlogi.push('veliko računov in napak (morda hiti)');
+      if (median >= 60 && tot < median / 3) razlogi.push(`malo računov (${tot})`);
+      const tezko = (byStudent[r.s.username] || []).filter(f => f.w >= 2)
+        .sort((a, b) => b.w - a.w || a.c - b.c).slice(0, 4);
+      return { r, razlogi, tezko };
+    }).filter(u => u.razlogi.length || u.tezko.length)
+      .sort((a, b) => (b.razlogi.length > 0) - (a.razlogi.length > 0));
+    const poUcencih = ucenci.length ? `<div class="ps-an-block"><h3>Po učencih</h3>
+      <p class="ps-an-note">⚠ = potrebuje pomoč. Računi so tisti, pri katerih se je otrok zmotil vsaj dvakrat (v oklepaju število napak).</p>
+      <ul class="ps-an-kids">${ucenci.map(u => `<li>${u.razlogi.length ? '<b>⚠ ' : ''}${imeIzpis(u.r.s)}${
+        u.razlogi.length ? '</b> <i>' + u.razlogi.join(', ') + '</i>' : ''}${
+        u.tezko.length ? ': ' + u.tezko.map(f => `${factLabel(f)}&nbsp;(${f.w})`).join(', ') : ''}</li>`).join('')}</ul>
+    </div>` : '';
+
+    return `<div class="ps-an">
+      <h2>Analiza za učitelja</h2>
+      ${povzetek}${tezki}${pocasniHtml}${poPostevankah}${poUcencih}
+      <p class="ps-an-note">Analiza po računih šteje tipkovnico, tekmovanje in bitko; kviza ne
+        (tam lahko otrok odgovor ugane). Na seznamu najtežjih so računi z vsaj ${FACT_MIN} poskusi.</p>
+    </div>`;
+  }
+
   /* Natisne se, kar je na zaslonu: zavihek Do 20 da list Do 20, Učenci in
      Poštevanke dasta list poštevank. Razredi so lahko mešani, zato gumb ne
      obljublja "za razred". */
-  function printSheet() {
+  let printing = false;
+  async function printSheet() {
+    if (printing) return;
     const do20 = curView === 'do20';
     const slot = curWin === 'all' ? 'all' : 'recent';
     const ime = s => (s.display_name || s.username || '');
@@ -3050,6 +3190,23 @@ async function openTeacherDashboard() {
     const active = rows.filter(r => r.answers > 0);
     const idle = rows.filter(r => !r.answers);
 
+    let facts = [];
+    if (!do20 && active.length) {
+      const btn = div.querySelector('#tdPrint');
+      printing = true;
+      if (btn) btn.disabled = true;
+      try {
+        facts = await fetchFacts(active.map(r => r.s.username),
+          curWin === 'today' ? getTodayKey() : curWin === 'recent' ? getRecentSinceKey() : null);
+      } finally {
+        printing = false;
+        if (btn) btn.disabled = false;
+      }
+    }
+    /* Isto ime kot nekdo, ki je vadil: skoraj vedno drug račun istega otroka. */
+    const activeNames = new Set(active.map(r => ime(r.s).toLowerCase()));
+    const dvojniki = idle.filter(r => activeNames.has(ime(r.s).toLowerCase()));
+
     const p = sloveniaParts();
     const datum = `${+p.day}. ${+p.month}. ${p.year}`;
     const title = `${do20 ? 'Do 20' : 'Poštevanke'} · ${razredLabel(curRazred) || 'Vsi razredi'} · ${WIN_LABEL[curWin]}`;
@@ -3060,7 +3217,9 @@ async function openTeacherDashboard() {
       return `<td class="ps-name">${imeIzpis(r.s)}</td>
         ${withRazred ? `<td>${esc(razredLabel(razredMap[r.s.username] || ''))}</td>` : ''}
         <td class="ps-num">${r.correct}</td>
-        <td class="ps-num">${r.wrong}</td>`;
+        <td class="ps-num">${r.wrong}</td>${do20 ? '' : (() => {
+          const p = pct(r.correct, r.correct + r.wrong);
+          return `<td class="ps-num${p < HELP_PCT ? ' ps-low' : ''}">${p} %</td>`; })()}`;
     }
     /* Do 20: kvadratek na skupino in operacijo posebej (+ in − se ne
        seštejeta), ker otrok pogosto zna seštevati s prehodom, odštevati pa
@@ -3093,7 +3252,7 @@ async function openTeacherDashboard() {
         x += nx; d += nd;
         const n = nx + nd;
         const cls = neto >= PRINT_KNOWS ? ' on'
-                  : (n < PRINT_MIN || neto <= 0) ? '' : ' few';
+                  : n < PRINT_MIN ? ' malo' : neto <= 0 ? ' ne' : ' few';
         boxes += `<span class="ps-box${cls}">${t}</span>`;
       }
       const racun = x && d ? '× ÷' : x ? '×' : d ? '÷' : '';
@@ -3117,7 +3276,7 @@ async function openTeacherDashboard() {
       ${active.length ? `<table class="ps-table${do20 ? ' ps-do20' : ''}">
         <thead><tr>
           <th class="ps-name">Učenec</th>${withRazred ? '<th>Razred</th>' : ''}
-          <th class="ps-num">✔</th><th class="ps-num">✘</th>
+          <th class="ps-num">✔</th><th class="ps-num">✘</th>${do20 ? '' : '<th class="ps-num">%</th>'}
           ${do20 ? `<th class="ps-op">Račun</th>${DO20_GROUPS.map(g =>
               `<th class="ps-boxes">${g.short}</th>`).join('')}`
             : '<th class="ps-mode">Način</th><th class="ps-op">Račun</th><th>Poštevanke</th>'}
@@ -3125,14 +3284,22 @@ async function openTeacherDashboard() {
         <tbody>${body}</tbody>
       </table>` : '<p>V tem obdobju ni nihče vadil.</p>'}
       ${idle.length ? `<p class="ps-idle"><strong>${do20 ? 'Do 20 niso vadili' : 'Niso vadili'} (${idle.length}):</strong> ${
-        idle.map(r => imeIzpis(r.s)).join(', ')}</p>` : ''}
+        idle.map(r => imeIzpis(r.s)).join(', ')}${dvojniki.length ? `<br><span class="ps-uname">Od tega ${
+        dvojniki.length === 1 ? 'ima 1 račun' : `ima ${dvojniki.length} računov`} isto ime kot nekdo, ki je vadil
+        (verjetno drug račun istega otroka; združiš ju v oknu učenca).</span>` : ''}</p>` : ''}
       <p class="ps-legend">✔ pravilno · ✘ napačno ·
         ${do20 ? `kvadratka v skupini: levo +, desno ${MINUS} ·`
                : '⌨️ tipkovnica · 🎯 kviz · 🏆 tekmovanje · ⚔️ bitka (pravilni) ·'}
-        <span class="ps-box on">${do20 ? '+' : '7'}</span> zna (pravilni − napačni ≥ ${PRINT_KNOWS}) ·
-        <span class="ps-box few">${do20 ? '+' : '7'}</span> še vadi ·
-        <span class="ps-box">${do20 ? '+' : '7'}</span> ne zna ali ni vadil
-        (manj kot ${PRINT_MIN} računov ali napačnih vsaj toliko kot pravilnih)</p>`;
+        ${do20 ? `<span class="ps-box on">+</span> zna (pravilni − napačni ≥ ${PRINT_KNOWS}) ·
+        <span class="ps-box few">+</span> še vadi ·
+        <span class="ps-box">+</span> ne zna ali ni vadil
+        (manj kot ${PRINT_MIN} računov ali napačnih vsaj toliko kot pravilnih)`
+        : `% = delež pravilnih (krepko: pod ${HELP_PCT} %) ·
+        <span class="ps-box on">7</span> zna (pravilni − napačni ≥ ${PRINT_KNOWS}) ·
+        <span class="ps-box few">7</span> še vadi ·
+        <span class="ps-box ne">7</span> ne zna (napačnih vsaj toliko kot pravilnih) ·
+        <span class="ps-box malo">7</span> premalo računov za oceno (manj kot ${PRINT_MIN})`}</p>
+      ${do20 ? '' : analysisHtml(facts, active, active, imeIzpis)}`;
     printNode(sheet);
   }
   /* List se pokaže kot predogled z gumbom Natisni in ostane, dokler ga ne
