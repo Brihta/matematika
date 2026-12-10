@@ -109,6 +109,20 @@ html { touch-action: manipulation; }
   .aura svg { width: 100%; height: 100%; }
   .aura path { animation: twinkle 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
   @keyframes twinkle { 50% { opacity: .2; transform: scale(.6); } }
+  /* Čarobna oprema, ki žari (9. 12. 2026): .tw iskrica utripa, .gp sij diha, .fl plamen trepeta, .zap strela
+     poblisne, .iskra se dviga, .vrti se vrti. Brez gibanja, če naprava tako želi (prefers-reduced-motion). */
+  .tw { animation: twinkle 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .gp { animation: glowPulse 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes glowPulse { 50% { opacity: .5; transform: scale(1.14); } }
+  .fl { animation: flame 1.1s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes flame { 0% { transform: scale(1, 1) skewX(-4deg); } 50% { transform: scale(.93, 1.09) skewX(3deg); } 100% { transform: scale(1.05, .94) skewX(-2deg); } }
+  .zap { animation: zap 1.9s steps(1) infinite; }
+  @keyframes zap { 0%, 20%, 46%, 100% { opacity: 1; } 14%, 40% { opacity: 0; } 64% { opacity: .3; } }
+  .iskra { animation: iskra 2.6s ease-in infinite; transform-box: fill-box; }
+  @keyframes iskra { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-46px); opacity: 0; } }
+  .vrti { animation: vrti 7s linear infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes vrti { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .tw, .gp, .fl, .zap, .iskra, .vrti { animation: none; } }
   .rank b { display: block; }
   .rank small { color: var(--muted); font-size: .82rem; }
   .rank .bar { margin-top: 4px; }
@@ -296,6 +310,13 @@ html { touch-action: manipulation; }
   .hs-home { border-top: 8px solid var(--hc); }
   .hs-crest { display: flex; gap: 14px; align-items: center; background: var(--hc); color: var(--hi); border-radius: 18px; padding: 12px 16px; }
   .hs-crest .e { font-size: 3rem; line-height: 1; }
+  /* grbi hiš (grbi.js) */
+  .grb { display: block; } .grb svg { width: 100%; height: auto; display: block; }
+  .hs-badge .grb { width: 58px; margin: 0 auto 4px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .25)); }
+  .hs-reveal .grb { width: 124px; margin: 0 auto 2px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .3)); animation: hsGrb .9s cubic-bezier(.2, 1.4, .4, 1) .15s both; }
+  @keyframes hsGrb { from { transform: scale(.2) rotate(-14deg); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .hs-reveal .grb { animation: none; } }
+  .hs-crest .grb { width: 96px; flex: none; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .3)); }
   .hs-crest h2 { margin: 0; font-size: 1.5rem; } .hs-crest small { font-weight: 700; opacity: .9; }
   .hs-geslo-big { font-size: 1.35rem; font-weight: 900; text-align: center; margin: 16px 0 2px; }
   .hs-geslo2 { text-align: center; color: var(--muted); font-style: italic; margin: 0 0 14px; }
@@ -365,6 +386,7 @@ html { touch-action: manipulation; }
 <div class="toast" id="toast"></div>
 
 <script src="pet-art.js"></script>
+<script src="grbi.js"></script>
 <script>
 /* ════════════════ RISANJE ════════════════ */
 const OL = '#3a2a3a';
@@ -375,7 +397,7 @@ let uid = 0;
 function part(d, fill, o = {}) {
   const w = o.w || 5;
   let s = `<path d="${d}" fill="${fill}" stroke="${OL}" stroke-width="${w}" stroke-linejoin="round"/>`;
-  if (o.shadow || o.hi) {
+  if (o.shadow || o.hi || o.clip) {   // clip: nariši inner tudi brez sence in odseva
     const id = 'c' + (++uid);
     s += `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">`
        + (o.shadow ? `<path d="${o.shadow}" fill="${shade(fill)}"/>` : '') + (o.hi ? `<path d="${o.hi}" fill="${light(fill)}" opacity=".8"/>` : '')
@@ -613,44 +635,135 @@ function armor(plate, tabard, trim) {
     + part('M314 246 C340 246 350 274 342 294 Q316 300 290 282 C286 262 298 248 314 246 Z', plate, { shadow: 'M300 236 L360 236 L360 310 L320 310 Z' })
     + line('M174 284 Q196 290 218 276', 3) + line('M338 284 Q316 290 294 276', 3);
 }
-/* Čarovniška halja (4. 12. 2026, po zasnovi iz ChatGPT: gamifikacija/carovnik-zasnova-chatgpt.webp):
-   lastna postava, ne vitezova v drugem plašču — dolga halja do tal (nog ni),
-   široki zvonasti rokavi, kapuca okoli vratu, široko ogrinjalce z zlatim
-   robom in zvezdasto zaponko (kamen: pozneje barva hiše), zlat pas z vozlom
-   in dolgima koncema, usnjena torbica, copati z zavihano konico. Čarovnik
-   lebdi (ITEMS …float, hero). */
-function robe(col, trim = '#f1c40f', gem = '#4fd1c5', deco = trim, glint = '#fff6b0') {   // deco: zvezde, luna, zaponka
-  const dk = shade(col);
-  const edge = 'M158 306 Q176 316 196 310 C218 304 240 294 256 280 C272 294 294 304 316 310 Q336 316 354 306';
-  return part('M190 270 C180 234 210 216 256 216 C302 216 332 234 322 270 Q256 290 190 270 Z', col, { shadow: 'M290 210 L330 210 L330 290 L290 290 Z', w: 5 })   // kapuca
-    + part('M206 262 C204 238 226 228 256 228 C286 228 308 238 306 262 Q256 276 206 262 Z', shade(dk), { w: 3 })
-    // halja: razširjena do tal
-    + part('M212 250 Q256 240 300 250 L320 330 L364 466 Q256 486 148 466 L192 330 Z', col,
-           { shadow: 'M284 240 Q320 340 318 490 L400 490 L400 240 Z', hi: 'M210 300 L222 300 L184 450 L170 448 Z M248 360 L256 360 L254 470 L244 470 Z' })
-    + part('M152 452 Q256 472 360 452 L364 466 Q256 486 148 466 Z', trim, { w: 4 })
-    + star(206, 404, 7, deco) + star(186, 440, 6, deco) + star(296, 446, 6, deco)
-    + `<path d="M318 404 a19 19 0 1 0 19 26 a15 15 0 1 1 -19 -26 Z" fill="${deco}" stroke="${OL}" stroke-width="2.5"/>`   // luna
-    // široki zvonasti rokavi (zgornji del skrije ogrinjalce)
-    + part('M214 254 C192 262 180 294 170 326 L138 372 Q178 388 218 370 L220 318 Z', col, { shadow: 'M130 340 L230 330 L230 400 L130 400 Z' })
-    + part('M298 254 C320 262 332 294 342 326 L374 372 Q334 388 294 370 L292 318 Z', col, { shadow: 'M300 240 L390 240 L390 400 L330 400 Q330 300 300 240 Z' })
-    + part('M138 372 Q178 388 218 370 L218 381 Q178 400 136 384 Z', trim, { w: 3.5 })
-    + part('M374 372 Q334 388 294 370 L294 381 Q334 400 376 384 Z', trim, { w: 3.5 })
-    // pas z vozlom in dolgima koncema, torbica
-    + part('M194 322 Q256 336 318 322 L321 340 Q256 354 191 340 Z', trim, { w: 4 })
-    + part('M262 340 L280 342 L282 420 L271 411 L262 418 Z', trim, { w: 3 }) + part('M280 342 L294 340 L302 400 L292 394 L286 402 Z', trim, { w: 3 })
-    + part('M264 326 L288 326 L290 346 L262 346 Z', trim, { w: 3.5 })
-    + line('M214 338 L222 346', 3, '#6b4425')
-    + part('M204 346 L240 348 L238 384 Q222 392 204 384 Z', '#9a6a3c', { shadow: 'M224 346 L244 346 L244 392 L224 392 Z', w: 3.5 })
-    + part('M202 344 L242 346 L241 362 Q222 370 203 362 Z', '#8a5a30', { w: 3 }) + `<circle cx="222" cy="364" r="3.5" fill="${trim}" stroke="${OL}" stroke-width="2"/>`
-    // široko ogrinjalce z zlatim robom in zvezdasto zaponko
-    + part('M204 246 Q256 232 308 246 C334 258 352 284 354 306 Q336 316 316 308 C294 304 272 294 256 280 C240 294 218 304 196 310 Q176 316 158 306 C160 284 178 258 204 246 Z', col,
-           { shadow: 'M290 236 C330 256 360 290 360 316 L360 236 Z', hi: 'M196 264 Q212 254 230 250 Q208 266 190 288 Z' })
-    + line(edge, 10) + line(edge, 5, trim)
-    + star(256, 278, 17, deco, 3) + `<circle cx="256" cy="278" r="7" fill="${gem}" stroke="${OL}" stroke-width="2.5"/><circle cx="254" cy="276" r="2.2" fill="#fff"/>`
-    // copati z zavihano konico
-    + part('M210 464 L250 466 L250 478 Q228 486 206 480 Q188 478 188 464 Q194 474 210 472 Z', dk, { w: 3.5 }) + line('M214 474 Q226 480 240 474', 3, trim)
-    + part('M302 464 L262 466 L262 478 Q284 486 306 480 Q324 478 324 464 Q318 474 302 472 Z', dk, { w: 3.5 }) + line('M298 474 Q286 480 272 474', 3, trim)
-    + sparkle(150, 448, 8, glint) + sparkle(370, 432, 6, glint) + sparkle(342, 478, 5, glint) + sparkle(168, 480, 4, glint);
+/* ── Barve hiš za blago (Nino, 9. 12. 2026): »vsaka hiša naj čuti navdih svoje barve« ──
+   Vse BLAGO čarovnikove opreme (halje, klobuki, plašč, šal, kapuca, platnica knjige, trakovi
+   na metlah) je v odtenkih hiše; les, kovina, steklo in kristali ostanejo svoji. Brez hiše
+   (pred razvrščanjem) je blago čarovniško vijolično. emb = barva znaka hiše na kovini. */
+const HPAL = {
+  _:       { col: '#5a4fc0', lt: '#857bdf', pale: '#e6e2fc', dk: '#3d3391', deep: '#221c5a', trim: '#f1c40f', gem: '#4fd1c5', metal: '#f4c542', emb: '#3d3391' },
+  medvedi: { col: '#2f7d4a', lt: '#58a872', pale: '#d6ecdc', dk: '#1f5934', deep: '#12371f', trim: '#e8a33a', gem: '#f0a030', metal: '#e9b44c', emb: '#1f5934' },
+  volkovi: { col: '#2c4a8c', lt: '#5477c2', pale: '#dbe4f6', dk: '#1d3266', deep: '#0f1d3f', trim: '#c9d3de', gem: '#cfe3ff', metal: '#dfe6ee', emb: '#1d3266' },
+  gamsi:   { col: '#b8323a', lt: '#dc5d63', pale: '#f8dadc', dk: '#8b1f27', deep: '#561016', trim: '#f4c542', gem: '#ff5a6a', metal: '#f4c542', emb: '#8b1f27' },
+  orli:    { col: '#e0aa24', lt: '#f4cb5c', pale: '#fcf1cc', dk: '#c9860f', deep: '#8a5606', trim: '#2a4fa8', gem: '#ffe680', metal: '#f7d86a', emb: '#2a4fa8' }
+};
+let PAL_FOR;   // undefined = hiša prijavljenega učenca; sicer ključ iz HPAL (galerija, Stari čarovnik)
+const houseKey = () => PAL_FOR !== undefined ? PAL_FOR : (HOUSES[HOUSE] ? HOUSE : '_');
+const HP = () => HPAL[houseKey()] || HPAL._;
+const withPal = (k, f) => { const o = PAL_FOR; PAL_FOR = k; try { return f(); } finally { PAL_FOR = o; } };
+let DRAW_CHAR;   // čigav lik se riše (Moji liki); sicer aktivni
+const WIZ = () => (DRAW_CHAR || S.active) === 'carovnik';
+const asChar = (ch, f) => { const o = DRAW_CHAR; DRAW_CHAR = ch; try { return f(); } finally { DRAW_CHAR = o; } };
+/* Znak hiše (taca, volčja glava, gamsova glava z rogovi, orel) — na medaljonu pasu, platnici knjige,
+   zaponki klobuka. Brez hiše: zvezda. r = polmer znaka. */
+function emblem(x, y, r, fill, k = houseKey()) {
+  const P = (dx, dy) => `${(x + dx * r).toFixed(1)} ${(y + dy * r).toFixed(1)}`;
+  const sw = Math.max(1.2, r * .13).toFixed(1), st = `stroke="${OL}" stroke-width="${sw}" stroke-linejoin="round"`;
+  if (k === 'medvedi') return `<ellipse cx="${x}" cy="${(y + .3 * r).toFixed(1)}" rx="${(.46 * r).toFixed(1)}" ry="${(.38 * r).toFixed(1)}" fill="${fill}" ${st}/>`
+    + [[-.58, -.14, -24], [-.21, -.5, -8], [.21, -.5, 8], [.58, -.14, 24]].map(([dx, dy, a]) => { const cx = (x + dx * r).toFixed(1), cy = (y + dy * r).toFixed(1);
+      return `<ellipse cx="${cx}" cy="${cy}" rx="${(.17 * r).toFixed(1)}" ry="${(.23 * r).toFixed(1)}" transform="rotate(${a} ${cx} ${cy})" fill="${fill}" ${st}/>`; }).join('');
+  if (k === 'volkovi') return `<path d="M${P(-.6, -.06)} L${P(-.52, -.86)} L${P(-.16, -.44)} L${P(.16, -.44)} L${P(.52, -.86)} L${P(.6, -.06)} L${P(.38, .3)} L${P(.14, .64)} L${P(0, .74)} L${P(-.14, .64)} L${P(-.38, .3)} Z" fill="${fill}" ${st}/>`
+    + `<path d="M${P(-.36, -.08)} L${P(-.12, .02)} M${P(.36, -.08)} L${P(.12, .02)}" stroke="${OL}" stroke-width="${sw}" stroke-linecap="round"/><ellipse cx="${x}" cy="${(y + .56 * r).toFixed(1)}" rx="${(.13 * r).toFixed(1)}" ry="${(.09 * r).toFixed(1)}" fill="${OL}"/>`;
+  if (k === 'gamsi') {
+    const horn = f => `M${P(f * .14, -.36)} C${P(f * .18, -.74)} ${P(f * .3, -.98)} ${P(f * .62, -.88)}`;
+    return line(horn(-1), r * .34, OL) + line(horn(1), r * .34, OL) + line(horn(-1), r * .2, fill) + line(horn(1), r * .2, fill)
+      + `<path d="M${P(-.44, -.3)} Q${P(0, -.5)} ${P(.44, -.3)} L${P(.16, .62)} Q${P(0, .76)} ${P(-.16, .62)} Z" fill="${fill}" ${st}/>`
+      + `<path d="M${P(-.44, -.3)} L${P(-.74, -.2)} L${P(-.36, -.08)} Z M${P(.44, -.3)} L${P(.74, -.2)} L${P(.36, -.08)} Z" fill="${fill}" ${st}/>`
+      + `<circle cx="${(x - .18 * r).toFixed(1)}" cy="${(y - .1 * r).toFixed(1)}" r="${(.07 * r).toFixed(1)}" fill="${OL}"/><circle cx="${(x + .18 * r).toFixed(1)}" cy="${(y - .1 * r).toFixed(1)}" r="${(.07 * r).toFixed(1)}" fill="${OL}"/>`;
+  }
+  if (k === 'orli') {
+    const wing = f => `M${P(f * .1, -.12)} C${P(f * .38, -.56)} ${P(f * .78, -.56)} ${P(f * 1, -.36)} L${P(f * .74, -.24)} L${P(f * .94, -.08)} L${P(f * .64, -.02)} L${P(f * .8, .16)} L${P(f * .42, .14)} Q${P(f * .22, .18)} ${P(f * .1, .3)} Z`;
+    return `<path d="${wing(-1)}" fill="${fill}" ${st}/><path d="${wing(1)}" fill="${fill}" ${st}/>`
+      + `<path d="M${P(-.16, -.1)} Q${P(0, -.34)} ${P(.16, -.1)} L${P(.14, .44)} L${P(.26, .76)} L${P(0, .62)} L${P(-.26, .76)} L${P(-.14, .44)} Z" fill="${fill}" ${st}/>`
+      + `<circle cx="${x}" cy="${(y - .38 * r).toFixed(1)}" r="${(.17 * r).toFixed(1)}" fill="${fill}" ${st}/>`;
+  }
+  return star(x, y, r * .95, fill, +sw);
+}
+/* Krznen rob (ledena halja, ledeni klobuk): puhast trak vzdolž točk pts (od leve proti desni), debel h. */
+function fluffBand(pts, h, fill = '#f6f9fd', w = 3.5) {
+  const n = pts.length, N = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; return [dy / L, -dx / L]; });
+  const pt = (i, k) => `${(pts[i][0] + N[i][0] * k).toFixed(1)} ${(pts[i][1] + N[i][1] * k).toFixed(1)}`;
+  const bump = (i, j, k) => { const m = [(pts[i][0] + pts[j][0]) / 2, (pts[i][1] + pts[j][1]) / 2], q = [(N[i][0] + N[j][0]) / 2, (N[i][1] + N[j][1]) / 2]; return `${(m[0] + q[0] * k).toFixed(1)} ${(m[1] + q[1] * k).toFixed(1)}`; };
+  let d = `M${pt(0, h / 2)}`;
+  for (let i = 1; i < n; i++) d += ` Q${bump(i - 1, i, h * 1.05)} ${pt(i, h / 2)}`;
+  d += ` Q${(pts[n - 1][0] + h * .5).toFixed(1)} ${pts[n - 1][1].toFixed(1)} ${pt(n - 1, -h / 2)}`;
+  for (let i = n - 2; i >= 0; i--) d += ` Q${bump(i + 1, i, -h * 1.05)} ${pt(i, -h / 2)}`;
+  d += ` Q${(pts[0][0] - h * .5).toFixed(1)} ${pts[0][1].toFixed(1)} ${pt(0, h / 2)} Z`;
+  return part(d, fill, { w, clip: true, inner: pts.slice(1, -1).filter((p, i) => i % 2 === 0).map(p => line(`M${p[0] - 3} ${p[1] - 2} q3 3 6 1`, 1.6, '#c4d3e4')).join('') });
+}
+/* Čarovniška halja, prenovljena 9. 12. 2026 (Nino: »lepa halja, boljša kot jo ima sedaj«):
+   halja z razporkom spredaj, skozi katerega se vidi svetlejša spodnja halja z vezenim trakom;
+   valovit rob z vezenim trakom, široki zvonasti rokavi s podlogo, ogrinjalce s koničastim robom
+   in čopki, zaponka z draguljem, pas z medaljonom z znakom hiše, usnjena torbica, copati.
+   Vse blago je v barvah hiše (HP). o.night = nočna (temna, srebrne zvezde), o.ice = ledena (krzno, ivje). */
+function wizRobe(P, o = {}) {
+  const night = !!o.night, ice = !!o.ice;
+  const C = night ? P.dk : P.col, LT = night ? P.col : ice ? P.pale : P.lt, DK = night ? P.deep : P.dk;
+  const T = night ? '#cdd8ea' : ice ? '#eef5fc' : P.trim, D = night ? '#eef3ff' : ice ? '#ffffff' : P.trim;
+  const M = night || ice ? '#dfe6ee' : P.metal, G = night ? '#ff8fc0' : ice ? '#8fe6ff' : P.gem;
+  const HEM = 'Q364 482 344 474 Q326 488 300 478 Q278 488 256 482 Q234 488 212 478 Q186 488 168 474 Q148 482 138 462';
+  const HEMBAND = 'M139 455 Q149 475 168 467 Q186 481 212 471 Q234 481 256 476 Q278 481 300 471 Q326 481 344 467 Q363 475 373 455';
+  const SH = night ? '#1c1f3a' : DK;
+  let s = '';
+  // kapuca na hrbtu
+  s += part('M188 274 C176 234 208 214 256 214 C304 214 336 234 324 274 Q256 292 188 274 Z', DK, { shadow: 'M292 208 L340 208 L340 292 L292 292 Z', w: 5 })
+     + part('M205 266 C203 240 227 228 256 228 C285 228 309 240 307 266 Q256 280 205 266 Z', mix(DK, '#000000', .3), { w: 3 });
+  // copati z zavihano konico (pod robom halje)
+  s += part('M212 472 L252 474 L252 490 Q230 498 206 492 Q184 490 184 472 Q190 484 208 482 Z', SH, { w: 3.5 }) + line('M212 488 Q228 492 244 486', 2.5, T)
+     + part('M300 472 L260 474 L260 490 Q282 498 306 492 Q328 490 328 472 Q322 484 304 482 Z', SH, { w: 3.5 }) + line('M300 488 Q284 492 268 486', 2.5, T);
+  // halja do tal, valovit rob
+  s += part(`M210 252 Q256 242 302 252 L320 330 C338 382 356 424 374 462 ${HEM} C156 424 174 382 192 330 Z`, C,
+    { shadow: 'M292 246 C318 340 338 410 352 500 L420 500 L420 246 Z', hi: 'M206 296 L216 298 C200 360 182 410 170 456 L160 452 C172 404 190 350 206 296 Z',
+      inner: line('M184 392 Q172 430 168 468', 3, shade(C)) + line('M330 392 Q342 430 344 468', 3, shade(shade(C))) + line('M212 420 Q206 448 210 476', 2.5, shade(C)) + line('M300 420 Q306 448 302 476', 2.5, shade(shade(C))) });
+  // spodnja halja v razporku, vezen trak po sredini
+  s += part('M248 344 L264 344 C272 390 288 436 300 478 Q278 488 256 482 Q234 488 212 478 C224 436 240 390 248 344 Z', LT,
+    { shadow: 'M256 340 L310 340 L310 492 L256 492 Z',
+      inner: part('M252 346 L260 346 L265 488 L247 488 Z', T, { w: 2.5 }) + [362, 384, 406, 428, 450].map((y, i) => i % 2
+        ? `<circle cx="256" cy="${y}" r="3" fill="${G}" stroke="${OL}" stroke-width="1.5"/>`
+        : `<path d="M256 ${y - 7} L261 ${y} L256 ${y + 7} L251 ${y} Z" fill="${D}" stroke="${OL}" stroke-width="1.5" stroke-linejoin="round"/>`).join('') });
+  // robova razporka
+  for (const e of ['M248 344 C240 390 224 436 212 478', 'M264 344 C272 390 288 436 300 478']) s += line(e, 7) + line(e, 3.5, T);
+  // vezen trak ob robu
+  s += line(HEMBAND, 14) + line(HEMBAND, 9, T) + line(HEMBAND.replace(/(\d+) (\d+)/g, (m, x, y) => `${x} ${+y + 1}`), 2, shade(T));
+  if (ice) s += `<path d="${HEMBAND}" fill="none" stroke="#ffffff" stroke-width="5" stroke-dasharray="2 7" stroke-linecap="round"/>`;
+  else s += [150, 180, 232, 280, 330, 360].map(x => `<circle cx="${x}" cy="${x < 256 ? 471 - Math.abs(x - 190) * .02 : 471}" r="2.2" fill="${light(T)}"/>`).join('');
+  // vezenina na halji: luna levo, ozvezdje desno (nočna: več zvezd, ledena: snežinke)
+  if (ice) {
+    const flake = (x, y, r) => [0, 60, 120].map(a => `<path d="M${x} ${y - r} L${x} ${y + r} M${x - r * .32} ${y - r * .7} L${x} ${y - r * .45} L${x + r * .32} ${y - r * .7} M${x - r * .32} ${y + r * .7} L${x} ${y + r * .45} L${x + r * .32} ${y + r * .7}" transform="rotate(${a} ${x} ${y})" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" fill="none"/>`).join('');
+    s += flake(194, 404, 15) + flake(312, 396, 12) + flake(176, 446, 8) + flake(330, 440, 9);
+    // ivje, ki leze od roba navzgor
+    s += `<path d="M140 456 L150 430 L158 452 L168 418 L178 456 L194 436 L204 462 L214 440 M298 440 L308 462 L318 436 L334 456 L344 418 L354 452 L362 430 L372 456" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>`;
+  } else {
+    s += `<path d="M196 390 a18 18 0 1 0 18 25 a14 14 0 1 1 -18 -25 Z" fill="${D}" stroke="${OL}" stroke-width="2.5"/>`
+      + star(176, 444, 6, D, 2) + star(222, 404, 4.5, D, 2)
+      + `<path d="M300 386 L330 414 L318 444" fill="none" stroke="${D}" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/>`
+      + star(300, 386, 7.5, D, 2) + star(330, 414, 5, D, 2) + star(318, 444, 6, D, 2);
+    if (night) s += [[168, 360], [226, 452], [344, 380], [292, 424], [186, 470], [352, 452]].map(([x, y], i) => `<g class="tw" style="animation-delay:${i * .4}s">${sparkle(x, y, 5 + i % 2 * 2, '#eef3ff')}</g>`).join('');
+  }
+  // široki zvonasti rokavi s podlogo
+  for (const f of [1, -1]) {
+    const X = x => 256 + (x - 256) * f;
+    const sl = `M${X(214)} 254 C${X(192)} 262 ${X(180)} 294 ${X(170)} 326 L${X(136)} 372 Q${X(178)} 392 ${X(222)} 372 L${X(220)} 318 Z`;
+    s += part(sl, C, f > 0 ? { shadow: 'M130 344 L230 330 L230 400 L130 400 Z', hi: 'M196 274 L204 278 C192 300 184 322 176 344 L168 340 C176 316 186 294 196 274 Z' } : { shadow: 'M300 240 L390 240 L390 400 L330 400 Q330 300 300 240 Z' })
+       + part(`M${X(142)} 372 Q${X(178)} 386 ${X(218)} 372 Q${X(182)} 362 ${X(142)} 372 Z`, DK, { w: 2.5 });
+    if (ice) s += fluffBand([[X(134), 376], [X(156), 386], [X(178), 390], [X(200), 386], [X(224), 376]].sort((a, b) => a[0] - b[0]), 13);
+    else s += part(`M${X(136)} 372 Q${X(178)} 392 ${X(222)} 372 L${X(222)} 384 Q${X(178)} 404 ${X(134)} 384 Z`, T, { w: 3.5 })
+            + line(`M${X(142)} 381 Q${X(178)} 398 ${X(216)} 381`, 1.8, shade(T));
+  }
+  // pas z medaljonom (znak hiše), torbica
+  s += part('M194 326 Q256 340 318 326 L321 346 Q256 360 191 346 Z', T, { w: 4, shadow: 'M194 340 Q256 354 320 340 L320 350 L194 350 Z' })
+     + `<circle cx="256" cy="343" r="16" fill="${M}" stroke="${OL}" stroke-width="3.5"/><circle cx="256" cy="343" r="11.5" fill="${light(M)}" stroke="${shade(M)}" stroke-width="1.5"/>`
+     + emblem(256, 343, 9.5, night ? '#9fb2d8' : ice ? '#5aa8e0' : P.emb)
+     + part('M204 350 L236 352 L234 386 Q220 393 204 386 Z', '#9a6a3c', { shadow: 'M222 348 L240 348 L240 394 L222 394 Z', w: 3.5 })
+     + part('M202 348 L238 350 L237 364 Q220 371 203 364 Z', '#8a5a30', { w: 3 }) + `<circle cx="220" cy="365" r="3.5" fill="${M}" stroke="${OL}" stroke-width="2"/>`;
+  // ogrinjalce s koničastim robom, čopki, zaponka z draguljem
+  const EDGE = 'M356 310 Q338 320 318 312 C294 306 272 296 256 282 C240 296 218 306 194 312 Q174 320 156 310';
+  s += part(`M214 246 Q256 232 298 246 C334 258 352 284 ${EDGE.slice(1)} C160 284 178 258 214 246 Z`, DK,
+       { shadow: 'M290 236 C330 256 360 290 360 324 L360 236 Z', hi: 'M196 264 Q212 254 230 250 Q208 266 190 290 Z' });
+  if (ice) s += fluffBand([[154, 310], [170, 315], [188, 313], [206, 308], [222, 302], [240, 293], [256, 287], [272, 293], [290, 302], [306, 308], [324, 313], [342, 315], [358, 310]], 12);
+  else s += line(EDGE, 10) + line(EDGE, 5, T) + [[172, 314], [204, 308], [232, 296], [280, 296], [308, 308], [340, 314]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="${light(T)}"/>`).join('');
+  s += star(256, 282, 17, M, 3) + `<circle cx="256" cy="282" r="7.5" fill="${G}" stroke="${OL}" stroke-width="2.5"/><circle cx="253.5" cy="279.5" r="2.4" fill="#fff"/>`;
+  const GL = night ? '#dfe9ff' : ice ? '#e8fbff' : '#fff6b0';
+  return s + sparkle(144, 440, 8, GL) + sparkle(372, 428, 6, GL) + sparkle(352, 486, 5, GL) + sparkle(160, 488, 4, GL);
 }
 function helmet(plume) {
   return part('M256 50 C250 20 280 2 320 10 C300 16 290 26 300 40 C284 36 270 44 266 52 Z', plume, { shadow: 'M280 20 L330 20 L330 50 L280 50 Z', w: 4 })
@@ -710,8 +823,7 @@ function vikingHelm() {
 /* Kapuca z ovratnikom čez ramena (temno sukno), narisana kot EN kos blaga:
    kapuca se brez reže nadaljuje v ovratnik. Lasje se skrijejo, obraz je
    viden skozi odprtino; ob njej je ozek pas temnejše podloge. */
-function hood() {
-  const C = '#3b3d4a', LINING = '#23242d', FOLD = '#2a2b35';
+function hood(C = '#3b3d4a', LINING = '#23242d', FOLD = '#2a2b35') {
   /* Širina: obris in gube stisnemo proti sredini (82 %), podlogo malo (97 %); odprtina za obraz ostane. */
   const sq = (d, k) => d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (m, x, y) => `${+(256 + (x - 256) * k).toFixed(1)} ${y}`);
   const K = .82;
@@ -769,58 +881,78 @@ function flail() {
     + `<circle cx="366" cy="179" r="6" fill="none" stroke="${OL}" stroke-width="3.5"/>`
     + part('M309 414 L328 418 L325 434 L306 430 Z', STEEL, { w: 3.5 });
 }
-/* Čarovniški klobuk (po zasnovi gamifikacija/carovnik-oprema-zasnova-chatgpt.webp):
-   visok stožec s konico, upognjeno v levo, širok krajec nizko čez lase (obraz
-   ostane viden), zlat trak, velika in mala zvezda. */
-function wizHat(col, band, deco = band) {
-  return part('M104 124 C104 92 408 92 408 124 C408 150 104 150 104 124 Z', shade(col), { w: 5 })                     // krajec
-    + part('M140 124 C150 108 362 108 372 124 C362 132 150 132 140 124 Z', shade(shade(col)), { w: 0 })
-    + part('M156 118 C166 92 186 76 204 60 C212 44 218 34 226 26 C208 22 186 26 164 36 C190 10 238 4 272 20 C304 40 334 78 356 118 Z', col,
-           { shadow: 'M268 20 C310 50 330 86 340 120 L400 120 L400 20 Z', hi: 'M296 42 C318 60 334 80 342 96 L332 98 C322 80 308 62 288 48 Z' })
-    + part('M160 96 Q256 114 352 96 L355 116 Q256 136 157 116 Z', band, { w: 4 })
-    + star(270, 70, 14, deco) + star(236, 46, 7, deco) + sparkle(348, 48, 7) + sparkle(150, 58, 5);
+/* Čarovniški klobuk (po zasnovi gamifikacija/carovnik-oprema-zasnova-chatgpt.webp): visok stožec s
+   konico, upognjeno v levo, širok krajec nizko čez lase (obraz ostane viden), trak, zvezde.
+   9. 12. 2026: v barvah hiše (HP), na traku zaponka z znakom hiše, na konici zvezdica.
+   o.night = Zvezdni klobuk (temen, srebrn trak z luno, zvezda na konici žari), o.ice = Ledeni klobuk
+   (sneg na krajcu, ledene sveče, krznen trak, snežinka). */
+function wizHat(P, o = {}) {
+  const night = !!o.night, ice = !!o.ice;
+  const C = night ? P.dk : P.col, B = night ? '#cdd8ea' : P.trim, D = night ? '#eef3ff' : ice ? '#ffffff' : P.trim, M = night || ice ? '#dfe6ee' : P.metal;
+  let s = part('M104 124 C104 92 408 92 408 124 C408 150 104 150 104 124 Z', shade(C), { w: 5 })                     // krajec
+    + part('M140 124 C150 108 362 108 372 124 C362 132 150 132 140 124 Z', shade(shade(C)), { w: 0 });
+  if (ice) s += [126, 156, 190, 322, 356, 386].map((x, i) => { const y = 124 + 23 * Math.sqrt(Math.max(0, 1 - ((x - 256) / 152) ** 2)) - 2, h = 12 + (i % 3) * 5;
+      return `<path d="M${x - 5} ${y.toFixed(1)} L${x + 5} ${y.toFixed(1)} L${x + 1} ${(y + h).toFixed(1)} Z" fill="#cfefff" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`; }).join('')
+    + part('M112 118 C120 100 170 96 200 102 Q214 94 228 102 C250 96 280 96 300 102 Q316 94 330 102 C360 98 394 102 400 118 C384 108 360 112 340 110 Q320 118 300 110 C276 114 236 114 212 110 Q192 118 172 110 C150 112 126 108 112 118 Z', '#f7fbff', { w: 3 });
+  s += part('M156 118 C166 92 186 76 204 60 C212 44 218 34 226 26 C208 22 186 26 164 36 C190 10 238 4 272 20 C304 40 334 78 356 118 Z', C,
+           { shadow: 'M268 20 C310 50 330 86 340 120 L400 120 L400 20 Z', hi: 'M296 42 C318 60 334 80 342 96 L332 98 C322 80 308 62 288 48 Z',
+             inner: line('M210 70 Q230 86 224 112', 2.5, shade(C)) + line('M300 64 Q290 90 300 114', 2.5, shade(shade(C))) });
+  if (ice) s += part('M168 38 C188 18 230 10 258 18 C240 22 226 28 218 36 C206 30 190 32 168 38 Z', '#f7fbff', { w: 2.5 })
+    + fluffBand([[154, 106], [180, 112], [206, 116], [232, 118], [256, 119], [280, 118], [306, 116], [332, 112], [358, 106]], 15);
+  else s += part('M160 96 Q256 114 352 96 L355 116 Q256 136 157 116 Z', B, { w: 4 }) + line('M162 112 Q256 130 354 112', 1.8, shade(B));
+  if (night) s += `<path d="M212 106 a9 9 0 1 0 9 12 a7 7 0 1 1 -9 -12 Z" fill="#eef3ff" stroke="${OL}" stroke-width="2"/>`
+    + `<path d="M232 50 L262 74 L300 62 M262 74 L280 96" fill="none" stroke="#eef3ff" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/>`
+    + star(232, 50, 6, D, 2) + star(262, 74, 9, D, 2.5) + star(300, 62, 5, D, 2) + star(280, 96, 4.5, D, 2);
+  else if (ice) s += [0, 60, 120].map(a => `<path d="M262 52 L262 84 M255 57 L262 62 L269 57 M255 79 L262 74 L269 79" transform="rotate(${a} 262 68)" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" fill="none"/>`).join('')
+    + [0, 60, 120].map(a => `<path d="M262 52 L262 84" transform="rotate(${a} 262 68)" stroke="${OL}" stroke-width="1" stroke-linecap="round" fill="none" opacity=".25"/>`).join('');
+  else s += star(270, 68, 13, D) + star(234, 46, 6.5, D);
+  // zaponka na traku: znak hiše
+  s += `<circle cx="256" cy="${ice ? 119 : 116}" r="13" fill="${M}" stroke="${OL}" stroke-width="3"/><circle cx="256" cy="${ice ? 119 : 116}" r="9.5" fill="${light(M)}"/>` + emblem(256, ice ? 119 : 116, 7.8, night ? '#9fb2d8' : ice ? '#5aa8e0' : P.emb);
+  // na konici: zvezdica (nočni žari)
+  s += night ? `<circle class="gp" cx="160" cy="42" r="20" fill="#eef3ff" opacity=".35"/>` + star(160, 42, 10, '#fff6c8', 2.5) : star(161, 41, 7.5, ice ? '#dff4ff' : P.metal, 2.5);
+  return s + `<g class="tw">${sparkle(348, 48, 7)}</g>` + sparkle(144, 70, 5);
 }
 /* Čarobna palica: zvita lesena palica, na vrhu dve veji objemata svetel kristal. */
 function wizStaff(wood, crystal, glow) {
   const shaft = 'M322 478 C316 444 334 414 326 382 C318 350 340 320 334 290 C328 258 350 228 344 198 C340 176 352 162 356 150';
-  return `<circle cx="360" cy="104" r="50" fill="${glow}" opacity=".22"/><circle cx="360" cy="104" r="30" fill="${glow}" opacity=".3"/>`
+  return `<circle class="gp" cx="360" cy="104" r="50" fill="${glow}" opacity=".22"/><circle class="gp" cx="360" cy="104" r="30" fill="${glow}" opacity=".3" style="animation-delay:.5s"/>`
     + line(shaft, 22) + line(shaft, 14, wood)
     + line('M330 456 C340 432 318 418 330 396 M332 344 C344 322 324 306 338 284 M340 236 C352 214 334 198 348 178', 3, shade(wood))
     + line('M356 152 C340 140 336 118 346 100', 8) + line('M356 152 C340 140 336 118 346 100', 4, wood)
     + line('M356 152 C374 140 380 120 372 98', 8) + line('M356 152 C374 140 380 120 372 98', 4, wood)
     + part('M360 58 L376 78 L374 124 L360 138 L346 124 L344 78 Z', crystal, { shadow: 'M360 58 L380 78 L378 126 L360 140 Z', hi: 'M352 80 L358 72 L356 118 L350 116 Z', w: 4 })
     + line('M344 78 L360 92 L376 78 M360 92 L360 138', 2, shade(crystal))
-    + sparkle(398, 70, 8, '#d8fbff') + sparkle(326, 66, 6, '#d8fbff') + sparkle(394, 132, 5, '#d8fbff');
+    + `<g class="tw">${sparkle(398, 70, 8, '#d8fbff')}</g><g class="tw" style="animation-delay:.8s">${sparkle(326, 66, 6, '#d8fbff')}</g><g class="tw" style="animation-delay:1.5s">${sparkle(394, 132, 5, '#d8fbff')}</g>`;
 }
 /* Svetilka: kovinska, drži jo za obroček na vrhu; svetla stekla s prečkama. */
 function lantern(metal, light1) {
-  return `<circle cx="326" cy="430" r="54" fill="${light1}" opacity=".22"/><circle cx="326" cy="430" r="32" fill="${light1}" opacity=".3"/>`
+  return `<circle class="gp" cx="326" cy="430" r="54" fill="${light1}" opacity=".22"/><circle class="gp" cx="326" cy="430" r="32" fill="${light1}" opacity=".3" style="animation-delay:.6s"/>`
     + `<circle cx="326" cy="378" r="12" fill="none" stroke="${OL}" stroke-width="8"/><circle cx="326" cy="378" r="12" fill="none" stroke="${metal}" stroke-width="4"/>`
     + part('M314 398 Q326 382 338 398 Z', metal, { w: 3.5 })
     + part('M308 396 L344 396 L352 410 L300 410 Z', metal, { shadow: 'M326 390 L356 390 L356 412 L326 412 Z', w: 4 })
     + part('M306 410 L346 410 L343 452 L309 452 Z', light1, { hi: 'M314 414 L322 414 L320 448 L314 448 Z', w: 4 })
-    + `<ellipse cx="326" cy="432" rx="9" ry="13" fill="#fff8d6"/>`
+    + `<ellipse class="fl" cx="326" cy="432" rx="9" ry="13" fill="#fff8d6"/>`
     + line('M310 414 L342 448 M342 414 L310 448', 3, metal) + line('M326 410 L326 452', 3, metal)
     + part('M302 452 L350 452 L346 466 L306 466 Z', metal, { shadow: 'M326 450 L352 450 L352 468 L326 468 Z', w: 4 })
-    + sparkle(286, 420, 7, '#fff2a8') + sparkle(370, 438, 6, '#fff2a8') + sparkle(292, 458, 4, '#fff2a8');
+    + `<g class="tw">${sparkle(286, 420, 7, '#fff2a8')}</g><g class="tw" style="animation-delay:.9s">${sparkle(370, 438, 6, '#fff2a8')}</g>` + sparkle(292, 458, 4, '#fff2a8');
 }
 /* ── Čarovnikova trgovina (9. 12. 2026) ── */
 /* Čarobna paličica: kratka temna paličica z zlatim obročkom, na konici zvezdica z iskricami. */
 function wand(wood, tip) {
-  return `<circle cx="336" cy="236" r="36" fill="${tip}" opacity=".22"/>`
+  return `<circle class="gp" cx="336" cy="236" r="36" fill="${tip}" opacity=".22"/>`
     + `<g transform="rotate(8 326 374)">` + part('M319 440 L333 440 L330 254 L322 254 Z', wood, { shadow: 'M326 246 L338 246 L338 444 L326 444 Z', w: 4 })
     + part('M317 404 L335 404 L335 418 L317 418 Z', tip, { w: 3 }) + part('M318 440 L334 440 L333 452 L319 452 Z', tip, { w: 3 }) + `</g>`
-    + star(338, 240, 19, tip, 3) + sparkle(372, 216, 8) + sparkle(306, 214, 6) + sparkle(368, 266, 5);
+    + star(338, 240, 19, tip, 3) + `<g class="tw">${sparkle(372, 216, 8)}</g><g class="tw" style="animation-delay:.7s">${sparkle(306, 214, 6)}</g><g class="tw" style="animation-delay:1.4s">${sparkle(368, 266, 5)}</g>`;
 }
 /* Kristalna krogla: leži na dlani, na zlatem podstavku; v krogli se vrti meglica. */
 function crystalBall(glass, mist) {
-  return `<circle cx="326" cy="326" r="58" fill="${mist}" opacity=".2"/>`
+  return `<circle class="gp" cx="326" cy="326" r="58" fill="${mist}" opacity=".2"/>`
     + part('M302 356 L350 356 L344 376 L308 376 Z', '#e2b544', { shadow: 'M326 350 L356 350 L356 380 L326 380 Z', w: 4 })
     + part('M326 286 C350 286 366 304 366 324 C366 344 350 358 326 358 C302 358 286 344 286 324 C286 304 302 286 326 286 Z', glass,
            { shadow: 'M340 280 C380 300 372 360 330 364 L380 364 L380 280 Z', hi: 'M300 312 C302 300 312 292 324 292 C312 298 306 306 304 318 Z',
-             inner: `<path d="M300 334 C312 318 330 344 350 326 C342 346 318 348 300 334 Z" fill="${mist}" opacity=".85"/><path d="M308 314 C320 306 334 320 344 310" fill="none" stroke="${mist}" stroke-width="5" stroke-linecap="round" opacity=".7"/>` })
+             inner: `<g class="vrti"><circle cx="326" cy="322" r="44" fill="none"/><path d="M300 334 C312 318 330 344 350 326 C342 346 318 348 300 334 Z" fill="${mist}" opacity=".85"/><path d="M308 314 C320 306 334 320 344 310" fill="none" stroke="${mist}" stroke-width="5" stroke-linecap="round" opacity=".7"/></g>` })
     + `<circle cx="314" cy="304" r="5" fill="#fff" opacity=".9"/>`
-    + sparkle(374, 292, 8, '#f3e8ff') + sparkle(280, 296, 6, '#f3e8ff') + sparkle(368, 352, 5, '#f3e8ff');
+    + `<g class="tw">${sparkle(374, 292, 8, '#f3e8ff')}</g><g class="tw" style="animation-delay:.8s">${sparkle(280, 296, 6, '#f3e8ff')}</g>` + sparkle(368, 352, 5, '#f3e8ff');
 }
 /* Ledena palica kot trizob (po Ninovi želji 9. 12.): srebrna palica, zlata ovratnica z ledenim
    kamnom, prečka v obliki loka, iz njenih koncev in sredine rastejo trije navpični kraki z ledenimi
@@ -830,7 +962,7 @@ function iceStaff(metal, ice, glow) {
   const tip = (x, y, h, w) => part(`M${x} ${y} L${x + w} ${y + h * .62} L${x + w * .45} ${y + h * .5} L${x + w * .5} ${y + h} L${x - w * .5} ${y + h} L${x - w * .45} ${y + h * .5} L${x - w} ${y + h * .62} Z`, ice,
       { shadow: `M${x} ${y - 4} L${x + w + 4} ${y - 4} L${x + w + 4} ${y + h + 4} L${x} ${y + h + 4} Z`, hi: `M${x - 3} ${y + 10} L${x - 1} ${y + 8} L${x - 2} ${y + h - 6} L${x - 5} ${y + h - 6} Z`, w: 3.5 });
   const prong = (x, y0, y1) => part(`M${x - 5} ${y1} L${x + 5} ${y1} L${x + 5} ${y0} L${x - 5} ${y0} Z`, metal, { shadow: `M${x} ${y0 - 2} L${x + 8} ${y0 - 2} L${x + 8} ${y1 + 2} L${x} ${y1 + 2} Z`, w: 3.5 });
-  return `<circle cx="${X}" cy="96" r="78" fill="${glow}" opacity=".18"/><circle cx="${X}" cy="92" r="46" fill="${glow}" opacity=".26"/>`
+  return `<circle class="gp" cx="${X}" cy="96" r="78" fill="${glow}" opacity=".18"/><circle class="gp" cx="${X}" cy="92" r="46" fill="${glow}" opacity=".26" style="animation-delay:.5s"/>`
     // palica
     + part(`M${X - 7} 478 L${X + 7} 478 L${X + 6} 176 L${X - 6} 176 Z`, metal, { shadow: `M${X + 1} 170 L${X + 12} 170 L${X + 12} 482 L${X + 1} 482 Z`, w: 4 })
     + line(`M${X - 6} 440 C${X + 14} 426 ${X - 14} 408 ${X + 6} 392 C${X + 18} 380 ${X - 12} 362 ${X + 4} 346 C${X + 16} 334 ${X - 10} 318 ${X + 6} 304`, 5, OL)
@@ -849,25 +981,179 @@ function iceStaff(metal, ice, glow) {
     + part(`M${X - 10} 196 L${X + 10} 196 L${X + 8} 204 L${X - 8} 204 Z`, G, { w: 3 })
     // ledene konice z zalustmi
     + tip(X - 40, 30, 44, 16) + tip(X + 40, 30, 44, 16) + tip(X, 2, 52, 19)
-    + sparkle(X + 66, 52, 9, '#e8fbff') + sparkle(X - 66, 60, 7, '#e8fbff') + sparkle(X + 62, 150, 5, '#e8fbff') + sparkle(X - 60, 142, 5, '#e8fbff') + sparkle(X + 22, 20, 5, '#e8fbff');
+    + `<g class="tw">${sparkle(X + 66, 52, 9, '#e8fbff')}</g><g class="tw" style="animation-delay:.7s">${sparkle(X - 66, 60, 7, '#e8fbff')}</g>` + sparkle(X + 62, 150, 5, '#e8fbff') + `<g class="tw" style="animation-delay:1.4s">${sparkle(X - 60, 142, 5, '#e8fbff')}</g>` + sparkle(X + 22, 20, 5, '#e8fbff');
 }
 /* Knjiga urokov: debela usnjena knjiga v levi roki (mesto ščita), zlati vogali, na platnici zvezda. */
 function spellBook(cover, metal, glow) {
   const B = 'M134 304 L216 296 L224 394 L142 404 Z';
-  return `<circle cx="180" cy="350" r="66" fill="${glow}" opacity=".18"/>`
-    + part('M216 296 L226 302 L234 398 L224 394 Z', '#f6ecd2', { w: 3.5, inner: line('M220 312 L229 314 M221 330 L230 332 M222 348 L231 350 M223 366 L232 368 M224 382 L232 384', 1.5, '#c9b88f') })
+  return `<circle class="gp" cx="180" cy="350" r="66" fill="${glow}" opacity=".18"/>`
+    + part('M216 296 L226 302 L234 398 L224 394 Z', '#f6ecd2', { w: 3.5, clip: true, inner: line('M220 312 L229 314 M221 330 L230 332 M222 348 L231 350 M223 366 L232 368 M224 382 L232 384', 1.5, '#c9b88f') })
     + part('M142 404 L224 394 L234 398 L152 410 Z', '#f6ecd2', { w: 3.5 })
     + part(B, cover, { shadow: 'M180 290 L240 290 L240 410 L186 410 Z', hi: 'M142 312 L150 311 L157 398 L149 399 Z' })
     + line('M150 306 L148 314 L158 313 M210 300 L218 299 L217 308 M157 396 L148 398 L149 388 M216 386 L220 394 L210 395', 5, metal)
     + part('M134 304 L216 296 L217 308 L135 316 Z', shade(cover), { w: 0 })
-    + `<circle cx="179" cy="350" r="22" fill="none" stroke="${metal}" stroke-width="4"/>` + star(179, 350, 15, metal, 2.5)
-    + sparkle(126, 290, 8, glow) + sparkle(236, 288, 6, glow) + sparkle(132, 418, 5, glow);
+    + `<circle cx="179" cy="350" r="22" fill="${shade(cover)}" stroke="${metal}" stroke-width="4"/>` + emblem(179, 350, 14, metal)
+    + `<g class="tw">${sparkle(126, 290, 8, glow)}</g>` + sparkle(236, 288, 6, glow) + `<g class="tw" style="animation-delay:1s">${sparkle(132, 418, 5, glow)}</g>`;
 }
 /* Čarovnikov plašč: širši od halje, da se ob straneh vidi; valovit rob z zvezdami. */
-function wizCape(col, deco) {
+function wizCape(col, deco, lining = shade(col)) {
   const C = 'M204 250 L308 250 C356 316 404 396 430 462 Q410 478 388 466 Q362 484 336 470 Q300 486 256 478 Q212 486 176 470 Q150 484 124 466 Q102 478 82 462 C108 396 156 316 204 250 Z';
   return part(C, col, { shadow: 'M256 244 L430 244 L430 490 L256 490 Z', hi: 'M190 286 L200 288 C168 346 130 410 110 452 L98 450 C120 398 156 338 190 286 Z',
-    inner: star(112, 442, 9, deco) + star(146, 396, 6, deco) + star(400, 442, 9, deco) + star(366, 396, 6, deco) + star(128, 462, 4, deco) + star(384, 462, 4, deco) + star(170, 350, 4, deco) + star(342, 350, 4, deco) });
+    inner: line('M82 462 Q102 478 124 466 Q150 484 176 470 Q212 486 256 478 Q300 486 336 470 Q362 484 388 466 Q410 478 430 462', 9, lining)
+      + star(112, 442, 9, deco) + star(146, 396, 6, deco) + star(400, 442, 9, deco) + star(366, 396, 6, deco) + star(128, 462, 4, deco) + star(384, 462, 4, deco) + star(170, 350, 4, deco) + star(342, 350, 4, deco)
+      + `<g class="tw">${sparkle(104, 400, 7)}</g><g class="tw" style="animation-delay:.9s">${sparkle(410, 398, 6)}</g>` });
+}
+/* ── Metle (Nino, 9. 12. 2026: »vsak čarovnik ima tudi metlo«) ──
+   Čarovnik STOJI na metli in z njo lebdi (hero: metla je pod copati, senca je manjša in nižje).
+   Ročaj je vodoraven pri y ≈ 502 (pod copati), šope na desni (levi konec je lahko za ljubljenčkom).
+   Les in šibe so svoji; blago (vezice, ovoj ročaja, trakovi) je v barvah hiše (HP). */
+function broomTwigs(x0, x1, top, bot, fill, strand, tips = true) {   // šop šib od vezi (x0) do konice (x1)
+  const mid = (top + bot) / 2, h = bot - top;
+  const d = `M${x0} ${mid - 11} C${x0 + 30} ${mid - 14} ${x1 - 40} ${top + 6} ${x1 - 4} ${top}`
+    + (tips ? ` L${x1 + 4} ${top + h * .16} L${x1 - 4} ${top + h * .26} L${x1 + 6} ${top + h * .4} L${x1 - 3} ${top + h * .5} L${x1 + 6} ${top + h * .62} L${x1 - 4} ${top + h * .74} L${x1 + 4} ${top + h * .86}` : ` Q${x1 + 10} ${mid} ${x1 + 4} ${bot - 2}`)
+    + ` L${x1 - 4} ${bot} C${x1 - 40} ${bot - 6} ${x0 + 30} ${mid + 14} ${x0} ${mid + 11} Z`;
+  const strands = [-.36, -.18, 0, .18, .36].map(k => `M${x0 + 6} ${mid + k * 18} C${x0 + 40} ${mid + k * 24} ${x1 - 40} ${mid + k * h * .85} ${x1 - 6} ${mid + k * h * .92}`).join(' ');
+  return part(d, fill, { shadow: `M${x0 - 4} ${mid + 2} L${x1 + 12} ${mid + 2} L${x1 + 12} ${bot + 8} L${x0 - 4} ${bot + 8} Z`, w: 4,
+    inner: `<path d="${strands}" fill="none" stroke="${strand}" stroke-width="2.2" stroke-linecap="round"/>` });
+}
+function broomBand(x, w, fill, y = 502, h = 30) {   // vez okoli šopa
+  return part(`M${x} ${y - h / 2} L${x + w} ${y - h / 2 - 1} L${x + w} ${y + h / 2 + 1} L${x} ${y + h / 2} Z`, fill, { w: 3.5, shadow: `M${x - 2} ${y + 3} L${x + w + 2} ${y + 3} L${x + w + 2} ${y + h} L${x - 2} ${y + h} Z` });
+}
+/* Gozdna metla: grčast lesen ročaj z vejico in listoma, šop šib, povezan z vezicami v barvi hiše. */
+function forestBroom(P) {
+  const shaft = 'M72 500 C140 507 214 495 290 502 C336 506 368 498 398 502';
+  return line(shaft, 18) + line(shaft, 11, '#8a5a3b') + line('M80 497 C140 503 214 492 290 498', 3, '#b07a50')
+    + `<ellipse cx="156" cy="502" rx="5" ry="3.5" fill="#6b4425"/><ellipse cx="262" cy="499" rx="4" ry="3" fill="#6b4425"/>`
+    + line('M104 498 Q98 486 90 478', 5) + line('M104 498 Q98 486 90 478', 2.5, '#8a5a3b')
+    + part('M90 478 C80 470 80 458 92 454 C98 464 98 472 90 478 Z', '#7cc35d', { w: 2.5 }) + part('M96 486 C104 474 116 474 120 482 C110 488 102 488 96 486 Z', '#5fae48', { w: 2.5 })
+    + broomTwigs(384, 492, 462, 540, '#d9b26a', '#b8893e')
+    + broomBand(380, 10, P.col) + broomBand(396, 9, P.col)
+    + line('M386 518 Q392 532 384 542', 4) + line('M386 518 Q392 532 384 542', 2, P.col)
+    + part('M468 436 C460 428 462 418 472 416 C476 424 476 432 468 436 Z', '#7cc35d', { w: 2 }) + part('M500 462 C494 456 495 448 503 446 C506 452 506 458 500 462 Z', '#5fae48', { w: 2 });
+}
+/* Burja 2000: dirkalna metla — lakiran češnjev ročaj, zlata konica, ovoj ročaja v barvi hiše,
+   srebrna opora za noge, ploščica »2000«, gladek šop, potegnjen v konico, črte hitrosti. */
+function raceBroom(P) {
+  const W = '#8a2f24';
+  let s = `<path d="M440 482 L508 478 M452 500 L512 500 M440 518 L506 522" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/>`;
+  s += part('M64 496 L392 494 L392 510 L64 508 Q56 502 64 496 Z', W, { w: 4, hi: 'M66 497 L392 495 L392 499 L66 501 Z' })
+     + part('M54 496 L70 495 L70 509 L54 508 Q46 502 54 496 Z', '#f4c542', { w: 3.5 })
+     + part('M104 494 L156 493 L156 511 L104 510 Z', P.col, { w: 3, clip: true, inner: [108, 118, 128, 138, 148].map(x => line(`M${x} 510 L${x + 8} 494`, 3, light(P.col))).join('') })
+     + line('M222 509 Q224 528 242 528 L270 528 Q288 528 290 509', 9) + line('M222 509 Q224 528 242 528 L270 528 Q288 528 290 509', 4.5, '#cfd6de')
+     + part('M330 492 Q330 486 338 486 L366 486 Q374 486 374 492 L374 512 Q374 518 366 518 L338 518 Q330 518 330 512 Z', '#f4c542', { w: 3 })
+     + `<text x="352" y="507" text-anchor="middle" font-size="12" font-weight="900" fill="${OL}" font-family="system-ui, sans-serif">2000</text>`
+     + part('M396 490 C430 484 470 482 510 494 C482 498 466 500 452 502 C468 504 488 508 510 516 C468 524 430 520 396 514 Z', '#e0b257',
+            { w: 4, shadow: 'M392 503 L512 503 L512 530 L392 530 Z', inner: `<path d="M400 496 C440 492 474 492 500 496 M400 502 C440 501 470 501 452 502 M400 508 C440 512 474 514 500 514" fill="none" stroke="#9a6a2a" stroke-width="2.2" stroke-linecap="round"/>` })
+     + part('M386 488 L400 487 L400 517 L386 516 Z', '#cfd6de', { w: 3.5 }) + line('M393 488 L393 516', 2, '#8f98a3');
+  return s;
+}
+/* Komet 3000: čarobna metla — biserno bel ročaj z zlato spiralo, na konici kristal (barva hiše),
+   šop sveti, za njim rep kometa z zvezdami (iskrice utripajo), trakova v barvi hiše plapolata. */
+function cometBroom(P) {
+  const G = P.lt;
+  let s = `<path class="gp" d="M420 478 C452 466 490 460 512 458 L512 548 C490 542 452 534 420 524 Z" fill="#fff3b0" opacity=".45"/>`
+    + `<circle class="gp" cx="58" cy="502" r="22" fill="${G}" opacity=".4"/>`;
+  s += part('M66 496 L392 494 L392 510 L66 508 Z', '#f6f1e6', { w: 4, hi: 'M68 497 L392 495 L392 499 L68 501 Z',
+         inner: `<path d="M70 508 ${Array.from({ length: 13 }, (_, i) => `Q${84 + i * 25} ${i % 2 ? 492 : 512} ${96 + i * 25} 502`).join(' ')}" fill="none" stroke="#e2b544" stroke-width="3"/>` })
+     + part('M44 502 L58 488 L72 502 L58 516 Z', G, { w: 3, hi: 'M50 502 L58 494 L58 502 Z' }) + `<circle cx="55" cy="497" r="2" fill="#fff"/>`
+     + part('M330 492 Q330 486 338 486 L366 486 Q374 486 374 492 L374 512 Q374 518 366 518 L338 518 Q330 518 330 512 Z', '#f4c542', { w: 3 })
+     + `<text x="352" y="507" text-anchor="middle" font-size="12" font-weight="900" fill="${OL}" font-family="system-ui, sans-serif">3000</text>`;
+  s += broomTwigs(390, 482, 466, 538, '#fff1b8', '#f4c542') + broomBand(386, 12, '#f4c542');
+  // trakova v barvi hiše, zavezana na vezi, plapolata čez šop
+  s += part('M394 492 C408 470 430 458 456 462 C446 470 444 476 452 484 C432 480 416 486 402 498 Z', P.col, { w: 3, shadow: 'M394 476 L470 476 L470 500 L394 500 Z' })
+     + part('M394 512 C408 534 430 546 458 542 C448 534 446 528 454 520 C434 524 416 518 402 506 Z', P.col, { w: 3, shadow: 'M394 528 L470 528 L470 550 L394 550 Z' })
+     + `<circle cx="396" cy="502" r="6" fill="${P.col}" stroke="${OL}" stroke-width="3"/>`;
+  s += star(492, 470, 8, '#fff6b0', 2.5) + star(506, 522, 6, '#fff6b0', 2) + star(470, 548, 4.5, '#fff6b0', 2);
+  s += [[476, 492, 7, 0], [500, 498, 5, .6], [462, 520, 5, 1.2], [504, 476, 4, 1.8], [488, 542, 4, .9]].map(([x, y, r, dl]) => `<g class="tw" style="animation-delay:${dl}s">${sparkle(x, y, r, '#fffbe0')}</g>`).join('');
+  return s;
+}
+/* ── Čarobne palice, ki žarijo (9. 12. 2026) ── sij diha (.gp), iskre letijo (.iskra), strele poblisnejo (.zap). */
+/* Kresnica: tanka brezova paličica, ovita z bršljanom; na konici v dveh listkih svetleča kroglica,
+   okoli nje letijo kresničke. */
+function fireflyWand() {
+  const flies = [[378, 226, 0], [312, 214, .7], [372, 276, 1.3], [318, 262, 1.9], [352, 196, 2.2], [392, 252, 1]];
+  return `<g transform="rotate(8 326 374)">`
+    + `<circle class="gp" cx="326" cy="240" r="44" fill="#e9ff8a" opacity=".3"/><circle class="gp" cx="326" cy="240" r="26" fill="#f4ffb0" opacity=".6" style="animation-delay:.4s"/>`
+    + part('M320 444 L332 444 L330 254 L323 254 Z', '#f4f1ea', { shadow: 'M327 246 L338 246 L338 448 L327 448 Z', w: 4,
+        inner: [[324, 280, 6], [328, 318, 5], [323, 352, 7], [328, 400, 5], [324, 426, 6]].map(([x, y, w]) => line(`M${x - w / 2} ${y} L${x + w / 2} ${y + 1}`, 2.5)).join('') })
+    + part('M318 444 L334 444 L333 456 L319 456 Z', '#8a5a3b', { w: 3 })
+    + line('M330 262 C316 274 338 286 323 298 C312 308 336 320 322 334 C314 342 330 352 324 360', 6) + line('M330 262 C316 274 338 286 323 298 C312 308 336 320 322 334 C314 342 330 352 324 360', 3, '#5fae48')
+    + part('M318 296 C308 292 304 284 308 278 C316 280 320 288 318 296 Z', '#7cc35d', { w: 2.5 }) + part('M334 326 C344 324 350 316 346 310 C338 312 334 318 334 326 Z', '#7cc35d', { w: 2.5 })
+    + part('M326 256 C316 256 308 248 308 238 C318 240 324 246 326 256 Z', '#7cc35d', { w: 2.5 }) + part('M327 256 C337 256 345 248 345 238 C335 240 329 246 327 256 Z', '#5fae48', { w: 2.5 })
+    + `<circle cx="326" cy="236" r="13" fill="#f7ffc2" stroke="${OL}" stroke-width="3"/><circle cx="326" cy="236" r="7" fill="#ffffff" opacity=".9"/><circle cx="322" cy="232" r="3" fill="#fff"/>`
+    + `</g>`
+    + flies.map(([x, y, dl]) => `<g class="iskra" style="animation-delay:${dl}s"><circle cx="${x}" cy="${y}" r="9" fill="#efff9a" opacity=".5"/><circle cx="${x}" cy="${y}" r="3.6" fill="#fbffd8" stroke="#a9b83c" stroke-width="1.2"/></g>`).join('');
+}
+/* Strelna palica: temna palica s srebrnimi obroči, na vrhu trije srebrni kremplji držijo nevihtno
+   kroglo, okoli nje švigajo strele. */
+function stormStaff() {
+  const X = 334, Y = 116;
+  const bolt = (d, dl) => `<g class="zap" style="animation-delay:${dl}s">${line(d, 7)}${line(d, 3.5, '#fff6a8')}</g>`;
+  return `<circle class="gp" cx="${X}" cy="${Y}" r="64" fill="#9fc4ff" opacity=".28"/><circle class="gp" cx="${X}" cy="${Y}" r="38" fill="#c9dcff" opacity=".45" style="animation-delay:.5s"/>`
+    + part(`M${X - 8} 480 L${X + 6} 480 L${X + 5} 156 L${X - 7} 156 Z`, '#4a3f5c', { shadow: `M${X} 150 L${X + 12} 150 L${X + 12} 484 L${X} 484 Z`, hi: `M${X - 6} 170 L${X - 3} 170 L${X - 3} 470 L${X - 6} 470 Z`, w: 4 })
+    + [[300, 9], [228, 8], [418, 10]].map(([y, h]) => part(`M${X - 11} ${y} L${X + 9} ${y} L${X + 9} ${y + h} L${X - 11} ${y + h} Z`, '#cfd6de', { w: 3 })).join('')
+    + part(`M${X - 12} 158 L${X + 10} 158 L${X + 7} 140 L${X - 9} 140 Z`, '#cfd6de', { w: 3.5 })
+    + part(`M${X} ${Y - 26} C${X + 16} ${Y - 26} ${X + 27} ${Y - 14} ${X + 27} ${Y} C${X + 27} ${Y + 16} ${X + 15} ${Y + 27} ${X} ${Y + 27} C${X - 15} ${Y + 27} ${X - 27} ${Y + 16} ${X - 27} ${Y} C${X - 27} ${Y - 14} ${X - 16} ${Y - 26} ${X} ${Y - 26} Z`, '#d6e4ff',
+        { w: 3.5, shadow: `M${X + 6} ${Y - 30} L${X + 32} ${Y - 30} L${X + 32} ${Y + 32} L${X - 20} ${Y + 32} Z`,
+          inner: `<path d="M${X - 18} ${Y + 6} C${X - 8} ${Y - 10} ${X + 6} ${Y + 14} ${X + 18} ${Y - 4} M${X - 12} ${Y - 12} C${X - 2} ${Y - 18} ${X + 8} ${Y - 8} ${X + 14} ${Y - 16}" fill="none" stroke="#7f9cff" stroke-width="4" stroke-linecap="round"/>` + `<path d="M${X - 4} ${Y - 10} L${X + 4} ${Y - 2} L${X - 2} ${Y + 2} L${X + 6} ${Y + 12}" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` })
+    + `<circle cx="${X - 10}" cy="${Y - 12}" r="4" fill="#fff" opacity=".9"/>`
+    + [[-1, 0], [1, 0]].map(([f]) => part(`M${X + f * 8} 142 C${X + f * 30} 136 ${X + f * 36} ${Y + 10} ${X + f * 30} ${Y - 8} C${X + f * 28} ${Y + 4} ${X + f * 22} 128 ${X + f * 6} 134 Z`, '#cfd6de', { w: 3 })).join('')
+    + part(`M${X - 4} 140 C${X - 6} 128 ${X - 2} ${Y + 22} ${X} ${Y + 18} C${X + 2} ${Y + 22} ${X + 6} 128 ${X + 4} 140 Z`, '#cfd6de', { w: 3 })
+    + bolt(`M${X - 30} ${Y - 6} L${X - 44} ${Y - 22} L${X - 38} ${Y - 26} L${X - 54} ${Y - 46}`, 0)
+    + bolt(`M${X + 28} ${Y - 10} L${X + 44} ${Y - 18} L${X + 40} ${Y - 26} L${X + 60} ${Y - 34}`, .55)
+    + bolt(`M${X + 6} ${Y - 28} L${X + 12} ${Y - 44} L${X + 4} ${Y - 46} L${X + 12} ${Y - 66}`, 1.1)
+    + bolt(`M${X - 24} ${Y + 20} L${X - 40} ${Y + 30} L${X - 34} ${Y + 36} L${X - 52} ${Y + 44}`, 1.5);
+}
+/* Feniksova palica: rdečkast les z zlato spiralo, na vrhu zlata skodelica, iz nje gori plamen
+   (trepeta), iskre se dvigajo; ob skodelici visi feniksovo pero. */
+function phoenixStaff() {
+  const X = 332;
+  const flame = (k, c) => `<path d="M${X} ${150 - 96 * k} C${X + 10 * k} ${150 - 70 * k} ${X + 40 * k} ${150 - 52 * k} ${X + 34 * k} ${150 - 16 * k} C${X + 30 * k} 150 ${X + 12 * k} 154 ${X} 154 C${X - 12 * k} 154 ${X - 30 * k} 150 ${X - 34 * k} ${150 - 16 * k} C${X - 40 * k} ${150 - 44 * k} ${X - 20 * k} ${150 - 56 * k} ${X - 14 * k} ${150 - 72 * k} C${X - 8 * k} ${150 - 60 * k} ${X - 4 * k} ${150 - 56 * k} ${X - 2 * k} ${150 - 50 * k} C${X} ${150 - 70 * k} ${X - 4 * k} ${150 - 84 * k} ${X} ${150 - 96 * k} Z" fill="${c}" stroke="${OL}" stroke-width="${k > .7 ? 3.5 : 0}" stroke-linejoin="round"/>`;
+  return `<circle class="gp" cx="${X}" cy="112" r="70" fill="#ffb070" opacity=".3"/><circle class="gp" cx="${X}" cy="116" r="40" fill="#ffd27a" opacity=".45" style="animation-delay:.6s"/>`
+    + part(`M${X - 8} 480 L${X + 6} 480 L${X + 5} 172 L${X - 7} 172 Z`, '#8a3a24', { shadow: `M${X} 166 L${X + 12} 166 L${X + 12} 484 L${X} 484 Z`, w: 4,
+        inner: `<path d="M${X - 8} 460 ${Array.from({ length: 12 }, (_, i) => `L${X + 6} ${448 - i * 24} L${X - 8} ${436 - i * 24}`).join(' ')}" fill="none" stroke="#e2b544" stroke-width="3"/>` })
+    + part(`M${X - 30} 150 Q${X} 196 ${X + 30} 150 Z`, '#f4c542', { w: 4, shadow: `M${X} 144 L${X + 36} 144 L${X + 36} 190 L${X} 190 Z` })
+    + part(`M${X - 9} 174 L${X + 8} 174 L${X + 6} 186 L${X - 7} 186 Z`, '#f4c542', { w: 3 })
+    + `<g class="fl">${flame(1, '#ff6a2a')}${flame(.72, '#ffa53a')}${flame(.44, '#ffe27a')}</g>`
+    + line(`M${X + 26} 160 Q${X + 34} 166 ${X + 34} 174`, 2.5)
+    + part(`M${X + 34} 170 C${X + 56} 182 ${X + 62} 214 ${X + 54} 240 C${X + 44} 222 ${X + 36} 200 ${X + 32} 176 Z`, '#e0574f',
+        { w: 3, shadow: `M${X + 46} 170 L${X + 70} 170 L${X + 70} 246 L${X + 50} 246 Z`, inner: line(`M${X + 33} 174 C${X + 42} 196 ${X + 50} 218 ${X + 53} 238`, 2.5, '#f4c542') + line(`M${X + 48} 206 L${X + 58} 212 M${X + 50} 220 L${X + 60} 228 M${X + 42} 190 L${X + 52} 194`, 2, '#ffb347') })
+    + [[X - 18, 70, 0], [X + 22, 60, .8], [X + 4, 40, 1.5], [X - 30, 96, 2.1], [X + 34, 92, 1.1]].map(([x, y, dl]) => `<g class="iskra" style="animation-delay:${dl}s"><circle cx="${x}" cy="${y}" r="4" fill="#ffd27a" stroke="#e0574f" stroke-width="1.5"/></g>`).join('');
+}
+/* Napoj hiše: trebušasta steklenička v levi roki (mesto knjige), napoj v barvi hiše sveti in
+   brbota, okoli vratu trak v barvi hiše, na nalepki znak hiše. */
+function potion(P) {
+  const X = 184, Y = 330, L = P.lt;
+  const BODY = `M${X - 10} ${Y - 40} L${X + 10} ${Y - 40} L${X + 10} ${Y - 24} C${X + 30} ${Y - 18} ${X + 38} ${Y - 2} ${X + 38} ${Y + 12} C${X + 38} ${Y + 34} ${X + 20} ${Y + 46} ${X} ${Y + 46} C${X - 20} ${Y + 46} ${X - 38} ${Y + 34} ${X - 38} ${Y + 12} C${X - 38} ${Y - 2} ${X - 30} ${Y - 18} ${X - 10} ${Y - 24} Z`;
+  const bub = [[X - 12, Y + 30, 4, 0], [X + 8, Y + 34, 3, .8], [X + 16, Y + 22, 3.5, 1.6], [X - 4, Y + 20, 2.5, 2.2]];
+  return `<circle class="gp" cx="${X}" cy="${Y + 10}" r="62" fill="${L}" opacity=".3"/>`
+    + part(BODY, '#eef6fb', { w: 4, clip: true, inner: `<path d="M${X - 40} ${Y + 4} Q${X - 20} ${Y - 4} ${X} ${Y + 4} T${X + 40} ${Y + 2} L${X + 40} ${Y + 50} L${X - 40} ${Y + 50} Z" fill="${L}"/>`
+        + `<path d="M${X - 40} ${Y + 4} Q${X - 20} ${Y - 4} ${X} ${Y + 4} T${X + 40} ${Y + 2}" fill="none" stroke="${light(L)}" stroke-width="3"/>`
+        + `<path d="M${X + 4} ${Y + 20} L${X + 40} ${Y + 20} L${X + 40} ${Y + 50} L${X - 10} ${Y + 50} Z" fill="${shade(L)}" opacity=".35"/>`
+        + bub.map(([x, y, r, dl]) => `<g class="iskra" style="animation-delay:${dl}s"><circle cx="${x}" cy="${y}" r="${r}" fill="#ffffff" opacity=".75"/></g>`).join('')
+        + `<path d="M${X - 26} ${Y + 2} C${X - 28} ${Y - 8} ${X - 22} ${Y - 16} ${X - 14} ${Y - 18}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/>` })
+    + part(`M${X - 9} ${Y - 54} L${X + 9} ${Y - 54} L${X + 8} ${Y - 38} L${X - 8} ${Y - 38} Z`, '#a8784a', { w: 3.5, shadow: `M${X} ${Y - 58} L${X + 12} ${Y - 58} L${X + 12} ${Y - 34} L${X} ${Y - 34} Z` })
+    + part(`M${X - 13} ${Y - 30} L${X + 13} ${Y - 30} L${X + 13} ${Y - 22} L${X - 13} ${Y - 22} Z`, P.col, { w: 3 })
+    + part(`M${X + 10} ${Y - 26} C${X + 22} ${Y - 26} ${X + 26} ${Y - 18} ${X + 24} ${Y - 10} C${X + 18} ${Y - 16} ${X + 14} ${Y - 18} ${X + 10} ${Y - 18} Z`, P.col, { w: 2.5 })
+    + part(`M${X - 15} ${Y + 6} L${X + 15} ${Y + 6} L${X + 15} ${Y + 28} L${X - 15} ${Y + 28} Z`, '#f6ecd2', { w: 2.5 }) + emblem(X, Y + 17, 8.5, P.dk)
+    + `<g class="tw">${sparkle(X + 44, Y - 30, 7, '#ffffff')}</g>` + sparkle(X - 46, Y - 12, 5, '#ffffff');
+}
+/* Šal hiše: progast šal v barvah hiše (kot šolski šal) — ovit okoli vratu, en konec visi spredaj,
+   drugi plapola za desno ramo. back = za likom, front = čez obleko, pod glavo (hero: hrbet.front). */
+const SCARF_STRIPES = (P, x0, x1, y0, y1, k = 1) => Array.from({ length: 10 }, (_, i) => i % 2 ? `<rect x="${x0}" y="${y0 + i * 14 * k}" width="${x1 - x0}" height="${7 * k}" fill="${P.trim}"/>` : '').join('');
+function scarfBack(P) {
+  const END = 'M300 246 C326 232 346 254 372 240 C392 230 408 222 428 216 L440 242 C420 248 404 258 384 266 C356 280 332 262 304 276 Z';
+  return part(END, P.col, { w: 4, shadow: 'M300 262 C334 256 356 278 386 262 C406 254 424 244 442 240 L446 290 L296 290 Z',
+      inner: [0, 1, 2, 3, 4, 5].map(i => `<path d="M${312 + i * 22} 220 L${322 + i * 22} 220 L${326 + i * 22} 290 L${316 + i * 22} 290 Z" fill="${P.trim}"/>`).join('') })
+    + [0, 1, 2, 3, 4].map(i => { const x = 429 + i * 2.4, y = 219 + i * 5; return line(`M${x} ${y} l12 -3`, 4) + line(`M${x} ${y} l12 -3`, 2, P.trim); }).join('');
+}
+function scarfFront(P) {
+  const WRAP = 'M206 244 C220 236 240 238 256 240 C272 238 292 236 306 244 C312 254 310 266 302 272 C288 266 272 268 256 270 C240 268 224 266 210 272 C202 266 200 254 206 244 Z';
+  const END = 'M214 260 L240 262 L238 336 L212 334 Z';
+  return part(END, P.col, { w: 4, inner: SCARF_STRIPES(P, 200, 250, 272, 340, .9), shadow: 'M228 256 L246 256 L246 340 L228 340 Z' })
+    + [216, 222, 228, 234].map(x => line(`M${x} 334 L${x - 1} 346`, 3.5) + line(`M${x} 334 L${x - 1} 346`, 2, P.trim)).join('')
+    + part(WRAP, P.col, { w: 4, shadow: 'M256 230 L320 230 L320 280 L256 280 Z',
+        inner: [214, 238, 262, 286].map(x => `<path d="M${x} 236 L${x + 9} 236 L${x + 9} 276 L${x} 276 Z" fill="${P.trim}"/>`).join('') + line('M212 262 Q256 256 300 262', 2.5, shade(P.col)) });
 }
 function sword(blade, guard, glow) {
   return `<g transform="rotate(16 326 374)">` + (glow ? `<path d="M326 120 L350 170 L350 350 L302 350 L302 170 Z" fill="${glow}" opacity=".3"/>` : '')
@@ -1087,7 +1373,7 @@ function bigDragon(x, y, k) {
 /* Severni sij: zavesa svetlobe (val zgoraj, val spodaj), od zgoraj prozorna, spodnji rob svetel, z navpičnimi žarki. */
 function aurora(top, bot, c, glow, o = 1) {
   const id = 'au' + (++uid);
-  let rays = ''; for (let x = -20; x < 540; x += 9) rays += `<rect x="${x}" y="-20" width="${2 + (x * 7 % 5)}" height="260" fill="${glow}" opacity="${.15 + (x * 13 % 7) / 18}"/>`;
+  let rays = ''; for (let x = -20; x < 540; x += 9) rays += `<rect x="${x}" y="-20" width="${2 + ((x * 7 % 5) + 5) % 5}" height="260" fill="${glow}" opacity="${.15 + (x * 13 % 7) / 18}"/>`;
   return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="0"/><stop offset=".65" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="${glow}" stop-opacity=".95"/></linearGradient>`
     + `<linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".7"/></linearGradient><mask id="${id}c"><path d="${top} ${bot} Z" fill="url(#${id}w)"/></mask><filter id="${id}f" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs>`
     + `<g opacity="${o}"><g filter="url(#${id}f)"><path d="${top} ${bot} Z" fill="url(#${id})"/></g><g mask="url(#${id}c)">${rays}</g>`
@@ -1230,7 +1516,7 @@ const RANK_COLORS = ['#b07a50', '#b9c2cc', '#5a8fe0', '#f4c542', '#8e44ad', '#e0
 const SLOTS = {
   glava: { name: 'Glava', crop: '126 -6 260 260' }, obleka: { name: 'Oblačila', crop: '106 200 300 300', fixed: true },
   'v-roki': { name: 'V roki', crop: '186 70 320 320' }, scit: { name: 'Ščit', wiz: 'Druga roka', crop: '86 250 190 190' },
-  hrbet: { name: 'Hrbet', crop: '46 110 420 420' }, spremljevalec: { name: 'Spremljevalci', crop: '26 360 136 136' },
+  hrbet: { name: 'Hrbet', crop: '46 110 420 420' }, metla: { name: 'Metle', crop: '30 36 482 482' }, spremljevalec: { name: 'Spremljevalci', crop: '26 360 136 136' },
   ozadje: { name: 'Svetovi', crop: '0 0 512 512', fixed: true }
 };
 /* Čarovniške hiše (zima, 9. 12. 2026; baza: gamifikacija/supabase_hise.sql). Hišo določi baza
@@ -1257,6 +1543,8 @@ const HOUSES = {
     geslo: 'S pogledom čez oblake do prave rešitve!',
     govor: 'Preden stopiš naprej, pogledaš še višje in vidiš celotno pot. Tvoja moč je jasen pogled: bistro opaziš vzorce in z mirno glavo najdeš najpametnejšo smer. Najtežjih nalog se ne bojiš, ker veš, da se od zgoraj vidi rešitev. Zlata halja naj ti sveti, ko bo treba razvozlati skrito skrivnost. Dom Orlov te sprejema. S pogledom čez oblake do prave rešitve!', geslo2: 'Od zgoraj se vidi vsa pot.' }
 };
+/* Grb hiše (grbi.js; brez traku z imenom, ker je ime zraven). Če risba ni naložena, ostane emoji. */
+const grb = k => window.Grbi ? `<span class="grb">${Grbi.draw(k, { trak: false })}</span>` : `<span class="e">${HOUSES[k].e}</span>`;
 /* Govor Starega Čarovnika ob razkritju: Ninov glas (postaran, orodje Brihta-video/star_glas.py), zvok/hise/<hiša>.mp3. */
 let hsAudio = null;
 function hsSpeak(h) {
@@ -1279,8 +1567,10 @@ const ITEMS = {
   oklep:        { slot: 'obleka', char: 'vitez', season: 1, name: 'Viteški oklep', rarity: 'redek', price: 220, sleeve: '#b9c2cc', cuff: '#8f98a3', pants: '#4a4e69', boots: '#5b5f6e', draw: () => armor('#b9c2cc', '#c0392b', '#f1c40f') },
   'zlati-oklep':{ slot: 'obleka', char: 'vitez', season: 2, name: 'Zlati oklep', rarity: 'nagrada', reward: [2, 'bit'], sleeve: '#f4d36b', cuff: '#d9a441', pants: '#4a4e69', boots: '#5b5f6e', draw: () => armor('#f4d36b', '#6a4fc0', '#fff') },
   'veliki-slem': { slot: 'glava', char: 'vitez', season: 1, name: 'Viteška bojna čelada', acc: 'Viteško bojno čelado', rarity: 'epski', price: 300, hidesHair: true, hidesFace: true, crop: '146 60 220 220', draw: greatHelm },
+  /* Kapuca je skupna; čarovniku (WIZ) je v barvah hiše, vitezu temno siva kot prej. */
   kapuca:        { slot: 'obleka', char: null, season: 1, name: 'Kapuca', acc: 'Kapuco', rarity: 'redek', price: 120, hidesHair: true, crop: '86 30 340 340',
-                   sleeve: '#3b3d4a', cuff: '#2a2b35', pants: '#4a4e69', boots: '#6b4226', draw: () => tunic('#3b3d4a', '#2a2b35'), over: hood },
+                   get sleeve() { return WIZ() ? HP().dk : '#3b3d4a'; }, get cuff() { return WIZ() ? HP().deep : '#2a2b35'; }, pants: '#4a4e69', boots: '#6b4226',
+                   draw: () => WIZ() ? tunic(HP().dk, HP().deep) : tunic('#3b3d4a', '#2a2b35'), over: () => WIZ() ? hood(HP().dk, HP().deep, shade(HP().dk)) : hood() },
   'viking-celada': { slot: 'glava', char: 'vitez', season: 1, name: 'Vikinška čelada', acc: 'Vikinško čelado', rarity: 'epski', price: 250, crop: '96 -10 320 320', hairClip: 104, draw: vikingHelm },
   'celada-modra': { slot: 'glava', char: 'vitez', season: 1, name: 'Čelada z modrim perjem', acc: 'Čelado z modrim perjem', rarity: 'redek', price: 160, hidesHair: true, draw: () => helmet('#3a7bd5') },
   celada:       { slot: 'glava', char: 'vitez', season: 1, name: 'Viteška čelada', acc: 'Viteško čelado', rarity: 'nagrada', reward: [1, 'bit'], hidesHair: true, draw: () => helmet('#e74c3c') + sparkle(330, 60, 8) },
@@ -1303,19 +1593,29 @@ const ITEMS = {
   'plasc-kralj':{ slot: 'hrbet', char: 'vitez', season: 1, name: 'Kraljevi plašč', rarity: 'epski', price: 300, draw: () => cape('#6a4fc0', '#f4c542') },
   'ogrinjalo-mascevalca': { slot: 'hrbet', char: 'vitez', season: 1, name: 'Ogrinjalo maščevalca', rarity: 'epski', price: 350, draw: avengerCape, front: avengerFur },
   'plasc-zima': { slot: 'hrbet', char: 'vitez', season: 2, name: 'Zimski plašč', rarity: 'nagrada', reward: [2, 'post'], draw: () => cape('#e9eef5', '#ffffff') },
-  halja:        { slot: 'obleka', char: 'carovnik', season: 2, name: 'Čarovniška halja', acc: 'Čarovniško haljo', rarity: 'navaden', price: 0, robe: true, long: true, float: true, draw: () => HC() ? robe(HC().col, HC().trim, HC().gem) : robe('#5a4fc0') },   // barva hiše (zima)
-  'halja-noc':  { slot: 'obleka', char: 'carovnik', season: 2, name: 'Nočna halja', acc: 'Nočno haljo', rarity: 'nagrada', reward: [2, 'bit'], robe: true, long: true, float: true, draw: () => robe('#33357f', '#a8d8ff', '#ff7fb0', '#eef2f8', '#cfe6ff') },   // po zasnovi gamifikacija/carovnik-nocna-zasnova-chatgpt.webp
-  klobuk:       { slot: 'glava', char: 'carovnik', season: 2, name: 'Čarovniški klobuk', rarity: 'navaden', price: 100, crop: '96 -10 320 320', hairClip: 106, draw: () => HC() ? wizHat(HC().col, HC().trim) : wizHat('#5a4fc0', '#f1c40f') },
-  'klobuk-noc': { slot: 'glava', char: 'carovnik', season: 2, name: 'Zvezdni klobuk', rarity: 'nagrada', reward: [2, 'tek'], crop: '96 -10 320 320', hairClip: 106, draw: () => wizHat('#33357f', '#a8d8ff', '#eef2f8') },
+  halja:        { slot: 'obleka', char: 'carovnik', season: 2, name: 'Čarovniška halja', acc: 'Čarovniško haljo', rarity: 'navaden', price: 0, robe: true, long: true, float: true, draw: () => wizRobe(HP()) },   // barve hiše (HP)
+  'halja-noc':  { slot: 'obleka', char: 'carovnik', season: 2, name: 'Nočna halja', acc: 'Nočno haljo', rarity: 'nagrada', reward: [2, 'bit'], robe: true, long: true, float: true, draw: () => wizRobe(HP(), { night: true }) },
+  klobuk:       { slot: 'glava', char: 'carovnik', season: 2, name: 'Čarovniški klobuk', rarity: 'navaden', price: 100, crop: '96 -10 320 320', hairClip: 106, draw: () => wizHat(HP()) },
+  'klobuk-noc': { slot: 'glava', char: 'carovnik', season: 2, name: 'Zvezdni klobuk', rarity: 'nagrada', reward: [2, 'tek'], crop: '96 -10 320 320', hairClip: 106, draw: () => wizHat(HP(), { night: true }) },
   palica:       { slot: 'v-roki', grip: 'v', char: 'carovnik', season: 2, name: 'Čarobna palica', acc: 'Čarobno palico', rarity: 'nagrada', reward: [2, 'post'], draw: () => wizStaff('#8a5a3b', '#8fe6ff', '#9ff0ff') },
-  svetilka:     { slot: 'v-roki', grip: 'top', gripRing: '#7a4a26', char: 'carovnik', season: 2, name: 'Svetilka', acc: 'Svetilko', rarity: 'navaden', price: 60, draw: () => lantern('#7a4a26', '#ffd75e') },
+  svetilka:     { slot: 'v-roki', grip: 'top', gripRing: '#7a4a26', crop: '196 236 250 250', char: 'carovnik', season: 2, name: 'Svetilka', acc: 'Svetilko', rarity: 'navaden', price: 60, draw: () => lantern('#7a4a26', '#ffd75e') },
   palicica:     { slot: 'v-roki', grip: 'v', gripRot: 8, char: 'carovnik', season: 2, name: 'Čarobna paličica', acc: 'Čarobno paličico', rarity: 'navaden', price: 80, crop: '196 170 280 280', draw: () => wand('#4a2e22', '#f4c542') },
-  'klobuk-led': { slot: 'glava', char: 'carovnik', season: 2, name: 'Ledeni klobuk', rarity: 'redek', price: 160, crop: '96 -10 320 320', hairClip: 106, draw: () => wizHat('#8fcbf0', '#eaf7ff', '#ffffff') },
-  'plasc-zvezde': { slot: 'hrbet', char: 'carovnik', season: 2, name: 'Zvezdni plašč', rarity: 'redek', price: 180, draw: () => wizCape('#2b3577', '#f4c542') },
-  knjiga:       { slot: 'scit', char: 'carovnik', season: 2, name: 'Knjiga urokov', acc: 'Knjigo urokov', rarity: 'redek', price: 200, crop: '80 240 200 200', draw: () => spellBook('#7a2f4a', '#f4c542', '#ffe9a8') },
+  'klobuk-led': { slot: 'glava', char: 'carovnik', season: 2, name: 'Ledeni klobuk', rarity: 'redek', price: 160, crop: '96 -10 320 320', hairClip: 106, draw: () => wizHat(HP(), { ice: true }) },
+  'plasc-zvezde': { slot: 'hrbet', char: 'carovnik', season: 2, name: 'Zvezdni plašč', rarity: 'redek', price: 180, draw: () => wizCape(HP().deep, HP().metal, HP().dk) },
+  knjiga:       { slot: 'scit', char: 'carovnik', season: 2, name: 'Knjiga urokov', acc: 'Knjigo urokov', rarity: 'redek', price: 200, crop: '80 240 200 200', draw: () => spellBook(HP().col, HP().metal, '#ffe9a8') },
   krogla:       { slot: 'v-roki', char: 'carovnik', season: 2, name: 'Kristalna krogla', acc: 'Kristalno kroglo', rarity: 'epski', price: 300, crop: '226 216 200 200', draw: () => crystalBall('#cfe7ff', '#b48cff') },
-  'halja-led':  { slot: 'obleka', char: 'carovnik', season: 2, name: 'Ledena halja', acc: 'Ledeno haljo', rarity: 'epski', price: 350, robe: true, long: true, float: true, draw: () => robe('#dceefb', '#5aa8e0', '#4fd1c5', '#5aa8e0', '#ffffff') },
+  'halja-led':  { slot: 'obleka', char: 'carovnik', season: 2, name: 'Ledena halja', acc: 'Ledeno haljo', rarity: 'epski', price: 350, robe: true, long: true, float: true, draw: () => wizRobe(HP(), { ice: true }) },
   'palica-led': { slot: 'v-roki', grip: 'v', char: 'carovnik', season: 2, name: 'Ledena palica', acc: 'Ledeno palico', rarity: 'epski', price: 400, crop: '196 -4 300 300', draw: () => iceStaff('#c9d3de', '#bdefff', '#9ff0ff') },
+  /* Prenovljena oprema (9. 12. 2026): palice, ki žarijo, napoj in šal hiše; baza gamifikacija/zagon-sql/11-carovnikova-oprema-2.sql. */
+  kresnica:      { slot: 'v-roki', grip: 'v', gripRot: 8, char: 'carovnik', season: 2, name: 'Kresnica', acc: 'Kresnico', rarity: 'navaden', price: 110, crop: '196 150 280 280', draw: fireflyWand },
+  'palica-strela': { slot: 'v-roki', grip: 'v', char: 'carovnik', season: 2, name: 'Strelna palica', acc: 'Strelno palico', rarity: 'redek', price: 280, crop: '196 10 300 300', draw: stormStaff },
+  'palica-feniks': { slot: 'v-roki', grip: 'v', char: 'carovnik', season: 2, name: 'Feniksova palica', acc: 'Feniksovo palico', rarity: 'epski', price: 420, crop: '196 10 300 300', draw: phoenixStaff },
+  napoj:         { slot: 'scit', char: 'carovnik', season: 2, name: 'Napoj hiše', rarity: 'redek', price: 150, crop: '86 236 200 200', draw: () => potion(HP()) },
+  sal:           { slot: 'hrbet', char: 'carovnik', season: 2, name: 'Šal hiše', rarity: 'navaden', price: 90, crop: '140 150 316 316', draw: () => scarfBack(HP()), front: () => scarfFront(HP()) },
+  /* Metle (9. 12. 2026): nova reža »metla«, baza gamifikacija/zagon-sql/11-carovnikova-oprema-2.sql. */
+  'metla-gozd':  { slot: 'metla', char: 'carovnik', season: 2, name: 'Gozdna metla', acc: 'Gozdno metlo', rarity: 'navaden', price: 150, draw: () => forestBroom(HP()) },
+  'metla-burja': { slot: 'metla', char: 'carovnik', season: 2, name: 'Burja 2000', rarity: 'redek', price: 280, draw: () => raceBroom(HP()) },
+  'metla-komet': { slot: 'metla', char: 'carovnik', season: 2, name: 'Komet 3000', rarity: 'epski', price: 480, draw: () => cometBroom(HP()) },
   sova:         { slot: 'spremljevalec', char: null, season: 1, name: 'Sovica Brihta', acc: 'Sovico Brihta', rarity: 'nagrada', reward: [1, 'post'], draw: owl },
   /* Mačka, Lisička in Zmajček so bili tu do 20. 10. 2026. Spremljevalce
      zdaj dobiš pri Do 20 (ljubljenček); kupcem so bili cekini vrnjeni
@@ -1346,10 +1646,13 @@ function hero(look, eq, viewBox = '0 0 512 512', noBg, pet = PET_COMP) {
   const out = it('obleka') || ITEMS.oproda, hat = it('glava'), hide = (hat && hat.hidesHair) || out.hidesHair;
   let s = !noBg && it('ozadje') ? it('ozadje').draw() : '';
   /* Čarovnik (float) lebdi: manjša senca, čarobni sij na tleh, lik dvignjen. */
-  s += out.float
-    ? `<ellipse cx="256" cy="486" rx="80" ry="10" fill="rgba(60,30,40,.14)"/><ellipse cx="256" cy="484" rx="96" ry="14" fill="#9ff0ff" opacity=".25"/><g transform="translate(0 -18)">`
+  /* Na metli (reža metla) lebdi vsak lik; senca je manjša in nižje, metla je pod copati (pri haljah) ali škornji. */
+  const broom = it('metla'), fly = out.float || broom;
+  s += broom ? `<ellipse cx="256" cy="503" rx="92" ry="7" fill="rgba(60,30,40,.12)"/><g transform="translate(0 -18)">`
+    : out.float ? `<ellipse cx="256" cy="486" rx="80" ry="10" fill="rgba(60,30,40,.14)"/><ellipse cx="256" cy="484" rx="96" ry="14" fill="#9ff0ff" opacity=".25"/><g transform="translate(0 -18)">`
     : `<ellipse cx="256" cy="480" rx="112" ry="14" fill="rgba(60,30,40,.18)"/>`;
   if (it('hrbet')) s += it('hrbet').draw();
+  if (broom) s += `<g transform="translate(-22 ${out.long ? 0 : -20})">${broom.draw()}</g>`;
   /* Pokrivalo, ki ne skrije las (klobuk, vikinška čelada): lasje in glava nad
      krajcem (hat.hairClip = y) se ne rišejo — lasje so V klobuku, ne za njim.
      Pod krajcem (ob straneh, kitke, čop na hrbtu) ostanejo. */
@@ -1384,7 +1687,7 @@ function hero(look, eq, viewBox = '0 0 512 512', noBg, pet = PET_COMP) {
      + (held && held.grip && !pose ? gripHand(326, 374, look.skin, held.grip, held.gripRot || 0, held.gripRing)
                                    : hand(pose ? pose.hand[0] : 326, pose ? pose.hand[1] : 374, look.skin, false));
   if (it('scit')) s += it('scit').draw();
-  if (out.float) s += '</g>';   // ljubljenček in spremljevalec ostaneta na tleh
+  if (fly) s += '</g>';   // ljubljenček in spremljevalec ostaneta na tleh
   /* Ljubljenček iz Do 20 (pet.js, supabase_ljubljencek.sql) stoji na mestu
      spremljevalca iz trgovine — razen ko otrok v trgovini preizkuša
      spremljevalca (__item), da ga sploh vidi. */
@@ -1394,7 +1697,10 @@ function hero(look, eq, viewBox = '0 0 512 512', noBg, pet = PET_COMP) {
 }
 /* Slika predmeta na kartici: lik s tem predmetom, izrez reže. Predmet, ki je
    večji od reže (zaprt šlem), ima svoj izrez (crop). */
-const itemPic = (id, eq) => { const it = ITEMS[id]; return hero(S.look, { ...eq, [it.slot]: id, ...(it.slot === 'ozadje' ? {} : { ozadje: null }), ...(it.slot === 'spremljevalec' ? { __item: true } : {}) }, it.crop || SLOTS[it.slot].crop); };
+const itemPic = (id, eq) => { const it = ITEMS[id];
+  /* Metla je dolga in vodoravna: na kartici je sama, poševno čez vso sličico (na liku je pod nogami). */
+  if (it.slot === 'metla') return `<svg viewBox="0 0 512 512" aria-hidden="true"><ellipse cx="256" cy="446" rx="150" ry="14" fill="rgba(60,30,40,.1)"/><g transform="rotate(-38 256 250) translate(256 250) scale(1.2) translate(-278 -494)">${it.draw()}</g></svg>`;
+  return hero(S.look, { ...eq, [it.slot]: id, ...(it.slot === 'ozadje' ? {} : { ozadje: null }), ...(it.slot === 'spremljevalec' ? { __item: true } : {}) }, it.crop || SLOTS[it.slot].crop); };
 
 /* ════════════════ SLIČICE ════════════════ */
 const TABLE_COLORS = ['#7cc35d', '#3fb8c9', '#5a8fe0', '#8a6fe0', '#e06fb4', '#f08c2e', '#e0574f', '#d9a441', '#3f9a8a', '#b05ad9'];
@@ -1553,8 +1859,8 @@ function nextSeason() {
 function recapHtml(r) {
   const cur = SEASONS[r.season] || {}, nx = SEASONS[r.season + 1], ch = r.char && CHARS[r.char] ? r.char : 'vitez';
   const tile = (n, t) => `<div><b>${n}</b><small>${t}</small></div>`;
-  const pics = (r.rewards || []).filter(id => ITEMS[id]).map(id => `<div class="al-rc-item"><div class="pic">${itemPic(id, S.equip[ITEMS[id].char || ch] || {})}</div><small>${ITEMS[id].name}</small></div>`).join('');
-  const face = hero(S.look, S.equip[ch] || {}, '150 40 212 212', true);
+  const pics = (r.rewards || []).filter(id => ITEMS[id]).map(id => `<div class="al-rc-item"><div class="pic">${asChar(ITEMS[id].char || ch, () => itemPic(id, S.equip[ITEMS[id].char || ch] || {}))}</div><small>${ITEMS[id].name}</small></div>`).join('');
+  const face = asChar(ch, () => hero(S.look, S.equip[ch] || {}, '150 40 212 212', true));
   let next = '';
   if (nx) {
     const now = S.srv && S.srv.season && S.srv.season.id === r.season + 1;
@@ -1806,7 +2112,7 @@ function classReward() {
 
 function renderShop() {
   const ids = Object.keys(ITEMS).filter(id => { const it = ITEMS[id]; return it.season <= seasonId() && (!it.char || it.char === S.active); });
-  const order = ['obleka', 'glava', 'v-roki', 'scit', 'hrbet', 'spremljevalec', 'ozadje'];
+  const order = ['obleka', 'glava', 'v-roki', 'scit', 'hrbet', 'metla', 'spremljevalec', 'ozadje'];
   /* V skupini po ceni: brezplačni, nato od najcenejšega; nagrade (niso naprodaj) na koncu. */
   const cost = id => ITEMS[id].reward ? Infinity : ITEMS[id].price || 0;
   const groups = order.map(sl => [sl, ids.filter(id => ITEMS[id].slot === sl).sort((a, b) => cost(a) - cost(b))]).filter(([, l]) => l.length);
@@ -1868,7 +2174,7 @@ function renderChars() {
   const mine = (S.srv && S.srv.chars) || [];
   const cards = Object.entries(CHARS).map(([k, c]) => {
     const have = mine.includes(k), on = S.active === k;
-    const preview = hero(S.look, have ? (S.equip[k] || {}) : { ...c.starter });
+    const preview = asChar(k, () => hero(S.look, have ? (S.equip[k] || {}) : { ...c.starter }));
     if (!have) return `<div class="ch future"><div class="pic">${preview}</div><b>${cname(k)}</b><small>Sezona ${c.season}: ${(SEASONS[c.season] || {}).name || ''}</small><button class="btn btn-soft" disabled>Pride v sezoni ${c.season}</button></div>`;
     return `<div class="ch ${on ? 'on' : ''}"><div class="pic">${preview}</div><b>${cname(k)}</b><small>${on ? 'Aktiven lik' : rankInfo(k).name}</small>
       ${on ? '<button class="btn btn-ok" disabled>Igraš s tem likom</button>' : `<button class="btn btn-main" data-switch="${k}">Preklopi</button>`}</div>`;
@@ -2055,7 +2361,8 @@ const HS = { i: 0, ans: [], res: null, busy: false };
 const fem = () => S.look.form === 'f';
 const hsW = t => t.includes('|') ? t.split('|')[fem() ? 1 : 0] : t;
 const SAGE_LOOK = { skin: '#f2cfb4', hair: '#ececec', eye: '#4a6a9c', style: 'viking', form: 'm' };
-const sageSvg = () => hero(SAGE_LOOK, { obleka: 'halja-noc', glava: 'klobuk-noc', 'v-roki': 'palica' }, '86 -14 340 496', true, null);
+/* Modrec ni v nobeni hiši: vedno v vijolični (HPAL._), ne v barvah hiše učenca. */
+const sageSvg = () => withPal('_', () => asChar('carovnik', () => hero(SAGE_LOOK, { obleka: 'halja-noc', glava: 'klobuk-noc', 'v-roki': 'palica' }, '86 -14 340 496', true, null)));
 async function housesCheck() {
   const h = await rpc('album_house');
   if (!h || h.unreachable || !h.houses) { HOUSE = null; return; }
@@ -2074,7 +2381,7 @@ function hsIntro() {
   HS.i = 0; HS.ans = []; HS.res = null;
   openModal(`<div class="hs-sage">${sageSvg()}</div><h3>Stari Čarovnik Brihta</h3>
     <p>Pozdravljen${fem() ? 'a, mlada čarovnica' : ', mladi čarovnik'}! Jaz sem Stari Čarovnik Brihta. Vsak čarovnik spada v eno od štirih hiš: k Medvedom, Volkovom, Gamsom ali Orlom. Vse so enako dobre, vsaka ima svojo moč. Odgovori mi na štiri vprašanja, pa bom videl, kam spadaš. <button class="hs-say" data-do="hsSay" data-h="uvod-${fem() ? 'f' : 'm'}" title="Poslušaj" aria-label="Poslušaj">🔊</button></p>
-    <div class="hs-badges">${Object.values(HOUSES).map(x => `<div class="hs-badge" style="background:${x.col};color:${x.ink}"><span class="e">${x.e}</span>${x.name}<small>${x.pod}</small></div>`).join('')}</div>
+    <div class="hs-badges">${Object.entries(HOUSES).map(([k, x]) => `<div class="hs-badge" style="background:${x.col};color:${x.ink}">${grb(k)}${x.name}<small>${x.pod}</small></div>`).join('')}</div>
     <button class="btn btn-main" data-do="hsGo">Začniva</button>`, true);
   hsSpeak(`uvod-${fem() ? 'f' : 'm'}`);
 }
@@ -2133,12 +2440,12 @@ function hsReveal() {
   const x = HOUSES[HS.res];
   HOUSE = HS.res;
   render();
-  openModal(`<div class="hs-reveal" style="background:${x.col};color:${x.ink}"><span class="e">${x.e}</span>
+  openModal(`<div class="hs-reveal" style="background:${x.col};color:${x.ink}">${grb(HS.res)}
       <p>Spadaš k …</p><h2>${x.dat}!</h2><p>Odslej je tvoj dom ${x.dom}.</p><p class="hs-geslo">»${x.geslo}«</p></div>
     <div class="art bgd reveal">${hero(S.look, EQ())}</div>
     <p class="hs-govor">${x.govor} <button class="hs-say" data-do="hsSay" data-h="${HS.res}" title="Poslušaj še enkrat" aria-label="Poslušaj še enkrat">🔊</button></p>
     <p><b>${x.odlike.join(' · ')}</b><br>${mates(HS.res)}</p>
-    <p>${S.owned.has('klobuk') ? `Tvoja halja in klobuk sta zdaj v barvah ${x.gen}.` : `Tvoja halja je zdaj v barvah ${x.gen}. Tudi čarovniški klobuk bo, ko ga kupiš.`} Hiša velja vso zimo.</p>
+    <p>Vse tvoje čarovniško blago (halja, klobuk, plašč, šal, trakovi na metli) je zdaj v barvah ${x.gen}, tudi to, kar boš še kupil${g('', 'a')}. Hiša velja vso zimo.</p>
     <button class="btn btn-main" data-do="hsDone">Super!</button>`, true);
   confetti();
   hsSpeak(HS.res);
@@ -2149,7 +2456,7 @@ function renderHouse() {
   if (!x) { $('view').innerHTML = `<div class="panel"><p class="shop-note">Še nimaš hiše.</p></div>`; return; }
   const c = HOUSE_COUNTS || {}, max = Math.max(1, ...Object.values(c));
   $('view').innerHTML = `<div class="panel hs-home" style="--hc:${x.col};--hi:${x.ink}">
-      <div class="hs-crest"><span class="e">${x.e}</span><div><h2>Dom ${x.gen}</h2><small>${x.pod}</small></div></div>
+      <div class="hs-crest">${grb(HOUSE)}<div><h2>Dom ${x.gen}</h2><small>${x.pod}</small></div></div>
       <p class="hs-geslo-big">»${x.geslo}«</p><p style="text-align:center;margin:0 0 6px"><button class="btn btn-soft" data-do="hsSay" data-h="${HOUSE}">🔊 Kaj ti je rekel Stari Čarovnik</button></p><p class="hs-geslo2">${x.geslo2}</p>
       <div class="hs-facts">
         <div><small>Dom</small><b>${x.dom[0].toUpperCase() + x.dom.slice(1)}</b></div>

@@ -14,6 +14,7 @@ Lokalno so na Macu v `~/Documents/Shared_documents/GitHub/<mapa>`.
 | **Moja besedila**: pisanje in popravljanje besedil | brihta.github.io/sola/pisanje-besedil | Brihta/sola (`sola/pisanje-besedil`) | `sola/pisanje-besedil/CLAUDE.md` |
 
 Vsi trije uporabljajo isto bazo Supabase (`ldczgbajbarlgwqzcggh`) in iste račune učencev.
+Grbi čarovniških hiš za vse strani: `matematika/grbi/` (SVG in PNG, brihta.github.io/matematika/grbi/medvedi.png …), risba `matematika/grbi.js`.
 
 ## Druge šolske strani
 | Program | Spletni naslov | Repozitorij (mapa) |

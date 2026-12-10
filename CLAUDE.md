@@ -16,12 +16,22 @@ na vse te strani, zato bodi previden.
 - `supabase_*.sql`: vsa logika baze. Vsako datoteko požene Nino v Supabase → SQL Editor.
 - `album.js`, `lik.html`, `supabase_album.sql`: gamifikacija (album, cekini, lik, sezone).
   Odločitve so v `gamifikacija/README.md`, testi SQL v `gamifikacija/test-album.mjs` (PGlite).
+  Čarovnikova oprema v barvah hiše (Nino, 9. 12. 2026: »če sem medved, je vse blago v zelenih odtenkih«): vse BLAGO
+  (halje, klobuki, kapuca, plašč, šal, platnica knjige, trakovi na metlah) riši s `HP()` (paleta `HPAL`, znak hiše `emblem()`);
+  les, kovina, steklo in kristali ostanejo svoji. Modrec je vedno vijoličen (`withPal('_')`), vitez nespremenjen.
+  Reža `metla` (lik stoji na metli in lebdi; na kartici trgovine je metla sama): `items.slot` jo dovoli od koraka
+  `gamifikacija/zagon-sql/11-carovnikova-oprema-2.sql`. Sij palic: razredi `.gp`, `.fl`, `.zap`, `.iskra`, `.tw`, `.vrti`.
 - `pet.js`, `pet-art.js`, `ljubljencek.html`, `supabase_ljubljencek.sql`: ljubljenček (nagrada pri Do 20).
 - `nagajivec.js`, `supabase_nagajivec.sql`: »Odženi nagajivce!« (skupinski boj pri Do 20).
 - `svet.js`: »Moj svet«, en gumb v zgornji vrstici z zavihkoma Moj lik in Ljubljenček.
 - `zima.js`: zimska podoba (Nino, 9. 12. 2026). Doda `<html class="zima">` od 4. 1. do 28. 2. 2027 (datuma `OD`/`DO`),
   predogled pred tem z `?zima=1` (do zaprtja zavihka), `?zima=0` ga izklopi. Barve in vzorci: razdelek ZIMA v `style.css`,
   `:root.zima` v `lik.html` (tudi okvirji sličic, ovojnica, zasnežen Travnik), `svet.js`; vzorci iz `vzorci/zima.py`.
+- `grbi.js`, `grbi/`: grbi štirih čarovniških hiš (Nino, 9. 12. 2026: za risbe in prikaz povsod na Brihti). Izvirni, ne
+  posnemajo grbov iz drugih zgodb: ščit v barvi hiše, žival hiše, pokrajina doma, kamen hiše zgoraj, trak z imenom.
+  `Grbi.draw(hisa, { trak, kamen, napis })` vrne SVG; v `lik.html` so pri razvrščanju, razkritju in v Moji hiši (`grb()`).
+  Za druge strani (tudi Šolo) so v `grbi/` SVG in PNG 1024 px s prozornim ozadjem (`-scit` brez traku, `vsi.png` vsi štirje).
+  Po spremembi risbe poženi `gamifikacija/izvozi-grbe.sh`. Barve so iste kot `HOUSES`/`HPAL` v `lik.html`: spremeni obe mesti.
 - `navodila.html`, `listki.html`, `plakat.html`: gradiva za učitelje in tisk.
 
 ## Pravila in odločitve
