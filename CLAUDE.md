@@ -36,6 +36,10 @@ na vse te strani, zato bodi previden.
   `Grbi.draw(hisa, { trak, kamen, napis })` vrne SVG; v `lik.html` so pri razvrščanju, razkritju in v Moji hiši (`grb()`).
   Za druge strani (tudi Šolo) so v `grbi/` SVG in PNG 1024 px s prozornim ozadjem (`-scit` brez traku, `vsi.png` vsi štirje).
   Po spremembi risbe poženi `gamifikacija/izvozi-grbe.sh`. Barve so iste kot `HOUSES`/`HPAL` v `lik.html`: spremeni obe mesti.
+- `domovi.js`: zimski domovi hiš kot ozadja (`dom-medvedi`, `dom-volkovi`, `dom-gamsi`, `dom-orli`; Nino, 11. 12. 2026: »zastonj ob razvrstitvi«).
+  Niso naprodaj (`reward: [2, 'hisa']`, v bazi `reward_page = 'hisa'`); `album_house_join` podeli dom SVOJE hiše
+  (`gamifikacija/zagon-sql/12-domovi-his.sql`, test `test-domovi.mjs`). V trgovini učenec vidi samo dom svoje hiše (`it.house`),
+  ob razkritju hiše stoji pred svojim domom. Zasnova Gemini (Neon, `~/Documents/Brihta-dizajn`), popravki Claudio; izvorni SVG v `gamifikacija/zima-neon/`.
 - `navodila.html`, `listki.html`, `plakat.html`: gradiva za učitelje in tisk.
 - Učiteljev list »Natisni« (poštevanke, `printSheet` v script.js): pod tabelo je **Analiza za učitelja** iz `get_class_facts`
   (najtežji računi × in ÷, pravilno a počasi, po poštevankah, po učencih z ⚠). Stolpec % in ločeni kvadratki »ne zna« (prečrtano)

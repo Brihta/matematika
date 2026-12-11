@@ -387,6 +387,7 @@ html { touch-action: manipulation; }
 
 <script src="pet-art.js"></script>
 <script src="grbi.js"></script>
+<script src="domovi.js"></script>
 <script>
 /* ════════════════ RISANJE ════════════════ */
 const OL = '#3a2a3a';
@@ -1696,7 +1697,13 @@ const ITEMS = {
   'zmajeva-gora': { slot: 'ozadje', char: null, season: 1, name: 'Zmajeva gora', acc: 'Zmajevo goro', rarity: 'epski', price: 300, draw: () => bg('zmaj') },
   sneg:         { slot: 'ozadje', char: null, season: 2, name: 'Zimska dežela', acc: 'Zimsko deželo', rarity: 'redek', price: 120, draw: () => bg('sneg') },
   'severni-sij': { slot: 'ozadje', char: null, season: 2, name: 'Severni sij', rarity: 'nagrada', reward: [2, 'zve'], draw: () => bg('sij') },
-  'ledena-palaca': { slot: 'ozadje', char: null, season: 2, name: 'Ledena palača', acc: 'Ledeno palačo', rarity: 'nagrada', reward: [2, 'pog'], draw: () => bg('palaca') }
+  'ledena-palaca': { slot: 'ozadje', char: null, season: 2, name: 'Ledena palača', acc: 'Ledeno palačo', rarity: 'nagrada', reward: [2, 'pog'], draw: () => bg('palaca') },
+  /* Domovi hiš (Nino, 11. 12. 2026): vsak dobi dom SVOJE hiše zastonj ob razvrstitvi (album_house_join, zagon-sql 12).
+     Ni naprodaj; v trgovini vidiš samo dom svoje hiše. Risbe v domovi.js. */
+  'dom-medvedi': { slot: 'ozadje', char: null, season: 2, house: 'medvedi', name: 'Dom Medvedov', rarity: 'nagrada', reward: [2, 'hisa'], draw: () => (window.DOMOVI || {}).medvedi || bg('sneg') },
+  'dom-volkovi': { slot: 'ozadje', char: null, season: 2, house: 'volkovi', name: 'Dom Volkov', rarity: 'nagrada', reward: [2, 'hisa'], draw: () => (window.DOMOVI || {}).volkovi || bg('sneg') },
+  'dom-gamsi':   { slot: 'ozadje', char: null, season: 2, house: 'gamsi', name: 'Dom Gamsov', rarity: 'nagrada', reward: [2, 'hisa'], draw: () => (window.DOMOVI || {}).gamsi || bg('sneg') },
+  'dom-orli':    { slot: 'ozadje', char: null, season: 2, house: 'orli', name: 'Dom Orlov', rarity: 'nagrada', reward: [2, 'hisa'], draw: () => (window.DOMOVI || {}).orli || bg('sneg') }
 };
 const acc = it => it.acc || it.name;
 /* Valuta: cekin. Sklanjatev po številu: 1 cekin, 2 cekina, 3–4 cekini, 5+ cekinov (tudi 101, 102 …). */
@@ -2104,6 +2111,7 @@ function renderStage() {
     const pg = !later && live ? S.album.find(p => p.id === rp) : null;
     body = `<div class="act-note">${pg ? `Ni naprodaj — nagrada za polno stran <b>${pg.name}</b> (${pg.stickers.filter(owned).length}/${pg.stickers.length}).`
       : later ? `Pride v sezoni ${rs} (${(SEASONS[rs] || {}).name || ''}) — nagrada za polno stran <b>${PAGE_NAMES[rp]}</b>.`
+      : rp === 'hisa' ? 'Ni naprodaj — dom svoje hiše dobiš zastonj, ko te Stari Čarovnik razvrsti v hišo.'
       : rp === 'razred' ? (S.srv.razred ? `Nagrada za ves razred ${S.srv.razred.name}, ko dosežete skupni cilj (${Math.min(S.srv.razred.done, S.srv.razred.goal)}/${S.srv.razred.goal}).` : 'Nagrada za ves razred, ko dosežete skupni cilj. Izberi svoj razred v aplikaciji.')
       : `Ni naprodaj — nagrada za polno stran <b>${PAGE_NAMES[rp]}</b>. Ta stran pride kmalu.`}</div>
       <div class="btns">${pg ? `<button class="btn btn-purple" data-go="${pg.id}">Pojdi na stran</button>` : rp === 'razred' ? `<button class="btn btn-purple" data-go="razred">Naš razred</button>` : ''}<button class="btn btn-soft" data-do="cancel">Zapri</button></div>`;
@@ -2182,7 +2190,7 @@ function classReward() {
 }
 
 function renderShop() {
-  const ids = Object.keys(ITEMS).filter(id => { const it = ITEMS[id]; return it.season <= seasonId() && (!it.char || it.char === S.active); });
+  const ids = Object.keys(ITEMS).filter(id => { const it = ITEMS[id]; return it.season <= seasonId() && (!it.char || it.char === S.active) && (!it.house || it.house === HOUSE || S.owned.has(id)); });
   const order = ['obleka', 'glava', 'v-roki', 'scit', 'hrbet', 'metla', 'spremljevalec', 'ozadje'];
   /* V skupini po ceni: brezplačni, nato od najcenejšega; nagrade (niso naprodaj) na koncu. */
   const cost = id => ITEMS[id].reward ? Infinity : ITEMS[id].price || 0;
@@ -2510,13 +2518,15 @@ const mates = h => { const n = Math.max(0, ((HOUSE_COUNTS || {})[h] || 1) - 1); 
 function hsReveal() {
   const x = HOUSES[HS.res];
   HOUSE = HS.res;
+  if (ITEMS['dom-' + HS.res]) S.owned.add('dom-' + HS.res);   // baza ga je podelila v album_house_join
   render();
   openModal(`<div class="hs-reveal" style="background:${x.col};color:${x.ink}">${grb(HS.res)}
       <p>Spadaš k …</p><h2>${x.dat}!</h2><p>Odslej je tvoj dom ${x.dom}.</p><p class="hs-geslo">»${x.geslo}«</p></div>
-    <div class="art bgd reveal">${hero(S.look, EQ())}</div>
+    <div class="art bgd reveal">${hero(S.look, ITEMS['dom-' + HS.res] ? { ...EQ(), ozadje: 'dom-' + HS.res } : EQ())}</div>
     <p class="hs-govor">${x.govor} <button class="hs-say" data-do="hsSay" data-h="${HS.res}" title="Poslušaj še enkrat" aria-label="Poslušaj še enkrat">🔊</button></p>
     <p><b>${x.odlike.join(' · ')}</b><br>${mates(HS.res)}</p>
     <p>Vse tvoje čarovniško blago (halja, klobuk, plašč, šal, trakovi na metli) je zdaj v barvah ${x.gen}, tudi to, kar boš še kupil${g('', 'a')}. Hiša velja vso zimo.</p>
+    ${ITEMS['dom-' + HS.res] ? `<p>🎁 Za darilo dobiš ozadje <b>${ITEMS['dom-' + HS.res].name}</b>. Najdeš ga v Trgovini med svetovi.</p>` : ''}
     <button class="btn btn-main" data-do="hsDone">Super!</button>`, true);
   confetti();
   hsSpeak(HS.res);
