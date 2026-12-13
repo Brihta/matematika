@@ -332,6 +332,7 @@
         <button class="aka-btn" data-a="start">✨ Nov urok</button><button class="aka-btn soft" data-a="home">Akademija</button>`);
       Z.win(r.coins); if (r.up) Z.up();
       sparks();
+      { const b = $('aka').querySelector('.aka-big'); if (b && window.albumPuh) { const r = b.getBoundingClientRect(); setTimeout(() => window.albumPuh(r.left + r.width / 2, r.top + r.height / 2, 34), 250); } }   // urok palice
     } else {
       view(`<p class="sub">Pravi rezultat je</p><div class="aka-big no">${r.sum}</div><div class="aka-res">💨 Urok se ni posrečil.</div>
         <p>Tvoj odgovor: <b>${ans}</b></p><div class="aka-eq">${eq}</div>${down}

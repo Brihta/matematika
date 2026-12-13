@@ -111,6 +111,9 @@
   window.albumApi = { rpc: (fn, params) => supabaseRPC(fn, params), profile: () => profile };
   /* akademija.js: po urokih osveži cekine na gumbu Moj svet. */
   window.albumReload = () => { const w = W(); return w && w.albumReload && w.albumReload(); };
+  /* Urok palice (palice.js, lik.html mojUrok): ob pravilnem odgovoru iz vrha palice mirno odletijo delci.
+     x, y = mesto na zaslonu glavne strani; brez uroka ali brez palice v roki se ne zgodi nič. */
+  window.albumPuh = (x, y, size) => { try { const w = W(), u = w && w.mojUrok && w.mojUrok(); if (u) w.Palica.puh(document, u, x, y, size); return !!u; } catch (e) { return false; } };
 
   /* lik.html pokliče ob vsakem novem stanju iz baze. */
   window.albumChanged = function (st) {
@@ -349,7 +352,9 @@
   window.recordTableStat = function (question, isCorrect) {
     // Do 20 je ljubljenčkov (pet.js): tam lik ne skače in namig o sličicah ne velja
     if (active() && subject !== 'do20') {
-      if (isCorrect) { buddy.classList.remove('hop'); void buddy.offsetWidth; buddy.classList.add('hop'); }
+      if (isCorrect) { buddy.classList.remove('hop'); void buddy.offsetWidth; buddy.classList.add('hop');
+        if (buddy.classList.contains('on')) { const r = buddy.getBoundingClientRect(), k = r.width / 512;   // vrh palice: Palica.VRH (332, 118)
+          if (r.width) window.albumPuh(r.left + 332 * k, r.top + 100 * k, 18); } }
       if (mode === 'quiz' && !quizHinted) {
         quizHinted = true;
         toast(`<span style="font-size:1.4rem">⌨️</span><div>Za sličice vadi na <b>tipkovnici</b><small>V kvizu lahko odgovor uganeš, zato za sličice ne šteje.</small></div>`, 6000);

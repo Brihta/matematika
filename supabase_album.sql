@@ -105,7 +105,7 @@ create table if not exists items (
   id            text primary key,
   season        smallint not null,
   char_id       text,
-  slot          text not null check (slot in ('glava', 'obleka', 'v-roki', 'scit', 'hrbet', 'metla', 'spremljevalec', 'ozadje', 'palica-r', 'palica-v', 'palica-b', 'palica-o')),   -- metla: 9. 12. 2026 (obstoječa baza: zagon-sql 11); palica-*: 13. 12. 2026 (zagon-sql 14)
+  slot          text not null check (slot in ('glava', 'obleka', 'v-roki', 'scit', 'hrbet', 'metla', 'spremljevalec', 'ozadje', 'palica-r', 'palica-v', 'palica-b', 'palica-o', 'palica-u')),   -- metla: 9. 12. 2026 (obstoječa baza: zagon-sql 11); palica-*: 13. 12. 2026 (zagon-sql 14, palica-u 15)
   price         int check (price >= 0),
   reward_season smallint,          -- nagrada za polno stran te sezone …
   reward_page   text               -- … in te strani ('razred' = cilj razreda)

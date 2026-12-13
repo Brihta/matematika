@@ -28,6 +28,10 @@ na vse te strani, zato bodi previden.
   `pb-`, `po-`), kupijo se z album_buy, shranijo z album_set_avatar; »Moja palica« (`palica-moja`, v roki, `custom`) se nariše
   iz delov v opremi (`palCfg`), zato jo vidijo vsi, kjer se riše lik. Začetni deli (cena 0) so zastonj. Sestavljalnik je na vrhu
   Opreme (`palBuilder`). Cene v palice.js se MORAJO ujemati z bazo (`gamifikacija/zagon-sql/14-sestavi-palico.sql`, test `test-palica.mjs`).
+  **Uroki palice** (od 13. 12. 2026): reža `palica-u` (id `pu-`, zagon-sql 15), oblike delcev v `palice.js` (`UROKI`, `puh`).
+  Ob pravilnem odgovoru pri vadbi (lik spodaj levo, album.js `albumPuh`) in v akademiji iz vrha palice MIRNO odletijo delci:
+  enkrat se pokažejo, dvignejo in zbledijo, brez bliska in utripanja; pri »zmanjšaj gibanje« jih ni. Samo če lik drži Mojo palico
+  (`mojUrok`). Na telefonu je lik med vadbo skrit, zato tam samo v akademiji. V trgovini gumb ✨ Pokaži.
   `gamifikacija/zagon-sql/11-carovnikova-oprema-2.sql`. Sij palic: razredi `.gp`, `.fl`, `.zap`, `.iskra`, `.tw`, `.vrti`.
 - `pet.js`, `pet-art.js`, `ljubljencek.html`, `supabase_ljubljencek.sql`: ljubljenček (nagrada pri Do 20).
 - `nagajivec.js`, `supabase_nagajivec.sql`: »Odženi nagajivce!« (skupinski boj pri Do 20).

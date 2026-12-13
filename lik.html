@@ -1594,7 +1594,7 @@ const SLOTS = {
   hrbet: { name: 'Hrbet', crop: '46 110 420 420' }, metla: { name: 'Metle', crop: '30 36 482 482' }, spremljevalec: { name: 'Spremljevalci', crop: '26 360 136 136' },
   ozadje: { name: 'Svetovi', crop: '0 0 512 512', fixed: true },
   /* deli palice (palice.js, zagon-sql 14): ročaj, vrh in barvo samo zamenjaš, okras lahko snameš */
-  'palica-r': { name: 'Ročaj', fixed: true }, 'palica-v': { name: 'Vrh', fixed: true }, 'palica-b': { name: 'Barva vrha', fixed: true }, 'palica-o': { name: 'Okras' }
+  'palica-r': { name: 'Ročaj', fixed: true }, 'palica-v': { name: 'Vrh', fixed: true }, 'palica-b': { name: 'Barva vrha', fixed: true }, 'palica-o': { name: 'Okras' }, 'palica-u': { name: 'Urok' }
 };
 /* Čarovniške hiše (zima, 9. 12. 2026; baza: gamifikacija/supabase_hise.sql). Hišo določi baza
    (uravnoteženo po razredu), velja vso sezono. Barva hiše = barva osnovne halje in klobuka. */
@@ -1721,10 +1721,14 @@ if (window.Palica) {
   [['r', 'ROCAJI', 'pr'], ['v', 'VRHOVI', 'pv'], ['o', 'OKRASI', 'po']].forEach(([k, K, pre]) =>
     Object.entries(Palica[K]).forEach(([id, d]) => { if (d.cena != null) add(pre + '-' + id, 'palica-' + k, d, [k, id]); }));
   Palica.BARVE.forEach((b, i) => add('pb-' + b.id, 'palica-b', b, ['b', i]));
+  Object.entries(Palica.UROKI).forEach(([id, d]) => add('pu-' + id, 'palica-u', d, ['u', id]));
   ITEMS['palica-moja'] = { slot: 'v-roki', grip: 'v', custom: true, char: 'carovnik', season: 2, name: 'Moja palica', acc: 'Mojo palico', rarity: 'navaden', price: 0, crop: '196 -4 300 300', draw: () => '' };
 }
 const palDel = (eq, k, def) => { const it = eq && ITEMS[eq['palica-' + k]]; return it && it.del ? it.del[1] : def; };
 const palCfg = eq => ({ r: palDel(eq, 'r', 'les'), v: palDel(eq, 'v', 'kristal'), b: palDel(eq, 'b', 0), o: palDel(eq, 'o', 'nic') });
+/* Urok, ki ga palica sproži ob pravilnem odgovoru (samo, če lik drži svojo palico). album.js in akademija.js ga berejo prek mojUrok(). */
+const palUrok = eq => eq && eq['v-roki'] === 'palica-moja' ? palDel(eq, 'u', null) : null;
+window.mojUrok = () => { try { return S.srv && S.active === 'carovnik' ? palUrok(EQ()) : null; } catch (e) { return null; } };
 /* Valuta: cekin. Sklanjatev po številu: 1 cekin, 2 cekina, 3–4 cekini, 5+ cekinov (tudi 101, 102 …). */
 function cek(n) { const m = Math.abs(n) % 100; return m === 1 ? 'cekin' : m === 2 ? 'cekina' : m === 3 || m === 4 ? 'cekini' : 'cekinov'; }
 /* Oblika imena sledi izbiri otroka: g('obvladal', 'obvladala'). */
@@ -1793,8 +1797,8 @@ function heroIn(look, eq, viewBox = '0 0 512 512', noBg, pet = PET_COMP) {
   return `<svg viewBox="${viewBox}" aria-hidden="true">${s}</svg>`;
 }
 /* Palica sama (kartice sestavljalnika): ročaj cel, vrh in barva od blizu, okras zgornja polovica. */
-const PAL_CROP = { r: '207 40 250 450', v: '257 40 150 150', b: '257 40 150 150', o: '222 80 220 260' };
-const palPic = (cfg, k) => `<svg viewBox="${PAL_CROP[k]}" aria-hidden="true">${withPal(undefined, () => Palica.draw(cfg))}</svg>`;
+const PAL_CROP = { r: '207 40 250 450', v: '257 40 150 150', b: '257 40 150 150', o: '222 80 220 260', u: '242 28 180 180' };
+const palPic = (cfg, k) => `<svg viewBox="${PAL_CROP[k]}" aria-hidden="true">${withPal(undefined, () => Palica.draw(cfg))}${k === 'u' ? Palica.urokSlika(cfg.u) : ''}</svg>`;
 /* Slika predmeta na kartici: lik s tem predmetom, izrez reže. Predmet, ki je
    večji od reže (zaprt šlem), ima svoj izrez (crop). */
 const itemPic = (id, eq) => { const it = ITEMS[id];
@@ -2144,6 +2148,7 @@ function renderStage() {
     body = `<div class="btns">${short > 0 ? `<button class="btn btn-main" disabled>Manjka še ${short} ${cek(short)}</button>` : `<button class="btn btn-main" data-do="buy">Kupi za ${t.price} ${cek(t.price)}</button>`}<button class="btn btn-soft" data-do="cancel">Prekliči</button></div>`;
   } else if (!on) body = `<div class="btns"><button class="btn btn-ok" data-do="wear">${t.del ? 'Daj na palico' : 'Obleči'}</button><button class="btn btn-soft" data-do="cancel">Zapri</button></div>`;
   else body = `<div class="btns">${SLOTS[t.slot].fixed ? `<button class="btn btn-main" disabled>${t.del ? 'Na palici' : 'Oblečeno'}</button>` : `<button class="btn btn-main" data-do="off">${t.del ? 'Snemi s palice' : 'Sleči'}</button>`}<button class="btn btn-soft" data-do="cancel">Zapri</button></div>`;
+  if (t.del && t.del[0] === 'u') body = body.replace('<div class="btns">', '<div class="btns"><button class="btn btn-soft" data-do="puh">✨ Pokaži</button>');
   a.innerHTML = `<div class="act-title">${t.name} <span class="rar ${t.rarity}">${t.rarity}</span>${!own && !t.reward && t.price ? `<span class="price"><span class="coin"></span>${t.price}</span>` : ''}</div>${body}`;
 }
 
@@ -2229,6 +2234,13 @@ function renderShop() {
     }).join('')}</div>`).join('') + `</div>`;
 }
 
+/* Urok na odru: delci odletijo iz vrha palice lika (risba 512 × 512, lik lahko lebdi 18 višje). */
+function stagePuh(id) {
+  const svg = $('stageSvg').querySelector('svg'); if (!svg) return;
+  const r = svg.getBoundingClientRect(), k = Math.min(r.width, r.height) / 512, ox = r.left + (r.width - 512 * k) / 2, oy = r.top + (r.height - 512 * k) / 2;
+  const fl = (ITEMS[EQ().obleka] || {}).float ? 18 : 0;
+  Palica.puh(document, id, ox + Palica.VRH.x * k, oy + (Palica.VRH.y - fl) * k, Math.max(16, 40 * k));
+}
 /* Sestavljalnik palice: štiri vrste delov; tapneš del, lik ga preizkusi v roki, kupiš ali »obleči« kot ostalo opremo. */
 function palBuilder(ids) {
   if (!window.Palica || !S.owned.has('palica-moja') || !ids.includes('palica-moja')) return '';
@@ -2242,7 +2254,7 @@ function palBuilder(ids) {
     return l.length ? `<div class="pal-sub">${t}</div><div class="igrid pal">${l.map(card).join('')}</div>` : ''; };
   return `<div class="section-title">🪄 Sestavi svojo palico</div>
     <p class="pal-intro">Palico sestaviš iz delov. Tapni del, da ga preizkusiš v roki. Kupljene dele lahko kadarkoli zamenjaš.</p>`
-    + row('v', 'Vrh') + row('b', 'Barva vrha') + row('r', 'Ročaj') + row('o', 'Okras');
+    + row('v', 'Vrh') + row('b', 'Barva vrha') + row('r', 'Ročaj') + row('o', 'Okras') + row('u', 'Urok · ob pravilnem odgovoru iz palice odletijo');
 }
 
 /* Čarovniška akademija (akademija.js v glavni strani; stanje iz baze akademija_stanje). */
@@ -2448,7 +2460,8 @@ document.addEventListener('click', e => {
   if (b.dataset.view) { S.view = b.dataset.view; if (b.dataset.view !== 'trgovina') S.trying = null; return render(); }
   if (b.dataset.page) { S.page = b.dataset.page; return render(); }
   if (b.dataset.st) return stickerDetail(ALL().find(s => s.id === b.dataset.st));
-  if (b.dataset.try) { S.trying = S.trying === b.dataset.try ? null : b.dataset.try; return render(); }
+  if (b.dataset.try) { S.trying = S.trying === b.dataset.try ? null : b.dataset.try; render();
+    const tr = S.trying && ITEMS[S.trying]; if (tr && tr.del && tr.del[0] === 'u') setTimeout(() => stagePuh(tr.del[1]), 120); return; }
   if (b.dataset.look) { S.look[b.dataset.look] = b.dataset.val; render(); return saveAvatar(); }
   if (b.dataset.go) { S.view = 'album'; S.page = b.dataset.go; S.trying = null; return render(); }
   if (b.dataset.switch) { S.active = b.dataset.switch; S.trying = null; toast(`Zdaj igraš kot ${cname(S.active).toLowerCase()}.`); render(); return saveAvatar(); }
@@ -2464,6 +2477,7 @@ document.addEventListener('click', e => {
     case 'reveal': { const a = $('envArt'); a.classList.remove('shake'); a.innerHTML = envSvg(true); return setTimeout(reveal, 450); }
     case 'stick': return stick(b.dataset.id);
     case 'cancel': S.trying = null; break;
+    case 'puh': return stagePuh(it.del[1]);
     case 'buy': return askBuy();
     case 'confirm': return buy();
     case 'wear': EQ()[it.slot] = S.trying; if (it.del) EQ()['v-roki'] = 'palica-moja'; toast(it.del ? `Na palici: ${it.name}` : `Oblečeno: ${it.name}`); saveAvatar();

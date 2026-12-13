@@ -163,10 +163,66 @@
     } },
   };
 
+  /* ── UROKI (Nino, 13. 12. 2026): ob pravilnem odgovoru iz vrha palice mirno odletijo drobni delci.
+     Brez bliska in utripanja: vsak delec se enkrat počasi pokaže, dvigne in zbledi. Pri »zmanjšaj
+     gibanje« se ne pokažejo. Oblike so samostojne (brez part/line), da delujejo v kateremkoli oknu. */
+  const O = '#3a2a3a';
+  const UROKI = {
+    zvezdice: { ime: 'Zvezdice', acc: 'Zvezdice', cena: 100, oblika: i => {
+      const c = ['#ffd25a', '#fff2a8', '#ffb84a'][i % 3], p = [];
+      for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 3.6 : 8.5; p.push((r * Math.cos(a)).toFixed(1) + ' ' + (r * Math.sin(a)).toFixed(1)); }
+      return `<path d="M${p.join(' L')} Z" fill="${c}" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>`; } },
+    srcki: { ime: 'Srčki', acc: 'Srčke', cena: 120, oblika: i => {
+      const c = ['#ff6f9f', '#ff9cc4', '#ff4f6d'][i % 3];
+      return `<path d="M0 7.5 C-3 4.5 -8.5 1.5 -8.5 -3 C-8.5 -7 -4.5 -8.5 0 -4.5 C4.5 -8.5 8.5 -7 8.5 -3 C8.5 1.5 3 4.5 0 7.5 Z" fill="${c}" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/><circle cx="-4" cy="-3.5" r="1.5" fill="#fff" opacity=".8"/>`; } },
+    mehurcki: { ime: 'Mehurčki', acc: 'Mehurčke', cena: 150, oblika: i => {
+      const r = [7, 5, 8.5][i % 3];
+      return `<circle r="${r}" fill="#bfeaff" fill-opacity=".45" stroke="#5aa9d6" stroke-width="1.4"/><path d="M${-r * .5} ${-r * .2} A${r * .55} ${r * .55} 0 0 1 ${-r * .1} ${-r * .6}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`; } },
+    listki: { ime: 'Listki', acc: 'Listke', cena: 150, oblika: i => {
+      const c = ['#7cc35d', '#5fae48', '#e0a43a'][i % 3];
+      return `<path d="M-7 6 C-8 -2 -2 -8 8 -7 C7 2 1 8 -7 6 Z" fill="${c}" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/><path d="M-6 5 C-1 1 3 -2 6 -5" fill="none" stroke="${O}" stroke-width="1" stroke-linecap="round"/>`; } },
+    snezinke: { ime: 'Snežinke', acc: 'Snežinke', cena: 200, oblika: () => {
+      let d = '';
+      for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3, x = (8 * Math.cos(a)).toFixed(1), y = (8 * Math.sin(a)).toFixed(1); d += `M0 0 L${x} ${y} `; }
+      return `<path d="${d}" stroke="#4f8fc0" stroke-width="3.6" stroke-linecap="round"/><path d="${d}" stroke="#e8f8ff" stroke-width="1.8" stroke-linecap="round"/><circle r="2" fill="#bfeaff" stroke="#4f8fc0" stroke-width="1"/>`; } },
+    note: { ime: 'Notice', acc: 'Notice', cena: 250, oblika: i => {
+      const c = ['#b48cff', '#7f9cff', '#ff8ccf'][i % 3];
+      return `<path d="M-1 4 L-1 -8 L7 -10 L7 1" fill="none" stroke="${O}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-4" cy="5" rx="4" ry="3" fill="${c}" stroke="${O}" stroke-width="1.3"/><ellipse cx="4" cy="2" rx="4" ry="3" fill="${c}" stroke="${O}" stroke-width="1.3"/>`; } },
+  };
+  /* Delci, mirujoči (kartica v trgovini): okoli točke x, y v risbi lika. */
+  const urokSlika = (id, x = X, y = 118) => { const u = UROKI[id]; if (!u) return '';
+    return [[-44, -30, 1.3], [40, -40, 1.1], [-30, 34, 1], [46, 20, 1.2], [4, -66, 1], [-58, 0, .9]].map(([dx, dy, k], i) =>
+      `<g transform="translate(${x + dx} ${y + dy}) scale(${k})">${u.oblika(i)}</g>`).join(''); };
+  /* Delci, ki odletijo (enkrat): v dokumentu doc z mesta x, y na zaslonu (px). size = velikost delca v px. */
+  function puh(doc, id, x, y, size = 22, n = 7) {
+    const u = UROKI[id]; if (!u || !doc || !doc.body) return;
+    try { if (doc.defaultView.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
+    if (!doc.getElementById('palicaPuhCss')) {
+      const st = doc.createElement('style'); st.id = 'palicaPuhCss';
+      st.textContent = `.pal-puh { position: fixed; pointer-events: none; z-index: 9002; opacity: 0; animation: palPuh var(--t) ease-out var(--d) forwards; }
+        .pal-puh svg { width: 100%; height: 100%; display: block; overflow: visible; }
+        @keyframes palPuh { 0% { opacity: 0; transform: translate(0, 0) scale(.5) rotate(0deg); } 18% { opacity: 1; }
+          70% { opacity: .9; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1) rotate(var(--r)); } }`;
+      doc.head.appendChild(st);
+    }
+    for (let i = 0; i < n; i++) {
+      const e = doc.createElement('span'); e.className = 'pal-puh';
+      const sz = size * (.75 + Math.random() * .5), a = -Math.PI / 2 + (i / (n - 1) - .5) * 2.2 + (Math.random() - .5) * .3, d = size * (2.4 + Math.random() * 2);
+      Object.assign(e.style, { left: (x - sz / 2) + 'px', top: (y - sz / 2) + 'px', width: sz + 'px', height: sz + 'px' });
+      e.style.setProperty('--dx', (Math.cos(a) * d).toFixed(0) + 'px'); e.style.setProperty('--dy', (Math.sin(a) * d - size).toFixed(0) + 'px');
+      e.style.setProperty('--r', ((Math.random() - .5) * 60).toFixed(0) + 'deg');
+      e.style.setProperty('--t', (1.4 + Math.random() * .5).toFixed(2) + 's'); e.style.setProperty('--d', (i * .05).toFixed(2) + 's');
+      e.innerHTML = `<svg viewBox="-11 -11 22 22">${u.oblika(i)}</svg>`;
+      doc.body.appendChild(e); setTimeout(() => e.remove(), 2600);
+    }
+  }
+  /* Vrh palice v risbi lika (viewBox 0 0 512 512): od tu letijo delci. */
+  const VRH = { x: X, y: 118 };
+
   function draw(cfg = {}) {
     const r = ROCAJI[cfg.r] || ROCAJI.les, v = VRHOVI[cfg.v] || VRHOVI.kristal, o = OKRASI[cfg.o] || OKRASI.nic;
     return r.draw() + v.draw(col(cfg.b)) + o.draw();
   }
 
-  window.Palica = { draw, ROCAJI, VRHOVI, OKRASI, BARVE, X };
+  window.Palica = { draw, ROCAJI, VRHOVI, OKRASI, BARVE, UROKI, urokSlika, puh, VRH, X };
 })();
