@@ -22,7 +22,7 @@ na vse te strani, zato bodi previden.
   Kroj halje sledi obliki lika iz »Moj videz« (Nino, 10. 12. 2026: »halja je malo dekliška«): Čarovnik nosi možato
   `mageRobe` (raven kroj, pas z zaponko, škornji), Čarovnica `wizRobe`; vse tri halje (navadna, nočna, ledena) gredo skozi
   `robeFor`, ki bere `DRAW_LOOK` (nastavi ga `hero`). Ogled obeh: `gamifikacija/ogled-halje.html` (`?big=medvedi,0` = ena velika).
-  Reža `metla` (lik stoji na metli in lebdi; na kartici trgovine je metla sama): `items.slot` jo dovoli od koraka
+  Reža `metla` (od 13. 12. 2026 lik metlo DRŽI pokonci v levi roki, šop ob tleh; Nino: »na tleh izgleda smešno«. Desna roka ostane za palico. Lik zaradi metle ne lebdi; na kartici trgovine je metla sama): `items.slot` jo dovoli od koraka
   `gamifikacija/zagon-sql/11-carovnikova-oprema-2.sql`. Sij palic: razredi `.gp`, `.fl`, `.zap`, `.iskra`, `.tw`, `.vrti`.
 - `pet.js`, `pet-art.js`, `ljubljencek.html`, `supabase_ljubljencek.sql`: ljubljenček (nagrada pri Do 20).
 - `nagajivec.js`, `supabase_nagajivec.sql`: »Odženi nagajivce!« (skupinski boj pri Do 20).

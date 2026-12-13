@@ -1723,13 +1723,12 @@ function heroIn(look, eq, viewBox = '0 0 512 512', noBg, pet = PET_COMP) {
   const out = it('obleka') || ITEMS.oproda, hat = it('glava'), hide = (hat && hat.hidesHair) || out.hidesHair;
   let s = !noBg && it('ozadje') ? it('ozadje').draw() : '';
   /* Čarovnik (float) lebdi: manjša senca, čarobni sij na tleh, lik dvignjen. */
-  /* Na metli (reža metla) lebdi vsak lik; senca je manjša in nižje, metla je pod copati (pri haljah) ali škornji. */
-  const broom = it('metla'), fly = out.float || broom;
-  s += broom ? `<ellipse cx="256" cy="503" rx="92" ry="7" fill="rgba(60,30,40,.12)"/><g transform="translate(0 -18)">`
-    : out.float ? `<ellipse cx="256" cy="486" rx="80" ry="10" fill="rgba(60,30,40,.14)"/><ellipse cx="256" cy="484" rx="96" ry="14" fill="#9ff0ff" opacity=".25"/><g transform="translate(0 -18)">`
+  /* Metla (Nino, 13. 12. 2026: »na tleh izgleda smešno«): lik jo DRŽI pokonci v prosti roki (levo na sliki),
+     šop spodaj ob tleh. Desna roka ostane za palico ali kroglo. Lik zaradi metle ne lebdi več. */
+  const broom = it('metla'), fly = out.float;
+  s += out.float ? `<ellipse cx="256" cy="486" rx="80" ry="10" fill="rgba(60,30,40,.14)"/><ellipse cx="256" cy="484" rx="96" ry="14" fill="#9ff0ff" opacity=".25"/><g transform="translate(0 -18)">`
     : `<ellipse cx="256" cy="480" rx="112" ry="14" fill="rgba(60,30,40,.18)"/>`;
   if (it('hrbet')) s += it('hrbet').draw();
-  if (broom) s += `<g transform="translate(-22 ${out.long ? 0 : -20})">${broom.draw()}</g>`;
   /* Pokrivalo, ki ne skrije las (klobuk, vikinška čelada): lasje in glava nad
      krajcem (hat.hairClip = y) se ne rišejo — lasje so V klobuku, ne za njim.
      Pod krajcem (ob straneh, kitke, čop na hrbtu) ostanejo. */
@@ -1760,6 +1759,8 @@ function heroIn(look, eq, viewBox = '0 0 512 512', noBg, pet = PET_COMP) {
   if (pose && !out.robe) s += part(pose.fore, out.sleeve, { shadow: pose.shadow }) + part(pose.cuff, out.cuff, { w: 4 });
   if (it('v-roki')) s += it('v-roki').draw();
   const held = it('v-roki');
+  /* metla v levi roki: ročaj gre skozi pest (pest je narisana čez), šop spodaj ob nogah */
+  if (broom) s += `<g transform="translate(186 374) rotate(88) scale(.72) translate(-340 -502)">${broom.draw()}</g>`;
   s += hand(186, 374, look.skin, true)
      + (held && held.grip && !pose ? gripHand(326, 374, look.skin, held.grip, held.gripRot || 0, held.gripRing)
                                    : hand(pose ? pose.hand[0] : 326, pose ? pose.hand[1] : 374, look.skin, false));
