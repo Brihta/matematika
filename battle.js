@@ -405,9 +405,22 @@ function btBusy(on) {
   document.querySelectorAll('#btCreate, #btJoin').forEach(b => b.disabled = on);
 }
 
+/* Prepovedana beseda v imenu (supabase_prepovedana_imena_stevilke.sql): otroku povemo, zakaj ne more igrati. */
+async function btImeOk(who) {
+  const bad = await supabaseRPC('ime_prepovedano', { p_name: who.name });
+  if (bad !== true) return true;
+  btBusy(false);
+  btSetMsg(profile
+    ? 'Ne moreš igrati bitke, ker je v tvojem imenu prepovedana beseda. Prosi učitelja za nov račun.'
+    : 'To ime ima prepovedano besedo. Izberi drugo ime.');
+  return false;
+}
+
 async function btCreate() {
   const who = btReadName();
   if (!who) return;
+  btBusy(true);
+  if (!(await btImeOk(who))) return;
   btBusy(true); btSetMsg('Ustvarjam …');
   const res = await btCall('create_battle', { p_name: who.name, p_emoji: who.emoji });
   if (!res || res === RPC_UNREACHABLE || res.error) { btBusy(false); btSetMsg(btErrorText(res)); return; }
@@ -420,7 +433,9 @@ async function btJoin() {
   if (!/^\d{4}$/.test(code)) { btSetMsg('Koda ima 4 številke.'); if (codeIn) codeIn.focus(); return; }
   const who = btReadName();
   if (!who) return;
-  btBusy(true); btSetMsg('Pridružujem …');
+  btBusy(true);
+  if (!(await btImeOk(who))) return;
+  btSetMsg('Pridružujem …');
   const res = await btCall('join_battle', { p_code: code, p_name: who.name, p_emoji: who.emoji });
   if (!res || res === RPC_UNREACHABLE || res.error) {
     btBusy(false);
