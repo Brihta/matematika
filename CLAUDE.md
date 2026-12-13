@@ -40,6 +40,12 @@ na vse te strani, zato bodi previden.
   Niso naprodaj (`reward: [2, 'hisa']`, v bazi `reward_page = 'hisa'`); `album_house_join` podeli dom SVOJE hiše
   (`gamifikacija/zagon-sql/12-domovi-his.sql`, test `test-domovi.mjs`). V trgovini učenec vidi samo dom svoje hiše (`it.house`),
   ob razkritju hiše stoji pred svojim domom. Zasnova Gemini (Neon, `~/Documents/Brihta-dizajn`), popravki Claudio; izvorni SVG v `gamifikacija/zima-neon/`.
+- `akademija.js`: **Čarovniška akademija** (Nino, 13. 12. 2026). Urok števil: števila se pokažejo eno za drugim (+ in −), učenec
+  vpiše rezultat (lastna tipkovnica, tudi fizična). 8 stopenj (✨ Iskrica … 🪐 Ozvezdje; imena se NE smejo pokrivati s čini albuma),
+  najprej enomestna, nato večja (Nino: »najprej enomestna, s stopnjo rastejo«). Začetna stopnja po razredu, 3 pravilni zapored → više,
+  3 napačni → niže. Cekini 3–7 po stopnji, največ 10 plačanih urokov na dan (`coin_ledger.reason = 'akademija'`). Vse odloča baza
+  (`gamifikacija/zagon-sql/13-carovniska-akademija.sql`: akademija_stanje/zacni/oddaj; test `test-akademija.mjs`). Odprta v sezoni
+  čarovnikov (preizkuševalec s predogledom prej). Široka ploščica na začetnem zaslonu + zavihek 🔮 Akademija v Moj lik (`renderAkademija`).
 - `navodila.html`, `listki.html`, `plakat.html`: gradiva za učitelje in tisk.
 - Učiteljev list »Natisni« (poštevanke, `printSheet` v script.js): pod tabelo je **Analiza za učitelja** iz `get_class_facts`
   (najtežji računi × in ÷, pravilno a počasi, po poštevankah, po učencih z ⚠). Stolpec % in ločeni kvadratki »ne zna« (prečrtano)

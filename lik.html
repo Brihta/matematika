@@ -2124,7 +2124,7 @@ function renderStage() {
 }
 
 function renderTabs() {
-  $('mainTabs').innerHTML = [['album', '📒 Album'], ...(HC() ? [['hisa', `${HC().e} Moja hiša`]] : []), ['trgovina', '🛡️ Oprema'], ['sluzba', '⚔️ Služba'], ['videz', '🙂 Moj videz'], ['liki', '⭐ Moji liki']]
+  $('mainTabs').innerHTML = [['album', '📒 Album'], ...(HC() ? [['hisa', `${HC().e} Moja hiša`]] : []), ['trgovina', '🛡️ Oprema'], ['sluzba', '⚔️ Služba'], ...(AKA() ? [['akademija', '🔮 Akademija']] : []), ['videz', '🙂 Moj videz'], ['liki', '⭐ Moji liki']]
     .map(([k, n]) => `<button class="mt ${S.view === k ? 'on' : ''}" data-view="${k}">${n}</button>`).join('');
 }
 
@@ -2204,6 +2204,21 @@ function renderShop() {
     }).join('')}</div>`).join('') + `</div>`;
 }
 
+/* Čarovniška akademija (akademija.js v glavni strani; stanje iz baze akademija_stanje). */
+const AKA = () => { try { return parent.Akademija && parent.Akademija.state(); } catch (e) { return null; } };
+function renderAkademija() {
+  const a = AKA(), A = parent.Akademija, f = S.look && S.look.form === 'f';
+  const left = Math.max(0, a.cap - a.today);
+  $('view').innerHTML = `<div class="panel"><div class="vo-head"><span style="font-size:2.4rem">🧙</span><div><h2>Čarovniška akademija</h2>
+    <small>${a.level}. stopnja od 8 · <b>${A.rank(a.level)}</b></small></div></div>
+    <p>Števila se pokažejo eno za drugim (+ in −). Izračunaj v glavi in vpiši rezultat. Vsak uspel urok prinese
+    <b>${a.coins} ${cek(a.coins)}</b>; 3 uspeli zapored te pripeljejo na višjo stopnjo.</p>
+    <p class="shop-note">Danes: ${a.today_ok} ${a.today_ok === 1 ? 'uspel urok' : 'uspelih urokov'}${left ? ` · še ${left} ${left === 1 ? 'plačan' : 'plačanih'}` : ' · cekini za danes so vsi zasluženi'}.
+    Skupaj v akademiji: <b>${a.total} ${cek(a.total)}</b>.</p>
+    <div class="btns"><button class="btn btn-main" data-aka="go">✨ Pojdi v akademijo</button></div>
+    <div class="section-title">Stopnje</div><div class="checks">${A.RANKS.map((r, i) => `<div class="check" style="${i + 1 === a.level ? 'outline:2px solid var(--accent)' : i + 1 > a.best ? 'opacity:.55' : ''}"><span style="font-size:1.4rem">${i + 1 <= a.best ? '🔮' : '🔒'}</span><div><b>${i + 1}. ${f ? r[1] : r[0]}</b>${i + 1 === a.level ? ' · <b style="color:var(--accent)">ti</b>' : ''}<br><small style="color:var(--muted)">${r[2]}</small></div></div>`).join('')}</div></div>`;
+}
+
 function renderVojska() {
   const v = S.srv.vojska;
   if (!v) { $('view').innerHTML = `<div class="panel"><p class="shop-note">Vojaška služba bo kmalu pripravljena.</p></div>`; return; }
@@ -2279,7 +2294,8 @@ function render() {
   }
   renderHeader(); renderStage(); renderTabs();
   if (S.view === 'hisa' && !HC()) S.view = 'album';
-  ({ album: renderAlbum, hisa: renderHouse, trgovina: renderShop, sluzba: renderVojska, videz: renderLook, liki: renderChars })[S.view]();
+  if (S.view === 'akademija' && !AKA()) S.view = 'album';
+  ({ album: renderAlbum, hisa: renderHouse, trgovina: renderShop, sluzba: renderVojska, akademija: renderAkademija, videz: renderLook, liki: renderChars })[S.view]();
   /* Zadnjih 14 dni: pasica nad albumom, kaj prinese naslednja sezona. */
   const se = S.srv.season, nx = SEASONS[se.id + 1], cur = SEASONS[se.id] || {};
   if (S.view === 'album' && se.days_left < SOON) {
@@ -2387,6 +2403,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b || !S.srv) return;
   if (b.id === 'envBtn') return openEnvelope();
+  if (b.dataset.aka) { try { parent.Akademija.open(); } catch (e) {} return; }
   if (b.dataset.view) { S.view = b.dataset.view; if (b.dataset.view !== 'trgovina') S.trying = null; return render(); }
   if (b.dataset.page) { S.page = b.dataset.page; return render(); }
   if (b.dataset.st) return stickerDetail(ALL().find(s => s.id === b.dataset.st));

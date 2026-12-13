@@ -109,6 +109,8 @@
 
   /* Most za lik.html: profile je v script.js "let", zato ni window.profile. */
   window.albumApi = { rpc: (fn, params) => supabaseRPC(fn, params), profile: () => profile };
+  /* akademija.js: po urokih osveži cekine na gumbu Moj svet. */
+  window.albumReload = () => { const w = W(); return w && w.albumReload && w.albumReload(); };
 
   /* lik.html pokliče ob vsakem novem stanju iz baze. */
   window.albumChanged = function (st) {
