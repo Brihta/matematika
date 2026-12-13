@@ -46,6 +46,10 @@ na vse te strani, zato bodi previden.
   3 napačni → niže. Cekini 3–7 po stopnji, največ 10 plačanih urokov na dan (`coin_ledger.reason = 'akademija'`). Vse odloča baza
   (`gamifikacija/zagon-sql/13-carovniska-akademija.sql`: akademija_stanje/zacni/oddaj; test `test-akademija.mjs`). Odprta v sezoni
   čarovnikov (preizkuševalec s predogledom prej). Široka ploščica na začetnem zaslonu + zavihek 🔮 Akademija v Moj lik (`renderAkademija`).
+  Zvok in tempo (Nino, 13. 12. 2026, po ogledu izvirnika Superclever »Daily Math Challenge« = Flash Anzan): števila čez cel zaslon
+  (`min(62vmin, 26rem)`), odštevanje 3-2-1, živahna glasba v taktu (4 dobe na število, Am–F–C–G), zvonček ob vsakem številu (višji
+  z vsakim, − nižji), tiktakanje med vpisom, bobni in razkritje rezultata, zvoki za uspeh/napako/novo stopnjo, niz 🔥. Vse izvirno,
+  zgenerirano z Web Audio (`Z` v akademija.js), brez datotek; gumb 🔊/🔇 (localStorage `brihta_aka_zvok`).
 - `navodila.html`, `listki.html`, `plakat.html`: gradiva za učitelje in tisk.
 - Učiteljev list »Natisni« (poštevanke, `printSheet` v script.js): pod tabelo je **Analiza za učitelja** iz `get_class_facts`
   (najtežji računi × in ÷, pravilno a počasi, po poštevankah, po učencih z ⚠). Stolpec % in ločeni kvadratki »ne zna« (prečrtano)
