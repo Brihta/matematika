@@ -186,6 +186,10 @@ html { touch-action: manipulation; }
   @keyframes stick { 0% { transform: scale(1.8) rotate(-18deg); opacity: 0; } 60% { opacity: 1; } 100% { transform: rotate(var(--rot)); } }
 
   .igrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .pal-sub { margin: 14px 0 8px; font-weight: 900; color: var(--muted); font-size: .9rem; }
+  .igrid.pal { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 10px; }
+  .igrid.pal .nm { font-size: .82rem; }
+  .pal-intro { margin: 4px 0 4px; color: var(--muted); font-size: .92rem; }
   .card { position: relative; text-align: left; border: 2px solid var(--line); background: var(--card); border-radius: 16px; padding: 8px; transition: transform .12s; }
   .card:hover { transform: translateY(-2px); }
   .card.sel { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
@@ -388,6 +392,7 @@ html { touch-action: manipulation; }
 <script src="pet-art.js"></script>
 <script src="grbi.js"></script>
 <script src="domovi.js"></script>
+<script src="palice.js"></script>
 <script>
 /* ════════════════ RISANJE ════════════════ */
 const OL = '#3a2a3a';
@@ -1587,7 +1592,9 @@ const SLOTS = {
   glava: { name: 'Glava', crop: '126 -6 260 260' }, obleka: { name: 'Oblačila', crop: '106 200 300 300', fixed: true },
   'v-roki': { name: 'V roki', crop: '186 70 320 320' }, scit: { name: 'Ščit', wiz: 'Druga roka', crop: '86 250 190 190' },
   hrbet: { name: 'Hrbet', crop: '46 110 420 420' }, metla: { name: 'Metle', crop: '30 36 482 482' }, spremljevalec: { name: 'Spremljevalci', crop: '26 360 136 136' },
-  ozadje: { name: 'Svetovi', crop: '0 0 512 512', fixed: true }
+  ozadje: { name: 'Svetovi', crop: '0 0 512 512', fixed: true },
+  /* deli palice (palice.js, zagon-sql 14): ročaj, vrh in barvo samo zamenjaš, okras lahko snameš */
+  'palica-r': { name: 'Ročaj', fixed: true }, 'palica-v': { name: 'Vrh', fixed: true }, 'palica-b': { name: 'Barva vrha', fixed: true }, 'palica-o': { name: 'Okras' }
 };
 /* Čarovniške hiše (zima, 9. 12. 2026; baza: gamifikacija/supabase_hise.sql). Hišo določi baza
    (uravnoteženo po razredu), velja vso sezono. Barva hiše = barva osnovne halje in klobuka. */
@@ -1706,6 +1713,18 @@ const ITEMS = {
   'dom-orli':    { slot: 'ozadje', char: null, season: 2, house: 'orli', name: 'Dom Orlov', rarity: 'nagrada', reward: [2, 'hisa'], draw: () => (window.DOMOVI || {}).orli || bg('sneg') }
 };
 const acc = it => it.acc || it.name;
+/* Sestavi svojo palico (Nino, 13. 12. 2026; risbe in cene v palice.js, baza zagon-sql 14).
+   »Moja palica« je predmet v roki, ki se nariše iz delov v režah palica-r/v/b/o (del = [vrsta, id]). */
+if (window.Palica) {
+  const rar = c => c >= 160 ? 'epski' : c >= 90 ? 'redek' : 'navaden';
+  const add = (id, slot, d, del) => { ITEMS[id] = { slot, char: 'carovnik', season: 2, name: d.ime, acc: d.acc, rarity: rar(d.cena), price: d.cena, del, draw: () => '' }; };
+  [['r', 'ROCAJI', 'pr'], ['v', 'VRHOVI', 'pv'], ['o', 'OKRASI', 'po']].forEach(([k, K, pre]) =>
+    Object.entries(Palica[K]).forEach(([id, d]) => { if (d.cena != null) add(pre + '-' + id, 'palica-' + k, d, [k, id]); }));
+  Palica.BARVE.forEach((b, i) => add('pb-' + b.id, 'palica-b', b, ['b', i]));
+  ITEMS['palica-moja'] = { slot: 'v-roki', grip: 'v', custom: true, char: 'carovnik', season: 2, name: 'Moja palica', acc: 'Mojo palico', rarity: 'navaden', price: 0, crop: '196 -4 300 300', draw: () => '' };
+}
+const palDel = (eq, k, def) => { const it = eq && ITEMS[eq['palica-' + k]]; return it && it.del ? it.del[1] : def; };
+const palCfg = eq => ({ r: palDel(eq, 'r', 'les'), v: palDel(eq, 'v', 'kristal'), b: palDel(eq, 'b', 0), o: palDel(eq, 'o', 'nic') });
 /* Valuta: cekin. Sklanjatev po številu: 1 cekin, 2 cekina, 3–4 cekini, 5+ cekinov (tudi 101, 102 …). */
 function cek(n) { const m = Math.abs(n) % 100; return m === 1 ? 'cekin' : m === 2 ? 'cekina' : m === 3 || m === 4 ? 'cekini' : 'cekinov'; }
 /* Oblika imena sledi izbiri otroka: g('obvladal', 'obvladala'). */
@@ -1757,7 +1776,7 @@ function heroIn(look, eq, viewBox = '0 0 512 512', noBg, pet = PET_COMP) {
   }
   if (hat) s += hat.draw();
   if (pose && !out.robe) s += part(pose.fore, out.sleeve, { shadow: pose.shadow }) + part(pose.cuff, out.cuff, { w: 4 });
-  if (it('v-roki')) s += it('v-roki').draw();
+  if (it('v-roki')) s += it('v-roki').custom ? Palica.draw(palCfg(eq)) : it('v-roki').draw();
   const held = it('v-roki');
   /* metla v levi roki: ročaj gre skozi pest (pest je narisana čez), šop spodaj ob nogah */
   if (broom) s += `<g transform="translate(186 374) rotate(88) scale(.72) translate(-340 -502)">${broom.draw()}</g>`;
@@ -1773,10 +1792,14 @@ function heroIn(look, eq, viewBox = '0 0 512 512', noBg, pet = PET_COMP) {
   else if (it('spremljevalec')) s += it('spremljevalec').draw();
   return `<svg viewBox="${viewBox}" aria-hidden="true">${s}</svg>`;
 }
+/* Palica sama (kartice sestavljalnika): ročaj cel, vrh in barva od blizu, okras zgornja polovica. */
+const PAL_CROP = { r: '207 40 250 450', v: '257 40 150 150', b: '257 40 150 150', o: '222 80 220 260' };
+const palPic = (cfg, k) => `<svg viewBox="${PAL_CROP[k]}" aria-hidden="true">${withPal(undefined, () => Palica.draw(cfg))}</svg>`;
 /* Slika predmeta na kartici: lik s tem predmetom, izrez reže. Predmet, ki je
    večji od reže (zaprt šlem), ima svoj izrez (crop). */
 const itemPic = (id, eq) => { const it = ITEMS[id];
   /* Metla je dolga in vodoravna: na kartici je sama, poševno čez vso sličico (na liku je pod nogami). */
+  if (it.del) return palPic({ ...palCfg(eq), [it.del[0]]: it.del[1], ...(it.del[0] === 'b' && palDel(eq, 'v') === 'hisa' ? { v: 'kristal' } : {}) }, it.del[0]);
   if (it.slot === 'metla') return `<svg viewBox="0 0 512 512" aria-hidden="true"><ellipse cx="256" cy="446" rx="150" ry="14" fill="rgba(60,30,40,.1)"/><g transform="rotate(-38 256 250) translate(256 250) scale(1.2) translate(-278 -494)">${it.draw()}</g></svg>`;
   return hero(S.look, { ...eq, [it.slot]: id, ...(it.slot === 'ozadje' ? {} : { ozadje: null }), ...(it.slot === 'spremljevalec' ? { __item: true } : {}) }, it.crop || SLOTS[it.slot].crop); };
 
@@ -2065,7 +2088,7 @@ function saveAvatar() {
 }
 
 /* ════════════════ IZRIS ════════════════ */
-function previewEq() { const e = { ...EQ() }; if (S.trying) { e[ITEMS[S.trying].slot] = S.trying; if (ITEMS[S.trying].slot === 'spremljevalec') e.__item = true; } return e; }
+function previewEq() { const e = { ...EQ() }; if (S.trying) { e[ITEMS[S.trying].slot] = S.trying; if (ITEMS[S.trying].slot === 'spremljevalec') e.__item = true; if (ITEMS[S.trying].del) e['v-roki'] = 'palica-moja'; } return e; }
 /* Prvi štirje čini: 1–4 trakovi. Čini nad 30: zvezda in pike (1–3). */
 function chevrons(i) {
   let s = `<svg class="chev" viewBox="0 0 40 40"><path d="M20 2 L36 8 L36 22 Q36 34 20 38 Q4 34 4 22 L4 8 Z" fill="${RANK_COLORS[i]}" stroke="${OL}" stroke-width="2.5"/>`;
@@ -2105,7 +2128,7 @@ function renderStage() {
   $('rank').innerHTML = `${chevrons(r.i)}<div><b>${r.name}</b><small>${r.next ? `še ${r.need} ${nSlic(r.need)} do čina ${r.next}` : 'Najvišji čin!'}</small><div class="bar"><i style="width:${r.frac * 100}%"></i></div></div>`;
   const a = $('action');
   if (!t) { a.innerHTML = `<div class="hint">${S.view === 'trgovina' ? 'Tapni predmet, da ga preizkusiš.' : 'Sličice prinesejo cekine in višji čin.'}</div>`; return; }
-  const own = S.owned.has(S.trying), on = EQ()[t.slot] === S.trying;
+  const own = S.owned.has(S.trying), on = EQ()[t.slot] === S.trying && (!t.del || EQ()['v-roki'] === 'palica-moja');
   let body;
   if (t.reward && !own) {
     const [rs, rp] = t.reward, later = rs > seasonId(), live = PAGES_LIVE.includes(rp);
@@ -2119,8 +2142,8 @@ function renderStage() {
   } else if (!own) {
     const short = t.price - S.coins;
     body = `<div class="btns">${short > 0 ? `<button class="btn btn-main" disabled>Manjka še ${short} ${cek(short)}</button>` : `<button class="btn btn-main" data-do="buy">Kupi za ${t.price} ${cek(t.price)}</button>`}<button class="btn btn-soft" data-do="cancel">Prekliči</button></div>`;
-  } else if (!on) body = `<div class="btns"><button class="btn btn-ok" data-do="wear">Obleči</button><button class="btn btn-soft" data-do="cancel">Zapri</button></div>`;
-  else body = `<div class="btns">${SLOTS[t.slot].fixed ? `<button class="btn btn-main" disabled>Oblečeno</button>` : `<button class="btn btn-main" data-do="off">Sleči</button>`}<button class="btn btn-soft" data-do="cancel">Zapri</button></div>`;
+  } else if (!on) body = `<div class="btns"><button class="btn btn-ok" data-do="wear">${t.del ? 'Daj na palico' : 'Obleči'}</button><button class="btn btn-soft" data-do="cancel">Zapri</button></div>`;
+  else body = `<div class="btns">${SLOTS[t.slot].fixed ? `<button class="btn btn-main" disabled>${t.del ? 'Na palici' : 'Oblečeno'}</button>` : `<button class="btn btn-main" data-do="off">${t.del ? 'Snemi s palice' : 'Sleči'}</button>`}<button class="btn btn-soft" data-do="cancel">Zapri</button></div>`;
   a.innerHTML = `<div class="act-title">${t.name} <span class="rar ${t.rarity}">${t.rarity}</span>${!own && !t.reward && t.price ? `<span class="price"><span class="coin"></span>${t.price}</span>` : ''}</div>${body}`;
 }
 
@@ -2197,12 +2220,29 @@ function renderShop() {
   const cost = id => ITEMS[id].reward ? Infinity : ITEMS[id].price || 0;
   const groups = order.map(sl => [sl, ids.filter(id => ITEMS[id].slot === sl).sort((a, b) => cost(a) - cost(b))]).filter(([, l]) => l.length);
   $('view').innerHTML = `<div class="panel"><p class="shop-note">Oprema za: <b>${cname(S.active)}</b>. Predmeti z oznako <span class="rar nagrada">nagrada</span> niso naprodaj — odklene jih polna stran albuma.</p>`
+    + palBuilder(ids)
     + groups.map(([sl, l]) => `<div class="section-title">${(S.active === 'carovnik' && SLOTS[sl].wiz) || SLOTS[sl].name}</div><div class="igrid">${l.map(id => {
       const it = ITEMS[id], own = S.owned.has(id), on = EQ()[it.slot] === id, lock = it.reward && !own;
       return `<button class="card ${S.trying === id ? 'sel' : ''} ${lock ? 'lock' : ''}" data-try="${id}"><div class="pic">${itemPic(id, EQ())}</div>
         ${on ? '<span class="tag on">Oblečeno</span>' : own ? '<span class="tag own">Tvoje</span>' : lock ? '<span class="tag lk">🔒 Nagrada</span>' : ''}
         <div class="nm">${it.name}</div><div class="row"><span class="rar ${it.rarity}">${it.rarity}</span>${own || lock ? '' : it.price ? `<span class="price"><span class="coin"></span>${it.price}</span>` : '<b style="color:var(--ok);font-size:.85rem">Brezplačno</b>'}</div></button>`;
     }).join('')}</div>`).join('') + `</div>`;
+}
+
+/* Sestavljalnik palice: štiri vrste delov; tapneš del, lik ga preizkusi v roki, kupiš ali »obleči« kot ostalo opremo. */
+function palBuilder(ids) {
+  if (!window.Palica || !S.owned.has('palica-moja') || !ids.includes('palica-moja')) return '';
+  const card = id => {
+    const it = ITEMS[id], own = S.owned.has(id), on = EQ()[it.slot] === id && EQ()['v-roki'] === 'palica-moja';
+    return `<button class="card ${S.trying === id ? 'sel' : ''}" data-try="${id}"><div class="pic">${itemPic(id, EQ())}</div>
+      ${on ? '<span class="tag on">Na palici</span>' : own ? '<span class="tag own">Tvoje</span>' : ''}
+      <div class="nm">${it.name}</div><div class="row">${own ? '' : `<span class="price"><span class="coin"></span>${it.price}</span>`}</div></button>`;
+  };
+  const row = (k, t) => { const l = ids.filter(id => ITEMS[id].slot === 'palica-' + k).sort((a, b) => ITEMS[a].price - ITEMS[b].price);
+    return l.length ? `<div class="pal-sub">${t}</div><div class="igrid pal">${l.map(card).join('')}</div>` : ''; };
+  return `<div class="section-title">🪄 Sestavi svojo palico</div>
+    <p class="pal-intro">Palico sestaviš iz delov. Tapni del, da ga preizkusiš v roki. Kupljene dele lahko kadarkoli zamenjaš.</p>`
+    + row('v', 'Vrh') + row('b', 'Barva vrha') + row('r', 'Ročaj') + row('o', 'Okras');
 }
 
 /* Čarovniška akademija (akademija.js v glavni strani; stanje iz baze akademija_stanje). */
@@ -2394,7 +2434,7 @@ async function buy() {
   if (st.error) { apply(st); return toast(BUY_ERR[st.error] || 'Nakup ni uspel.'); }
   apply(st);
   if (it.slot === 'spremljevalec' && PET_COMP) { PET_COMP = null; rpc('pet_set_companion', { p_season: null }); }
-  EQ()[it.slot] = id; render(); saveAvatar();
+  EQ()[it.slot] = id; if (it.del) EQ()['v-roki'] = 'palica-moja'; render(); saveAvatar();
   confetti(); bumpWallet(0); toast(`Kupljeno: ${it.name}`);
 }
 
@@ -2426,7 +2466,7 @@ document.addEventListener('click', e => {
     case 'cancel': S.trying = null; break;
     case 'buy': return askBuy();
     case 'confirm': return buy();
-    case 'wear': EQ()[it.slot] = S.trying; toast(`Oblečeno: ${it.name}`); saveAvatar();
+    case 'wear': EQ()[it.slot] = S.trying; if (it.del) EQ()['v-roki'] = 'palica-moja'; toast(it.del ? `Na palici: ${it.name}` : `Oblečeno: ${it.name}`); saveAvatar();
       // nov spremljevalec iz trgovine zamenja ljubljenčka ob liku
       if (it.slot === 'spremljevalec' && PET_COMP) { PET_COMP = null; rpc('pet_set_companion', { p_season: null }); }
       break;
