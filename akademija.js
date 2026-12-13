@@ -62,18 +62,15 @@
   .aka-btn.soft { background: rgba(255,255,255,.14); color: #fff; box-shadow: none; }
   .aka-stage { min-height: 240px; display: grid; place-items: center; }
   .aka-num { font-size: min(62vmin, 26rem); font-weight: 900; line-height: .9; letter-spacing: -.02em; white-space: nowrap;
-    text-shadow: 0 0 40px rgba(255,210,74,.6), 0 8px 0 rgba(0,0,0,.25); animation: akaPop .22s cubic-bezier(.2,1.6,.4,1); position: relative; z-index: 1; }
+    text-shadow: 0 0 24px rgba(255,210,74,.35), 0 8px 0 rgba(0,0,0,.25); animation: akaPop .22s cubic-bezier(.2,1.6,.4,1); position: relative; z-index: 1; }
   .aka-num.dve { font-size: min(46vmin, 20rem); }
   .aka-num .sg { font-size: .45em; vertical-align: .45em; margin-right: .08em; opacity: .9; }
-  .aka-num.plus { color: #ffe28a; } .aka-num.minus { color: #9fd4ff; text-shadow: 0 0 40px rgba(120,190,255,.7), 0 8px 0 rgba(0,0,0,.25); }
+  .aka-num.plus { color: #ffe28a; } .aka-num.minus { color: #9fd4ff; text-shadow: 0 0 24px rgba(120,190,255,.4), 0 8px 0 rgba(0,0,0,.25); }
   .aka-spell { position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden; }
+  /* Krog je miren: brez utripanja in bliska (Nino, 13. 12. 2026: nevarno za ljudi, občutljive na svetlobo). */
   .aka-ring { position: absolute; width: min(92vmin, 640px); aspect-ratio: 1; border-radius: 50%; pointer-events: none;
-    background: radial-gradient(circle, rgba(255,210,74,.22) 0%, rgba(160,120,255,.18) 40%, transparent 68%);
-    border: 3px dashed rgba(255,226,138,.25); animation: akaBeat var(--beat) ease-out infinite, akaSpin 24s linear infinite; }
-  @keyframes akaBeat { 0% { scale: 1.08; opacity: 1; } 100% { scale: .94; opacity: .55; } }
-  @keyframes akaSpin { to { rotate: 360deg; } }
-  .aka-flash { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle, rgba(255,240,180,.35), transparent 60%); animation: akaFlash .35s ease-out forwards; }
-  @keyframes akaFlash { from { opacity: 1; } to { opacity: 0; } }
+    background: radial-gradient(circle, rgba(160,120,255,.14) 0%, transparent 65%); border: 2px dashed rgba(255,226,138,.18); }
+  @media (prefers-reduced-motion: reduce) { .aka *, .aka::before, .aka-spark { animation: none !important; transition: none !important; } }
   .aka-orbs { position: fixed; left: 0; right: 0; bottom: 6vh; display: flex; gap: 12px; justify-content: center; z-index: 2; }
   .aka-orbs i { width: 18px; height: 18px; border-radius: 50%; background: rgba(255,255,255,.18); transition: background .2s, box-shadow .2s, transform .2s; }
   .aka-orbs i.on { background: #ffd24a; box-shadow: 0 0 14px #ffd24a; transform: scale(1.2); }
@@ -275,7 +272,7 @@
     const at = (sec, fn) => later(fn, Math.max(0, sec * 1000 + 80));
     const orbs = k => `<div class="aka-orbs">${r.nums.map((_, j) => `<i class="${j < k ? 'on' : ''}"></i>`).join('')}</div>`;
     const niz2 = niz >= 2 ? `<div class="aka-niz">🔥 Niz: ${niz}</div>` : '';
-    const frame = (inner, k) => `<div class="aka-spell" style="--beat:${beat}ms"><div class="aka-ring"></div>${inner}${orbs(k)}${niz2}</div>`;
+    const frame = (inner, k) => `<div class="aka-spell"><div class="aka-ring"></div>${inner}${orbs(k)}${niz2}</div>`;
     Z.music(T, beat / 1000, n + 1);
     ['3', '2', '1', '✨'].forEach((c, q) => {
       Z.count(T + q * beat / 1000, q === 3);
@@ -284,7 +281,7 @@
     r.nums.forEach((x, i) => {
       const s0 = (4 * beat + i * r.ms) / 1000, minus = i > 0 && x < 0, a = Math.abs(x);
       Z.number(T + s0, i, minus);
-      at(s0, () => view(frame(`<div class="aka-flash"></div><div class="aka-num ${minus ? 'minus' : 'plus'} ${a > 9 ? 'dve' : ''}">${i ? `<span class="sg">${minus ? '−' : '+'}</span>` : ''}${a}</div>`, i + 1)));
+      at(s0, () => view(frame(`<div class="aka-num ${minus ? 'minus' : 'plus'} ${a > 9 ? 'dve' : ''}">${i ? `<span class="sg">${minus ? '−' : '+'}</span>` : ''}${a}</div>`, i + 1)));
       at(s0 + (r.ms - gap) / 1000, () => view(frame('', i + 1)));      // kratek premor: enaki števili zapored se ločita
     });
     const konec = (4 * beat + n * r.ms) / 1000;

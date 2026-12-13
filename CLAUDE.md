@@ -50,6 +50,8 @@ na vse te strani, zato bodi previden.
   (`min(62vmin, 26rem)`), odštevanje 3-2-1, živahna glasba v taktu (4 dobe na število, Am–F–C–G), zvonček ob vsakem številu (višji
   z vsakim, − nižji), tiktakanje med vpisom, bobni in razkritje rezultata, zvoki za uspeh/napako/novo stopnjo, niz 🔥. Vse izvirno,
   zgenerirano z Web Audio (`Z` v akademija.js), brez datotek; gumb 🔊/🔇 (localStorage `brihta_aka_zvok`).
+  Brez utripanja in bliska (Nino, 13. 12. 2026: nevarno za ljudi, občutljive na svetlobo): krog za števili je miren, ob številu ni
+  bliska, `prefers-reduced-motion` ugasne vse animacije. Takih učinkov ne dodajaj, tudi drugje na Brihti ne.
 - `navodila.html`, `listki.html`, `plakat.html`: gradiva za učitelje in tisk.
 - Učiteljev list »Natisni« (poštevanke, `printSheet` v script.js): pod tabelo je **Analiza za učitelja** iz `get_class_facts`
   (najtežji računi × in ÷, pravilno a počasi, po poštevankah, po učencih z ⚠). Stolpec % in ločeni kvadratki »ne zna« (prečrtano)
