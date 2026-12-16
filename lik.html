@@ -343,6 +343,39 @@ html { touch-action: manipulation; }
   .toast { position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 120px); background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 14px; font-weight: 700; transition: transform .25s; z-index: 80; max-width: calc(100% - 32px); }
   .toast.on { transform: translate(-50%, 0); }
 
+  /* Urejena trgovina in manj zavihkov (2. sezona, 16. 12. 2026): kategorije namesto enega dolgega traku. */
+  .cats { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 0 10px; margin-bottom: 4px; }
+  .cats::-webkit-scrollbar { display: none; }
+  .cat { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px; border: 2px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 999px; padding: 7px 13px 7px 9px; font-weight: 800; font-size: .9rem; white-space: nowrap; }
+  .cat .ci { font-size: 1.15rem; line-height: 1; }
+  .cat small { font-weight: 700; color: var(--muted); font-size: .74rem; }
+  .cat.on { border-color: var(--purple); background: var(--purple); color: #fff; }
+  .cat.on small { color: rgba(255,255,255,.8); }
+  .cat.sp { border-style: dashed; }
+  .cat.sp.on { border-style: solid; }
+  .cats .sep { flex: 0 0 2px; background: var(--line); border-radius: 2px; margin: 6px 2px; }
+  @media (max-width: 560px) { .cats .sep { display: none; } .cat { padding: 5px 10px 5px 7px; font-size: .82rem; gap: 5px; } .cats { gap: 6px; }
+    body.s2 .mt { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; font-size: .74rem; } body.s2 .mt .mi { font-size: 1.25rem; line-height: 1; } body.s2 .main-tabs { gap: 2px; }
+    .igrid.pal { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .igrid.pal .nm { font-size: .74rem; } }
+  .shop-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .shop-top h2 { margin: 0; font-size: 1.15rem; }
+  .shop-top p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+  .goal { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 12px; align-items: center; background: var(--purple-soft);
+    border: 2px solid var(--purple); border-radius: 16px; padding: 8px 12px 8px 8px; margin-bottom: 12px; text-align: left; width: 100%; color: var(--ink); }
+  .goal .pic { width: 54px; height: 54px; border-radius: 12px; overflow: hidden; background: var(--pic); }
+  .goal .pic svg { width: 100%; height: 100%; display: block; }
+  .goal small { display: block; color: var(--muted); font-weight: 700; font-size: .76rem; }
+  .goal .bar { margin-top: 5px; }
+  .goal .gx { border: 0; background: none; color: var(--muted); font-size: 1.1rem; padding: 4px 6px; }
+  .goal.ready { border-color: var(--ok); background: #e9f7ee; }
+  .price.far { color: var(--muted); opacity: .75; }
+  .tag.cil { background: var(--purple); color: #fff; }
+  .empty-cat { text-align: center; color: var(--muted); padding: 26px 10px; }
+  .empty-cat b { display: block; font-size: 2rem; margin-bottom: 6px; }
+  .subnav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .action .goal-hint { display: block; width: 100%; border: 0; background: var(--purple-soft); color: var(--ink); border-radius: 14px; padding: 14px 10px; cursor: pointer; }
+  .season .hs-link { border: 0; background: none; font: inherit; color: inherit; padding: 0; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
   @media (max-width: 920px) {
     main { grid-template-columns: minmax(0, 1fr); }
     .stage { top: 0; z-index: 10; border-radius: 0 0 22px 22px; margin: 0 -16px; padding: 10px 16px; display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 12px; align-items: center; }
@@ -2110,7 +2143,7 @@ function ladder() {
 function renderHeader() {
   const se = S.srv && S.srv.season, info = se ? SEASONS[se.id] || {} : {};
   $('season').innerHTML = se
-    ? `<span class="ico">${info.ico || '⭐'}</span><span>Sezona ${se.id}: ${se.name} · ${cname(S.active)}${HC() ? ` · ${HC().e} ${HC().name}` : ''} ${se.days_left < SOON ? `<span class="soon">${leftTxt(se.days_left)}</span>` : `<small>· ${leftTxt(se.days_left)}</small>`}</span>`
+    ? `<span class="ico">${info.ico || '⭐'}</span><span>Sezona ${se.id}: ${se.name} · ${cname(S.active)}${HC() ? (NOVO() ? ` · <button class="hs-link" data-view="hisa" title="Moja hiša">${HC().e} ${HC().name}</button>` : ` · ${HC().e} ${HC().name}`) : ''} ${se.days_left < SOON ? `<span class="soon">${leftTxt(se.days_left)}</span>` : `<small>· ${leftTxt(se.days_left)}</small>`}</span>`
     : `<span class="ico">⭐</span><span>Brihtov album</span>`;
   $('wallet').innerHTML = `<span class="coin"></span><span id="coins">${S.coins}</span><small style="font-weight:600;color:var(--muted);font-size:.8rem">${cek(S.coins)}</small>`;
   const pend = ALL().filter(s => s.state === 'pending').length, b = $('envBtn');
@@ -2131,7 +2164,12 @@ function renderStage() {
   const r = rankInfo();
   $('rank').innerHTML = `${chevrons(r.i)}<div><b>${r.name}</b><small>${r.next ? `še ${r.need} ${nSlic(r.need)} do čina ${r.next}` : 'Najvišji čin!'}</small><div class="bar"><i style="width:${r.frac * 100}%"></i></div></div>`;
   const a = $('action');
-  if (!t) { a.innerHTML = `<div class="hint">${S.view === 'trgovina' ? 'Tapni predmet, da ga preizkusiš.' : 'Sličice prinesejo cekine in višji čin.'}</div>`; return; }
+  if (!t) {
+    const g = NOVO() && getGoal() && ITEMS[getGoal()], gl = g ? g.price - S.coins : 0;
+    a.innerHTML = g ? `<button class="hint goal-hint" data-goalgo="${S.goal}">🎯 ${gl > 0 ? `Do cilja <b>${g.name}</b> še ${gl} ${cek(gl)}.` : `Dovolj cekinov za <b>${g.name}</b>! Tapni in kupi.`}</button>`
+      : `<div class="hint">${S.view === 'trgovina' ? 'Tapni predmet, da ga preizkusiš.' : 'Sličice prinesejo cekine in višji čin.'}</div>`;
+    return;
+  }
   const own = S.owned.has(S.trying), on = EQ()[t.slot] === S.trying && (!t.del || EQ()['v-roki'] === 'palica-moja');
   let body;
   if (t.reward && !own) {
@@ -2145,7 +2183,8 @@ function renderStage() {
       <div class="btns">${pg ? `<button class="btn btn-purple" data-go="${pg.id}">Pojdi na stran</button>` : rp === 'razred' ? `<button class="btn btn-purple" data-go="razred">Naš razred</button>` : ''}<button class="btn btn-soft" data-do="cancel">Zapri</button></div>`;
   } else if (!own) {
     const short = t.price - S.coins;
-    body = `<div class="btns">${short > 0 ? `<button class="btn btn-main" disabled>Manjka še ${short} ${cek(short)}</button>` : `<button class="btn btn-main" data-do="buy">Kupi za ${t.price} ${cek(t.price)}</button>`}<button class="btn btn-soft" data-do="cancel">Prekliči</button></div>`;
+    const gb = NOVO() && short > 0 ? (S.goal === S.trying ? `<button class="btn btn-soft" data-do="ungoal">🎯 Ni več cilj</button>` : `<button class="btn btn-purple" data-do="goal">🎯 Varčujem za to</button>`) : '';
+    body = `<div class="btns">${short > 0 ? `<button class="btn btn-main" disabled>Manjka še ${short} ${cek(short)}</button>` : `<button class="btn btn-main" data-do="buy">Kupi za ${t.price} ${cek(t.price)}</button>`}${gb}<button class="btn btn-soft" data-do="cancel">Prekliči</button></div>`;
   } else if (!on) body = `<div class="btns"><button class="btn btn-ok" data-do="wear">${t.del ? 'Daj na palico' : 'Obleči'}</button><button class="btn btn-soft" data-do="cancel">Zapri</button></div>`;
   else body = `<div class="btns">${SLOTS[t.slot].fixed ? `<button class="btn btn-main" disabled>${t.del ? 'Na palici' : 'Oblečeno'}</button>` : `<button class="btn btn-main" data-do="off">${t.del ? 'Snemi s palice' : 'Sleči'}</button>`}<button class="btn btn-soft" data-do="cancel">Zapri</button></div>`;
   if (t.del && t.del[0] === 'u') body = body.replace('<div class="btns">', '<div class="btns"><button class="btn btn-soft" data-do="puh">✨ Pokaži</button>');
@@ -2153,6 +2192,12 @@ function renderStage() {
 }
 
 function renderTabs() {
+  if (NOVO()) {   // 2. sezona: 5 zavihkov; videz, liki in hiša so pod »Jaz«
+    const jaz = JAZ.includes(S.view);
+    $('mainTabs').innerHTML = [['album', '📒 Album'], ['trgovina', `${S.active === 'carovnik' ? '🎩' : '🛡️'} Oprema`], ...(AKA() ? [['akademija', '🔮 Akademija']] : []), ['sluzba', '⚔️ Služba'], [jaz ? S.view : (S.jaz || 'videz'), '🙂 Jaz', jaz]]
+      .map(([k, n, on]) => `<button class="mt ${on || S.view === k ? 'on' : ''}" data-view="${k}"><span class="mi">${n.split(' ')[0]}</span> <span>${n.split(' ').slice(1).join(' ')}</span></button>`).join('');
+    return;
+  }
   $('mainTabs').innerHTML = [['album', '📒 Album'], ...(HC() ? [['hisa', `${HC().e} Moja hiša`]] : []), ['trgovina', '🛡️ Oprema'], ['sluzba', '⚔️ Služba'], ...(AKA() ? [['akademija', '🔮 Akademija']] : []), ['videz', '🙂 Moj videz'], ['liki', '⭐ Moji liki']]
     .map(([k, n]) => `<button class="mt ${S.view === k ? 'on' : ''}" data-view="${k}">${n}</button>`).join('');
 }
@@ -2218,7 +2263,90 @@ function classReward() {
     <div class="btns"><button class="btn btn-ok" data-do="wearNow" data-id="${id}">Obleci zdaj</button><button class="btn btn-soft" data-do="close">Kasneje</button></div>`);
 }
 
+/* ════ Urejena trgovina in zavihki (2. sezona; Nino, 16. 12. 2026: »veliko stvari je mogoče kupiti, a je precej
+   nepregledno; veliko je tudi zavihkov«). Samo v 2. sezoni: do 4. 1. jo vidi le preizkuševalec (pik5), 1. sezona je nespremenjena.
+   - Zavihki: Album · Oprema · Akademija · Služba · Jaz (Jaz = Moj videz, Moji liki, Moja hiša; hiša je tudi v glavi).
+   - Oprema po kategorijah (čipi): Oblačila, V rokah, Moja palica, Metle, Svetovi; posebej »Lahko kupim« in »Moje«.
+   - 🎯 Cilj: otrok izbere predmet, za katerega varčuje (samo na tej napravi, localStorage); na odru piše, koliko še manjka. ════ */
+const NOVO = () => seasonId() >= 2;
+const JAZ = ['videz', 'liki', 'hisa'];
+const CATS = [
+  ['obleke', '👘', 'Oblačila', ['obleka', 'glava', 'hrbet']],
+  ['roke', '🔮', 'V rokah', ['v-roki', 'scit']],
+  ['palica', '🪄', 'Moja palica', ['palica-v', 'palica-b', 'palica-r', 'palica-o', 'palica-u']],
+  ['metle', '🧹', 'Metle', ['metla']],
+  ['svetovi', '🏔️', 'Svetovi', ['ozadje', 'spremljevalec']]
+];
+const PAL_SUB = { 'palica-v': 'Vrh', 'palica-b': 'Barva vrha', 'palica-r': 'Ročaj', 'palica-o': 'Okras', 'palica-u': 'Urok · ob pravilnem odgovoru iz palice odletijo' };
+const catOf = id => { const c = ITEMS[id] && CATS.find(c => c[3].includes(ITEMS[id].slot)); return c ? c[0] : null; };
+const isPart = id => /^palica-/.test(ITEMS[id].slot);
+const goalKey = () => 'brihta_cilj_' + ((api() && api().profile() && api().profile().id) || '');
+function getGoal() {
+  if (S.goal === undefined) { try { S.goal = localStorage.getItem(goalKey()) || null; } catch (e) { S.goal = null; } }
+  const it = S.goal && ITEMS[S.goal];
+  if (S.goal && (!it || S.owned.has(S.goal) || it.reward || (it.char && it.char !== S.active))) { if (!it || S.owned.has(S.goal)) setGoal(null); return null; }
+  return S.goal;
+}
+function setGoal(id) { S.goal = id || null; try { if (id) localStorage.setItem(goalKey(), id); else localStorage.removeItem(goalKey()); } catch (e) {} }
+const shopIds = () => Object.keys(ITEMS).filter(id => { const it = ITEMS[id]; return it.season <= seasonId() && (!it.char || it.char === S.active) && (!it.house || it.house === HOUSE || S.owned.has(id)); });
+const shopCost = id => ITEMS[id].reward ? Infinity : ITEMS[id].price || 0;
+function shopCard(id) {
+  const it = ITEMS[id], own = S.owned.has(id), part = isPart(id);
+  const on = EQ()[it.slot] === id && (!part || EQ()['v-roki'] === 'palica-moja'), lock = it.reward && !own;
+  const tag = on ? `<span class="tag on">${part ? 'Na palici' : 'Oblečeno'}</span>` : own ? '<span class="tag own">Tvoje</span>' : lock ? '<span class="tag lk">🔒 Nagrada</span>' : S.goal === id ? '<span class="tag cil">🎯 Cilj</span>' : '';
+  const price = own || lock ? '' : it.price ? `<span class="price ${it.price > S.coins ? 'far' : ''}"><span class="coin"></span>${it.price}</span>` : '<b style="color:var(--ok);font-size:.85rem">Brezplačno</b>';
+  return `<button class="card ${S.trying === id ? 'sel' : ''} ${lock ? 'lock' : ''}" data-try="${id}"><div class="pic">${itemPic(id, EQ())}</div>${tag}
+    <div class="nm">${it.name}</div><div class="row">${part ? '' : `<span class="rar ${it.rarity}">${it.rarity}</span>`}${price}</div></button>`;
+}
+const shopGrid = (l, part) => `<div class="igrid ${part ? 'pal' : ''}">${l.map(shopCard).join('')}</div>`;
+const slotTitle = sl => PAL_SUB[sl] || (S.active === 'carovnik' && SLOTS[sl].wiz) || SLOTS[sl].name;
+function renderShop2() {
+  const all = shopIds(), pal = !!palBuilder(all);
+  const ids = all.filter(id => pal || !isPart(id));   // deli palice samo, ko ima Mojo palico (kot prej)
+  const inCat = (c, id) => c[3].includes(ITEMS[id].slot);
+  const cats = CATS.filter(c => ids.some(id => inCat(c, id)));
+  const canBuy = id => !S.owned.has(id) && !ITEMS[id].reward && ITEMS[id].price > 0 && ITEMS[id].price <= S.coins;
+  const kup = ids.filter(canBuy), moje = ids.filter(id => S.owned.has(id));
+  if (!S.cat) { try { S.cat = localStorage.getItem('brihta_trg_kat'); } catch (e) {} }
+  let cat = S.cat;
+  if (cat !== 'kupim' && cat !== 'moje' && !cats.some(c => c[0] === cat)) cat = cats.length ? cats[0][0] : 'moje';
+  if (S.trying && ITEMS[S.trying] && cat !== 'kupim' && cat !== 'moje' && catOf(S.trying) !== cat && ids.includes(S.trying)) cat = catOf(S.trying);
+  S.cat = cat;
+  const chip = (k, ico, name, extra, sp) => `<button class="cat ${sp ? 'sp' : ''} ${cat === k ? 'on' : ''}" data-cat="${k}"><span class="ci">${ico}</span>${name}${extra !== '' ? ` <small>${extra}</small>` : ''}</button>`;
+  const bar = `<nav class="cats" aria-label="Vrste opreme">${cats.map(c => { const l = ids.filter(id => inCat(c, id)); return chip(c[0], c[1], c[2], `${l.filter(id => S.owned.has(id)).length}/${l.length}`); }).join('')}
+    <span class="sep"></span>${chip('kupim', '🪙', 'Lahko kupim', kup.length, 1)}${chip('moje', '✓', 'Moje', moje.length, 1)}</nav>`;
+  /* cilj varčevanja */
+  const g = getGoal(), gi = g && ids.includes(g) ? ITEMS[g] : null;
+  const goal = gi ? `<div class="goal ${gi.price <= S.coins ? 'ready' : ''}"><div class="pic">${itemPic(g, EQ())}</div>
+      <button class="hint" style="all:unset;cursor:pointer" data-goalgo="${g}"><small>🎯 Varčujem za</small><b>${gi.name}</b>
+      <small>${gi.price <= S.coins ? 'Dovolj cekinov! Tapni in kupi.' : `${S.coins} / ${gi.price} · še ${gi.price - S.coins} ${cek(gi.price - S.coins)}`}</small>
+      <div class="bar"><i style="width:${Math.min(100, S.coins / gi.price * 100)}%"></i></div></button>
+      <button class="gx" data-do="ungoal" title="Ni več cilj" aria-label="Ni več cilj">✕</button></div>` : '';
+  let body;
+  const bySlot = (slots, l) => slots.map(sl => [sl, l.filter(id => ITEMS[id].slot === sl).sort((a, b) => shopCost(a) - shopCost(b))]).filter(([, x]) => x.length);
+  if (cat === 'kupim' || cat === 'moje') {
+    const l = cat === 'kupim' ? kup : moje;
+    if (!l.length) {
+      const next = ids.filter(id => !S.owned.has(id) && !ITEMS[id].reward && ITEMS[id].price > S.coins).sort((a, b) => ITEMS[a].price - ITEMS[b].price)[0];
+      body = `<div class="empty-cat"><b>${cat === 'kupim' ? '🪙' : '🎒'}</b>${cat === 'kupim'
+        ? `Za zdaj ti cekinov ne zadošča za nič novega.${next ? `<br>Najbližje: <b>${ITEMS[next].name}</b>, še ${ITEMS[next].price - S.coins} ${cek(ITEMS[next].price - S.coins)}.` : ''}<br>Cekine prinesejo sličice v albumu in uroki v akademiji.`
+        : 'Tu bo tvoja oprema, ko kaj kupiš ali odkleneš.'}</div>`;
+    } else {
+      body = (cat === 'kupim' ? `<p class="shop-note">To lahko kupiš zdaj, od najcenejšega naprej. Tapni, da preizkusiš.</p>` : `<p class="shop-note">Vse, kar imaš. Tapni, da oblečeš ali zamenjaš.</p>`)
+        + cats.map(c => { const x = l.filter(id => inCat(c, id)); if (!x.length) return '';
+          const part = c[0] === 'palica';
+          return `<div class="section-title">${c[1]} ${c[2]}</div>` + (cat === 'kupim' ? shopGrid(x.sort((a, b) => shopCost(a) - shopCost(b)), part) : bySlot(c[3], x).map(([, y]) => shopGrid(y, part)).join('')); }).join('');
+    }
+  } else {
+    const c = cats.find(x => x[0] === cat), part = cat === 'palica';
+    body = (part ? `<p class="pal-intro">Palico sestaviš iz delov. Tapni del, da ga preizkusiš v roki. Kupljene dele lahko kadarkoli zamenjaš.</p>` : '')
+      + bySlot(c[3], ids.filter(id => inCat(c, id))).map(([sl, l]) => `<div class="${part ? 'pal-sub' : 'section-title'}">${slotTitle(sl)}</div>${shopGrid(l, part)}`).join('');
+  }
+  $('view').innerHTML = `<div class="panel"><div class="shop-top"><div><h2>Oprema · ${cname(S.active)}</h2><p>Tapni predmet, da ga preizkusiš na liku. <span class="rar nagrada">nagrada</span> odklene polna stran albuma.</p></div></div>${goal}${bar}${body}</div>`;
+}
+
 function renderShop() {
+  if (NOVO()) return renderShop2();
   const ids = Object.keys(ITEMS).filter(id => { const it = ITEMS[id]; return it.season <= seasonId() && (!it.char || it.char === S.active) && (!it.house || it.house === HOUSE || S.owned.has(id)); });
   const order = ['obleka', 'glava', 'v-roki', 'scit', 'hrbet', 'metla', 'spremljevalec', 'ozadje'];
   /* V skupini po ceni: brezplačni, nato od najcenejšega; nagrade (niso naprodaj) na koncu. */
@@ -2345,10 +2473,16 @@ function render() {
       : `<div class="panel"><p class="shop-note" style="font-size:1rem">Sezona se še ni začela. Kmalu!</p></div>`;
     return;
   }
+  document.body.classList.toggle('s2', NOVO());
   renderHeader(); renderStage(); renderTabs();
   if (S.view === 'hisa' && !HC()) S.view = 'album';
   if (S.view === 'akademija' && !AKA()) S.view = 'album';
   ({ album: renderAlbum, hisa: renderHouse, trgovina: renderShop, sluzba: renderVojska, akademija: renderAkademija, videz: renderLook, liki: renderChars })[S.view]();
+  if (NOVO() && JAZ.includes(S.view)) {
+    S.jaz = S.view;
+    $('view').insertAdjacentHTML('afterbegin', `<nav class="subnav">${[['videz', '🙂 Moj videz'], ['liki', '⭐ Moji liki'], ...(HC() ? [['hisa', `${HC().e} Moja hiša`]] : [])]
+      .map(([k, n]) => `<button class="chip ${S.view === k ? 'on' : ''}" data-view="${k}">${n}</button>`).join('')}</nav>`);
+  }
   /* Zadnjih 14 dni: pasica nad albumom, kaj prinese naslednja sezona. */
   const se = S.srv.season, nx = SEASONS[se.id + 1], cur = SEASONS[se.id] || {};
   if (S.view === 'album' && se.days_left < SOON) {
@@ -2459,6 +2593,8 @@ document.addEventListener('click', e => {
   if (b.dataset.aka) { try { parent.Akademija.open(); } catch (e) {} return; }
   if (b.dataset.view) { S.view = b.dataset.view; if (b.dataset.view !== 'trgovina') S.trying = null; return render(); }
   if (b.dataset.page) { S.page = b.dataset.page; return render(); }
+  if (b.dataset.cat) { S.cat = b.dataset.cat; try { localStorage.setItem('brihta_trg_kat', S.cat); } catch (e) {} return render(); }
+  if (b.dataset.goalgo) { const g = b.dataset.goalgo; S.cat = catOf(g) || S.cat; S.trying = g; return render(); }
   if (b.dataset.st) return stickerDetail(ALL().find(s => s.id === b.dataset.st));
   if (b.dataset.try) { S.trying = S.trying === b.dataset.try ? null : b.dataset.try; render();
     const tr = S.trying && ITEMS[S.trying]; if (tr && tr.del && tr.del[0] === 'u') setTimeout(() => stagePuh(tr.del[1]), 120); return; }
@@ -2479,6 +2615,8 @@ document.addEventListener('click', e => {
     case 'cancel': S.trying = null; break;
     case 'puh': return stagePuh(it.del[1]);
     case 'buy': return askBuy();
+    case 'goal': setGoal(S.trying); toast(`🎯 Varčuješ za: ${it.name}`); break;
+    case 'ungoal': setGoal(null); break;
     case 'confirm': return buy();
     case 'wear': EQ()[it.slot] = S.trying; if (it.del) EQ()['v-roki'] = 'palica-moja'; toast(it.del ? `Na palici: ${it.name}` : `Oblečeno: ${it.name}`); saveAvatar();
       // nov spremljevalec iz trgovine zamenja ljubljenčka ob liku
