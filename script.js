@@ -4002,7 +4002,7 @@ function endCompetition() {
      službe (cekini za to igro), ki ga pokaže album.js. */
   if (profile) supabaseRPC('add_comp_round', {
     p_student: profile.id, p_score: cScore, p_correct: cCorrect, p_wrong: cWrong
-  }).then(r => { if (window.albumVojska) window.albumVojska(r); });
+  }).then(r => { if (window.albumVojska) window.albumVojska(r); if (window.BitkaHis) window.BitkaHis.poKrogu(); });   // bitka-his.js: +točke za hišo
   flushStats();
   const div = document.createElement('div');
   div.className = 'timed-overlay';

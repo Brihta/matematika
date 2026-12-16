@@ -68,6 +68,11 @@ na vse te strani, zato bodi previden.
   🎯 Cilj varčevanja (`brihta_cilj_<id>`, samo na napravi): na odru piše, koliko še manjka.
 - `odstevalnik.js`: odštevanje do 4. 1. 2027 ob 7.00 na začetnem zaslonu (Nino, 16. 12. 2026). Vidi ga preizkuševalec (pik5, zastavica
   `brihta_zima_pz` iz zima.js) in `?odstevalnik=1`; od 25. 12. 2026 VSI, tudi neprijavljeni (`ZA_VSE = true`, Nino 17. 12.: »Da, za vse«).
+- `bitka-his.js`: **Bitka hiš** (načrt Nino 1. 11. 2026, narejeno 17. 12. 2026; baza `gamifikacija/zagon-sql/16-bitka-his.sql`,
+  test `test-bitka-his.mjs`; samo bere comp_rounds + student_house). Točka = pravilen račun v Tekmovanju, največ 200/učenca/dan,
+  teden pon–ned. Za vse se odpre 11. 1. 2027 (`v_od` v SQL), pik5 že zdaj. Začetni zaslon: trak 4 hiš pod ploščicami + »Tekmuj za
+  svojo hišo«; po tekmovanju »+57 točk za Volkove«; v Moji hiši (lik.html `bitkaHtml`). Zmagovalec prejšnjega tedna
+  (`hise_zmagovalec`, za vse obiskovalce) obarva Brihto: `<html class="hz hz-<hiša>">`, pasica, grb ob sovi. pik5 ne šteje v javne točke.
 - `navodila.html`, `listki.html`, `plakat.html`: gradiva za učitelje in tisk.
 - Učiteljev list »Natisni« (poštevanke, `printSheet` v script.js): pod tabelo je **Analiza za učitelja** iz `get_class_facts`
   (najtežji računi × in ÷, pravilno a počasi, po poštevankah, po učencih z ⚠). Stolpec % in ločeni kvadratki »ne zna« (prečrtano)

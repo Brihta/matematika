@@ -329,7 +329,7 @@ html { touch-action: manipulation; }
   .hs-facts small, .hs-power small { display: block; color: var(--muted); font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
   .hs-power { margin-top: 10px; border-left: 6px solid var(--hc); }
   .hs-bars { display: grid; gap: 8px; }
-  .hs-bar { display: grid; grid-template-columns: 110px minmax(0, 1fr) 28px; gap: 10px; align-items: center; font-weight: 700; }
+  .hs-bar { display: grid; grid-template-columns: 110px minmax(0, 1fr) minmax(28px, auto); gap: 10px; align-items: center; font-weight: 700; }
   .hs-bar i { height: 12px; background: var(--slot); border-radius: 6px; overflow: hidden; } .hs-bar em { display: block; height: 100%; border-radius: 6px; }
   .hs-bar.me span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
   .hs-bar b { text-align: right; }
@@ -2742,6 +2742,19 @@ function hsReveal() {
   hsSpeak(HS.res);
 }
 /* Zavihek Moja hiša: grb, dom, element, odlike, moč pri Brihti, geslo, člani hiš v razredu. */
+/* Bitka hiš (bitka-his.js v glavni strani, baza zagon-sql 16): točke vseh hiš ta teden in moj prispevek. */
+function bitkaHtml() {
+  let d = null; try { d = parent.BitkaHis && parent.BitkaHis.state(); } catch (e) {}
+  if (!d || !d.house) return '';
+  const fd = s => { const x = new Date(s + 'T12:00:00'); return `${x.getDate()}. ${x.getMonth() + 1}.`; };
+  if (!d.open) return `<div class="section-title">⚔️ Bitka hiš</div><p class="keepnote" style="margin-top:0">Začne se v ponedeljek, ${fd(d.starts)}. Vsak pravilen račun v Tekmovanju bo prinesel točko tvoji hiši (največ 200 na dan).</p>`;
+  const p = d.points || {}, max = Math.max(1, ...Object.keys(HOUSES).map(k => +p[k] || 0));
+  const tk = n => { const m = n % 100; return m === 1 ? 'točka' : m === 2 ? 'točki' : m === 3 || m === 4 ? 'točke' : 'točk'; };
+  return `<div class="section-title">⚔️ Bitka hiš · ${fd(d.week_from)} – ${fd(d.week_to)}</div>
+    <div class="hs-bars">${Object.entries(HOUSES).sort((a, b) => (+p[b[0]] || 0) - (+p[a[0]] || 0)).map(([k, h]) => `<div class="hs-bar${k === HOUSE ? ' me' : ''}"><span>${h.e} ${h.name}</span><i><em style="width:${(+p[k] || 0) / max * 100}%;background:${h.col}"></em></i><b style="min-width:3ch">${+p[k] || 0}</b></div>`).join('')}</div>
+    <p class="keepnote" style="margin-top:8px">Tvoj prispevek ta teden: <b>${d.mine} ${tk(d.mine)}</b> (danes ${d.mine_today} od 200). Točke prinese vsak pravilen račun v Tekmovanju. Zmagovalna hiša obarva Brihto ves naslednji teden.${d.last_winner && HOUSES[d.last_winner] ? ` Prejšnji teden so zmagali ${HOUSES[d.last_winner].e} ${HOUSES[d.last_winner].name}.` : ''}</p>
+    <p style="text-align:center;margin:4px 0 8px"><a class="btn btn-main" href="./?mode=tekmovanje" target="_top">⏱️ Tekmuj za svojo hišo</a></p>`;
+}
 function renderHouse() {
   const x = HC();
   if (!x) { $('view').innerHTML = `<div class="panel"><p class="shop-note">Še nimaš hiše.</p></div>`; return; }
@@ -2756,6 +2769,7 @@ function renderHouse() {
         <div><small>Odlike</small><b>${x.odlike.join(' · ')}</b></div>
       </div>
       <div class="hs-power"><small>Tvoja moč pri Brihti</small><b>${x.moc}</b></div>
+      ${bitkaHtml()}
       <div class="section-title">Hiše v tvojem razredu</div>
       <div class="hs-bars">${Object.entries(HOUSES).map(([k, h]) => `<div class="hs-bar${k === HOUSE ? ' me' : ''}"><span>${h.e} ${h.name}</span><i><em style="width:${(c[k] || 0) / max * 100}%;background:${h.col}"></em></i><b>${c[k] || 0}</b></div>`).join('')}</div>
       <p class="keepnote">Vse štiri hiše so enako dobre. Stari Čarovnik Brihta jih napolni enakomerno, zato je v vsakem razredu podobno število članov vsake hiše.</p>
