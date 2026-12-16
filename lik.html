@@ -2594,7 +2594,7 @@ document.addEventListener('click', e => {
   if (b.dataset.view) { S.view = b.dataset.view; if (b.dataset.view !== 'trgovina') S.trying = null; return render(); }
   if (b.dataset.page) { S.page = b.dataset.page; return render(); }
   if (b.dataset.cat) { S.cat = b.dataset.cat; try { localStorage.setItem('brihta_trg_kat', S.cat); } catch (e) {} return render(); }
-  if (b.dataset.goalgo) { const g = b.dataset.goalgo; S.cat = catOf(g) || S.cat; S.trying = g; return render(); }
+  if (b.dataset.goalgo) { const g = b.dataset.goalgo; S.view = 'trgovina'; S.cat = catOf(g) || S.cat; S.trying = g; return render(); }
   if (b.dataset.st) return stickerDetail(ALL().find(s => s.id === b.dataset.st));
   if (b.dataset.try) { S.trying = S.trying === b.dataset.try ? null : b.dataset.try; render();
     const tr = S.trying && ITEMS[S.trying]; if (tr && tr.del && tr.del[0] === 'u') setTimeout(() => stagePuh(tr.del[1]), 120); return; }

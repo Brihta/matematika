@@ -61,6 +61,13 @@ na vse te strani, zato bodi previden.
   zgenerirano z Web Audio (`Z` v akademija.js), brez datotek; gumb 🔊/🔇 (localStorage `brihta_aka_zvok`).
   Brez utripanja in bliska (Nino, 13. 12. 2026: nevarno za ljudi, občutljive na svetlobo): krog za števili je miren, ob številu ni
   bliska, `prefers-reduced-motion` ugasne vse animacije. Takih učinkov ne dodajaj, tudi drugje na Brihti ne.
+- **Urejena Oprema in zavihki 2. sezone** (lik.html `renderShop2`, `NOVO()`; Nino, 16. 12. 2026: »veliko stvari, precej nepregledno,
+  veliko zavihkov«). Samo ko je `seasonId() >= 2` (do 4. 1. le pik5), 1. sezona ostane stara (`renderShop`). Zavihki: Album · Oprema ·
+  Akademija · Služba · Jaz (Jaz = Moj videz, Moji liki, Moja hiša; hiša je tudi povezava v glavi). Oprema po kategorijah (`CATS`: Oblačila,
+  V rokah, Moja palica, Metle, Svetovi) + »Lahko kupim« in »Moje«; izbrana kategorija v localStorage `brihta_trg_kat`.
+  🎯 Cilj varčevanja (`brihta_cilj_<id>`, samo na napravi): na odru piše, koliko še manjka.
+- `odstevalnik.js`: odštevanje do 4. 1. 2027 ob 7.00 na začetnem zaslonu (Nino, 16. 12. 2026). Vidi ga preizkuševalec (pik5, zastavica
+  `brihta_zima_pz` iz zima.js) in `?odstevalnik=1`; vsi šele, ko je `ZA_VSE = true` (od 25. 12.). Nino še odloča; od 24. 12. zamrznitev.
 - `navodila.html`, `listki.html`, `plakat.html`: gradiva za učitelje in tisk.
 - Učiteljev list »Natisni« (poštevanke, `printSheet` v script.js): pod tabelo je **Analiza za učitelja** iz `get_class_facts`
   (najtežji računi × in ÷, pravilno a počasi, po poštevankah, po učencih z ⚠). Stolpec % in ločeni kvadratki »ne zna« (prečrtano)
