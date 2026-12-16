@@ -375,6 +375,13 @@ html { touch-action: manipulation; }
   .empty-cat b { display: block; font-size: 2rem; margin-bottom: 6px; }
   .subnav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
   .action .goal-hint { display: block; width: 100%; border: 0; background: var(--purple-soft); color: var(--ink); border-radius: 14px; padding: 14px 10px; cursor: pointer; }
+  .nov-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0 14px; text-align: left; }
+  .nov { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 10px; align-items: start; border: 2px solid var(--line); border-radius: 16px;
+    padding: 10px 12px; background: var(--card); color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+  .nov:hover { border-color: var(--purple); }
+  .nov .ni { font-size: 1.8rem; line-height: 1; grid-row: span 2; }
+  .nov b { font-size: .95rem; } .nov small { color: var(--muted); font-size: .8rem; line-height: 1.35; }
+  @media (max-width: 520px) { .nov-grid { grid-template-columns: minmax(0, 1fr); } }
   .season .hs-link { border: 0; background: none; font: inherit; color: inherit; padding: 0; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
   @media (max-width: 920px) {
     main { grid-template-columns: minmax(0, 1fr); }
@@ -2608,7 +2615,10 @@ document.addEventListener('click', e => {
     case 'hsAns': return hsAnswer(b.dataset.h);
     case 'hsRetry': return hsGo();
     case 'hsSay': b.classList.remove('pulse'); return hsSpeak(b.dataset.h);
-    case 'hsDone': hsHush(); closeModal(); S.calmUntil = 0; try { parent.albumChanged && parent.albumChanged(S.srv); } catch (e) {} return;
+    case 'hsDone': hsHush(); closeModal(); S.calmUntil = 0; try { parent.albumChanged && parent.albumChanged(S.srv); } catch (e) {} setTimeout(novostiOnce, 600); return;
+    case 'novGo': { closeModal(); novSeen(); const v = b.dataset.v; if (v === 'aka') { try { parent.Akademija.open(); } catch (e) {} return; }
+      S.view = v; if (b.dataset.c) S.cat = b.dataset.c; S.trying = null; break; }
+    case 'novOk': novSeen(); closeModal(); return;
     case 'env': return openEnvelope();
     case 'reveal': { const a = $('envArt'); a.classList.remove('shake'); a.innerHTML = envSvg(true); return setTimeout(reveal, 450); }
     case 'stick': return stick(b.dataset.id);
@@ -2657,7 +2667,31 @@ async function housesCheck() {
   if (!h || h.unreachable || !h.houses) { HOUSE = null; return; }
   HOUSE = h.house || null; HOUSE_COUNTS = h.counts || null;
   render();
-  if (!HOUSE) hsWhenFree();
+  if (!HOUSE) hsWhenFree(); else novostiOnce();
+}
+/* »Kaj je novega v sezoni čarovnikov« (17. 12. 2026): enkrat na sezono, ko je otrok že razvrščen v hišo.
+   Kartice peljejo naravnost do novosti. Samo 2. sezona (do 4. 1. le preizkuševalec). */
+const novKey = () => 'brihta_novosti_' + seasonId() + '_' + ((api() && api().profile() && api().profile().id) || '');
+function novSeen() { try { localStorage.setItem(novKey(), '1'); } catch (e) {} }
+function novostiOnce() {
+  if (!NOVO() || !HOUSE || S.active !== 'carovnik') return;
+  let seen = false; try { seen = !!localStorage.getItem(novKey()); } catch (e) {}
+  if (seen) return;
+  // najprej dobrodošlica in druge ovojnice (album.js jih odpre sam), potem novosti; po ~2 minutah vseeno
+  novostiOnce.n = (novostiOnce.n || 0) + 1;
+  const busy = $('modal').classList.contains('on') || (S.calmUntil && S.calmUntil > Date.now()) || (ALL().some(x => x.state === 'pending') && novostiOnce.n < 40);
+  if (busy) return setTimeout(novostiOnce, 3000);
+  let b = null; try { b = parent.BitkaHis && parent.BitkaHis.state(); } catch (e) {}
+  const fd = x => { const d = new Date(x + 'T12:00:00'); return `${d.getDate()}. ${d.getMonth() + 1}.`; };
+  const k = (ico, t, txt, v, c) => `<button class="nov" data-do="novGo" data-v="${v}"${c ? ` data-c="${c}"` : ''}><span class="ni">${ico}</span><b>${t}</b><small>${txt}</small></button>`;
+  openModal(`<h3>✨ Kaj je novega v sezoni čarovnikov</h3><p>Tapni, kar te zanima. Vse najdeš tudi kasneje.</p><div class="nov-grid">
+    ${AKA() ? k('🔮', 'Čarovniška akademija', 'Števila se pokažejo eno za drugim. Izračunaj v glavi in zasluži cekine.', 'aka') : ''}
+    ${k('⚔️', 'Bitka hiš', b && !b.open && b.starts ? `Od ${fd(b.starts)} vsak pravilen račun v Tekmovanju prinese točko tvoji hiši.` : 'Vsak pravilen račun v Tekmovanju prinese točko tvoji hiši. Zmagovalci obarvajo Brihto!', 'hisa')}
+    ${k('🪄', 'Sestavi svojo palico', 'Izberi vrh, barvo, ročaj, okras in urok, ki odleti ob pravilnem odgovoru.', 'trgovina', 'palica')}
+    ${k('🧹', 'Metle in oprema', 'Halje, klobuki in metle v barvah tvoje hiše. V Opremi tapni »Lahko kupim«.', 'trgovina', 'kupim')}
+    ${k('🎯', 'Varčuj za cilj', 'Pri predmetu, ki je še predrag, tapni »Varčujem za to«. Brihta ti pove, koliko še manjka.', 'trgovina', 'roke')}
+    ${k('📒', 'Nov album', 'Nove sličice za poštevanke, tekmovanje, bitko, zvestobo in pogum.', 'album')}
+    </div><div class="btns"><button class="btn btn-main" data-do="novOk">Začnimo!</button></div>`, true);
 }
 /* Počakaj, da ni odprto kakšno drugo okno (izbira lika, ovojnica). */
 function hsWhenFree() {
