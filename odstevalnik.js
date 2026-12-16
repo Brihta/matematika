@@ -5,13 +5,12 @@
    Kdo ga vidi:
    - preizkuševalec s predogledom 2. sezone (pik5) takoj, ves čas do začetka;
    - ?odstevalnik=1 na koncu naslova: predogled na tej napravi (do zaprtja zavihka), ?odstevalnik=0 ga ugasne;
-   - VSI učenci od OD_ZA_VSE naprej, a samo, če je ZA_VSE = true. Nino še odloča (16. 12. 2026): dokler je false,
-     ga vidi samo pik5. Ker se od 24. 12. na strani ne spreminja nič, je treba to odločiti pred tem.
+   - VSI (tudi neprijavljeni) od OD_ZA_VSE (25. 12.) naprej, ker je ZA_VSE = true (Nino, 17. 12. 2026: »Da, za vse«).
    Brez bliska in utripanja: števila se samo zamenjajo, nič ne skače (Nino, 13. 12. 2026). */
 (function () {
   const CILJ = new Date('2027-01-04T07:00:00+01:00');   // ponedeljek, 4. 1. 2027, 7.00 (CET)
   const OD_ZA_VSE = new Date('2026-12-25T00:00:00+01:00');   // 10 dni pred ciljem
-  const ZA_VSE = false;
+  const ZA_VSE = true;   // Nino, 17. 12. 2026: »Da, za vse« (od 25. 12.)
 
   let pred = false;
   try {

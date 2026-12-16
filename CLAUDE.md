@@ -67,7 +67,7 @@ na vse te strani, zato bodi previden.
   V rokah, Moja palica, Metle, Svetovi) + »Lahko kupim« in »Moje«; izbrana kategorija v localStorage `brihta_trg_kat`.
   🎯 Cilj varčevanja (`brihta_cilj_<id>`, samo na napravi): na odru piše, koliko še manjka.
 - `odstevalnik.js`: odštevanje do 4. 1. 2027 ob 7.00 na začetnem zaslonu (Nino, 16. 12. 2026). Vidi ga preizkuševalec (pik5, zastavica
-  `brihta_zima_pz` iz zima.js) in `?odstevalnik=1`; vsi šele, ko je `ZA_VSE = true` (od 25. 12.). Nino še odloča; od 24. 12. zamrznitev.
+  `brihta_zima_pz` iz zima.js) in `?odstevalnik=1`; od 25. 12. 2026 VSI, tudi neprijavljeni (`ZA_VSE = true`, Nino 17. 12.: »Da, za vse«).
 - `navodila.html`, `listki.html`, `plakat.html`: gradiva za učitelje in tisk.
 - Učiteljev list »Natisni« (poštevanke, `printSheet` v script.js): pod tabelo je **Analiza za učitelja** iz `get_class_facts`
   (najtežji računi × in ÷, pravilno a počasi, po poštevankah, po učencih z ⚠). Stolpec % in ločeni kvadratki »ne zna« (prečrtano)
