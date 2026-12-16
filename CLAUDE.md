@@ -75,6 +75,7 @@ na vse te strani, zato bodi previden.
   teden pon–ned. Za vse se odpre 11. 1. 2027 (`v_od` v SQL), pik5 že zdaj. Začetni zaslon: trak 4 hiš pod ploščicami + »Tekmuj za
   svojo hišo«; po tekmovanju »+57 točk za Volkove«; v Moji hiši (lik.html `bitkaHtml`). Zmagovalec prejšnjega tedna
   (`hise_zmagovalec`, za vse obiskovalce) obarva Brihto: `<html class="hz hz-<hiša>">`, pasica, grb ob sovi. pik5 ne šteje v javne točke.
+  Enkrat na teden (localStorage `brihta_bh_teden_<pon>_<id>`) okno: čestitka zmagovalni hiši, drugim spodbuda.
 - `navodila.html`, `listki.html`, `plakat.html`: gradiva za učitelje in tisk.
 - Učiteljev list »Natisni« (poštevanke, `printSheet` v script.js): pod tabelo je **Analiza za učitelja** iz `get_class_facts`
   (najtežji računi × in ÷, pravilno a počasi, po poštevankah, po učencih z ⚠). Stolpec % in ločeni kvadratki »ne zna« (prečrtano)

@@ -51,6 +51,12 @@
   .al-hisa { display: flex; align-items: center; gap: 10px; border-radius: 14px; padding: 8px 12px; margin: 8px 0; text-align: left; }
   .al-hisa img { width: 38px; height: 38px; }
   .al-hisa b { display: block; font-size: 1rem; } .al-hisa small { font-size: .8rem; opacity: .9; }
+  .bh-dlg { position: fixed; inset: 0; z-index: 950; display: none; place-items: center; background: rgba(10,8,16,.55); padding: 18px; }
+  .bh-dlg.on { display: grid; }
+  .bh-dlg > div { max-width: 420px; width: 100%; border-radius: 24px; padding: 22px 22px 18px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+  .bh-dlg img { width: 120px; height: 120px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
+  .bh-dlg h2 { margin: 8px 0 6px; font-size: 1.4rem; } .bh-dlg p { margin: 0 0 14px; line-height: 1.45; }
+  .bh-dlg button { border: 0; border-radius: 14px; padding: 12px 22px; font: 800 1rem/1 inherit; font-family: inherit; cursor: pointer; background: #fff; color: #2b2233; }
   @media (max-width: 520px) { .bh { padding: 12px 12px 14px; } .bh-row { grid-template-columns: 24px 74px minmax(0, 1fr) 52px; font-size: .82rem; } .bh-row img { width: 24px; height: 24px; } }
   </style>`);
 
@@ -104,6 +110,23 @@
     zmaga();
   }
 
+  /* Ponedeljek: enkrat na teden okno o zmagovalcu prejšnjega tedna (člani zmagovalne hiše: čestitka; drugi: spodbuda). */
+  const dlg = document.createElement('div'); dlg.className = 'bh-dlg'; dlg.setAttribute('role', 'dialog'); document.body.appendChild(dlg);
+  dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('button')) dlg.classList.remove('on'); });
+  function tedenOnce() {
+    const d = data, id = me();
+    if (!d || !d.open || !d.house || !d.last_winner || !H[d.last_winner] || !id) return;
+    const key = `brihta_bh_teden_${d.week_from}_${id}`;
+    try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch (e) { return; }
+    const w = H[d.last_winner], mine = d.house === d.last_winner, pts = d.last_points[d.last_winner];
+    dlg.innerHTML = `<div style="background:linear-gradient(160deg, ${w.c}, ${w.c}cc);color:${w.ink}"><img src="${grb(d.last_winner)}" alt="">
+      <h2>${mine ? `🏆 Tvoja hiša je zmagala!` : `🏆 Zmagali so ${w.n}!`}</h2>
+      <p>${mine ? `Prejšnji teden ste ${w.n} zbrali <b>${pts} ${tock(pts)}</b>. Ves ta teden je Brihta v vaših barvah. Hvala za tvoj prispevek!`
+        : `${w.n} so prejšnji teden zbrali <b>${pts} ${tock(pts)}</b> in ta teden obarvali Brihto. Nov teden, nova priložnost: vsak pravilen račun v Tekmovanju šteje za ${H[d.house].d} ${H[d.house].e}!`}</p>
+      <button type="button">${mine ? 'Juhu!' : 'Gremo!'}</button></div>`;
+    dlg.classList.add('on');
+  }
+
   let za;
   async function check() {
     const id = me();
@@ -114,6 +137,7 @@
     data = ok(r) ? r : null;
     if (data) { try { data.pred = localStorage.getItem('brihta_zima_pz') === '1'; } catch (e) {} }
     draw();
+    if (data && typeof screen !== 'undefined' && screen === 'home') tedenOnce();
   }
   async function javnoCheck() {
     try { const r = await rpc('hise_zmagovalec', {}); javno = ok(r) && r.house && H[r.house] ? r : null; } catch (e) { javno = null; }
