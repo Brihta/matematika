@@ -49,10 +49,13 @@ na vse te strani, zato bodi previden.
   jo vidi sam po prijavi (`BrihtaZima.preizkus()` iz album.js in lik.html; ob odjavi ugasne). Barve in vzorci: razdelek ZIMA v `style.css`,
   `:root.zima` v `lik.html` (tudi okvirji sličic, ovojnica, zasnežen Travnik), `svet.js`; vzorci iz `vzorci/zima.py`.
 - `grbi.js`, `grbi/`: grbi štirih čarovniških hiš (Nino, 9. 12. 2026: za risbe in prikaz povsod na Brihti). Izvirni, ne
-  posnemajo grbov iz drugih zgodb: ščit v barvi hiše, žival hiše, pokrajina doma, kamen hiše zgoraj, trak z imenom.
+  posnemajo grbov iz drugih zgodb. Prerisani 20. 12. 2026 (Nino: »še bolj epski, realistični«; kritiki so otroci): kovinski ščit
+  z zakovicami (Orli z modro emajlirano progo), venec za ščitom (hrast z želodi pri Medvedih, lovor, planike pri Gamsih), žival v polni
+  postavi pred pokrajino doma (medved pokonci pred hrastom, volk tuli v luno, gams na pečini pred soncem, orel z razprtimi krili),
+  brušen kamen hiše zgoraj, svilen trak z imenom. Glava volka je risana vodoravno in zavrtena (`rotate`), deli živali s `part(..., {rim})`.
   `Grbi.draw(hisa, { trak, kamen, napis })` vrne SVG; v `lik.html` so pri razvrščanju, razkritju in v Moji hiši (`grb()`).
   Za druge strani (tudi Šolo) so v `grbi/` SVG in PNG 1024 px s prozornim ozadjem (`-scit` brez traku, `vsi.png` vsi štirje).
-  Po spremembi risbe poženi `gamifikacija/izvozi-grbe.sh`. Barve so iste kot `HOUSES`/`HPAL` v `lik.html`: spremeni obe mesti.
+  Po spremembi risbe poženi `gamifikacija/izvozi-grbe.sh` (PNG stisne s pngquant, ~150 KB; trak Bitke hiš nalaga `-scit.png`). Barve so iste kot `HOUSES`/`HPAL` v `lik.html`: spremeni obe mesti.
 - `domovi.js`: zimski domovi hiš kot ozadja (`dom-medvedi`, `dom-volkovi`, `dom-gamsi`, `dom-orli`; Nino, 11. 12. 2026: »zastonj ob razvrstitvi«).
   Niso naprodaj (`reward: [2, 'hisa']`, v bazi `reward_page = 'hisa'`); `album_house_join` podeli dom SVOJE hiše
   (`gamifikacija/zagon-sql/12-domovi-his.sql`, test `test-domovi.mjs`). V trgovini učenec vidi samo dom svoje hiše (`it.house`),
