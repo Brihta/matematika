@@ -33,6 +33,11 @@ na vse te strani, zato bodi previden.
   enkrat se pokažejo, dvignejo in zbledijo, brez bliska in utripanja; pri »zmanjšaj gibanje« jih ni. Samo če lik drži Mojo palico
   (`mojUrok`). Na telefonu je lik med vadbo skrit, zato tam samo v akademiji. V trgovini gumb ✨ Pokaži.
   `gamifikacija/zagon-sql/11-carovnikova-oprema-2.sql`. Sij palic: razredi `.gp`, `.fl`, `.zap`, `.iskra`, `.tw`, `.vrti`.
+- `halje.js`: **halje za nakup** (Nino, 19. 12. 2026: »kdor si haljo KUPI, mora imeti proste roke«). 15 halj s SVOJIMI barvami (ne barve
+  hiše; privzeta Čarovniška halja ostane v barvi hiše): 13 naprodaj (120–480), Feniksova (polna stran Pogum) in Zvezdoslovčeva (Zvestoba) sta nagradi.
+  Navdih slavni čarovniki, risbe in imena izvirni (javna domena: Merlin, Morgana, Prospero, John Dee, Oz po knjigi; NE Gandalf, Voldemort,
+  Strange, Jafar). En opis (`HALJE[id]`) se nariše v obeh krojih (Čarovnica zvonasto, Čarovnik ravno). Cene se MORAJO ujemati z bazo
+  (`gamifikacija/zagon-sql/17-nove-halje.sql`, test `test-halje.mjs`). Ogled: `gamifikacija/ogled-novih-halj.html` (`?big=h-merlin`).
 - `pet.js`, `pet-art.js`, `ljubljencek.html`, `supabase_ljubljencek.sql`: ljubljenček (nagrada pri Do 20).
 - `nagajivec.js`, `supabase_nagajivec.sql`: »Odženi nagajivce!« (skupinski boj pri Do 20).
 - `svet.js`: »Moj svet«, en gumb v zgornji vrstici z zavihkoma Moj lik in Ljubljenček.

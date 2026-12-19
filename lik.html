@@ -434,6 +434,7 @@ html { touch-action: manipulation; }
 <script src="grbi.js"></script>
 <script src="domovi.js"></script>
 <script src="palice.js"></script>
+<script src="halje.js"></script>
 <script>
 /* ════════════════ RISANJE ════════════════ */
 const OL = '#3a2a3a';
@@ -1765,6 +1766,9 @@ if (window.Palica) {
   Object.entries(Palica.UROKI).forEach(([id, d]) => add('pu-' + id, 'palica-u', d, ['u', id]));
   ITEMS['palica-moja'] = { slot: 'v-roki', grip: 'v', custom: true, char: 'carovnik', season: 2, name: 'Moja palica', acc: 'Mojo palico', rarity: 'navaden', price: 0, crop: '196 -4 300 300', draw: () => '' };
 }
+/* Halje za nakup (Nino, 19. 12. 2026; risbe in cene v halje.js, baza zagon-sql 17): svoje barve, ne barve hiše. */
+if (window.Halje) Object.entries(Halje.HALJE).forEach(([id, d]) => { ITEMS[id] = { slot: 'obleka', char: 'carovnik', season: 2, name: d.ime, acc: d.acc, rarity: d.red,
+  ...(d.nagrada ? { reward: [2, d.nagrada] } : { price: d.cena }), robe: true, long: true, float: true, draw: () => Halje.draw(id) }; });
 const palDel = (eq, k, def) => { const it = eq && ITEMS[eq['palica-' + k]]; return it && it.del ? it.del[1] : def; };
 const palCfg = eq => ({ r: palDel(eq, 'r', 'les'), v: palDel(eq, 'v', 'kristal'), b: palDel(eq, 'b', 0), o: palDel(eq, 'o', 'nic') });
 /* Urok, ki ga palica sproži ob pravilnem odgovoru (samo, če lik drži svojo palico). album.js in akademija.js ga berejo prek mojUrok(). */
