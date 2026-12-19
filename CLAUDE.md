@@ -39,6 +39,9 @@ na vse te strani, zato bodi previden.
   Strange, Jafar). En opis (`HALJE[id]`) se nariše v obeh krojih (Čarovnica zvonasto, Čarovnik ravno). Cene se MORAJO ujemati z bazo
   (`gamifikacija/zagon-sql/17-nove-halje.sql`, test `test-halje.mjs`). Ogled: `gamifikacija/ogled-novih-halj.html` (`?big=h-merlin`).
 - `pet.js`, `pet-art.js`, `ljubljencek.html`, `supabase_ljubljencek.sql`: ljubljenček (nagrada pri Do 20).
+  Čarovniški ljubljenčki 2. sezone (Nino, 19. 12. 2026): Netopirček, Žabica, Podganček, Močeradek (ognjeni močerad s plamenčkom), Samorogica
+  poleg starih štirih; vrste sezone odloča `_pet_species`, oprema 2. sezone (klobuček, tiara, plašček, amulet …) ima `pet_shop.season = 2`
+  in se kupi šele v 2. sezoni (`gamifikacija/zagon-sql/18-carovniski-ljubljencki.sql`, test `test-ljubljencki-2.mjs`, ogled `gamifikacija/ogled-ljubljenckov.html`).
 - `nagajivec.js`, `supabase_nagajivec.sql`: »Odženi nagajivce!« (skupinski boj pri Do 20).
 - `svet.js`: »Moj svet«, en gumb v zgornji vrstici z zavihkoma Moj lik in Ljubljenček.
 - `zima.js`: zimska podoba (Nino, 9. 12. 2026). Doda `<html class="zima">` od 4. 1. do 28. 2. 2027 (datuma `OD`/`DO`),

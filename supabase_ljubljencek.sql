@@ -212,7 +212,7 @@ $$;
 create or replace function public._pet_species(p_season smallint)
 returns text[] language sql immutable as $$
   select case p_season when 1 then array['zmaj', 'lisica', 'sova', 'macka']
-                       else array['zmaj', 'lisica', 'sova', 'macka'] end;
+                       else array['zmaj', 'lisica', 'sova', 'macka', 'netopir', 'zaba', 'podgana', 'mocerad', 'samorog'] end;
 $$;
 
 -- Videz. Prosto: prve štiri barve (oblak = siva, dodana z mucko), vse barve trebuščka, tri barve oči, brez
@@ -328,6 +328,12 @@ insert into pet_shop (id, slot, price) values
   ('ovratnica', 'vrat',  15), ('sal',    'vrat',  25), ('metuljcek', 'vrat', 30), ('bandana', 'vrat', 30),
   ('ocala',     'obraz', 30), ('soncna', 'obraz', 45)
 on conflict (id) do update set slot = excluded.slot, price = excluded.price;
+-- čarovniška oprema 2. sezone (gamifikacija/zagon-sql/18-carovniski-ljubljencki.sql)
+insert into pet_shop (id, slot, price, season) values
+  ('zvezdica', 'glava', 15, 2), ('tiara', 'glava', 35, 2), ('carklobuk', 'glava', 45, 2),
+  ('zvoncek',  'vrat',  20, 2), ('amulet', 'vrat', 25, 2), ('plascek', 'vrat', 45, 2),
+  ('monokel',  'obraz', 30, 2), ('zvocala', 'obraz', 35, 2)
+on conflict (id) do update set slot = excluded.slot, price = excluded.price, season = excluded.season;
 
 create table if not exists pet_items (
   student_id uuid not null references students(id) on delete cascade,
@@ -519,7 +525,8 @@ begin
   if not exists (select 1 from students where id = p_student) then return null; end if;
   if not _pet_visible(p_student) then return json_build_object('error', 'ZAPRTO'); end if;
   perform pg_advisory_xact_lock(hashtext('pet:' || p_student::text));
-  select price into v_price from pet_shop where id = p_item;
+  -- oprema poznejše sezone se kupi šele v tisti sezoni (18. korak, 19. 12. 2026)
+  select price into v_price from pet_shop where id = p_item and season <= coalesce((_album_season_for(p_student)).id, 1);
   if v_price is null then return json_build_object('error', 'NI_PREDMETA'); end if;
   if exists (select 1 from pet_items where student_id = p_student and item_id = p_item) then
     return json_build_object('error', 'ZE_IMAS');

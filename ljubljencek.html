@@ -151,7 +151,9 @@ const hasLik = () => { try { return !!(parent.Svet && parent.Svet.has('lik')); }
 const GROUPS = [['d10', 'Do 10'], ['b20', 'Do 20 brez prehoda'], ['pr', 'Do 20 s prehodom']];
 const OPS = { p: '+', m: '−' };
 // privzeti videz novega jajčka po vrsti — samo proste barve
-const START = { zmaj: 'gozd', lisica: 'med', sova: 'nebo', macka: 'oblak' };
+const START = { zmaj: 'gozd', lisica: 'med', sova: 'nebo', macka: 'oblak', netopir: 'oblak', zaba: 'gozd', podgana: 'oblak', mocerad: 'med', samorog: 'nebo' };
+/* Vrste te sezone (baza: _pet_species). Obdržan ljubljenček ostane izbran, tudi če ga v seznamu ni. Brez seznama: vrste 1. sezone. */
+const seasonSpecies = keep => A.SPECIES.filter(x => (S.species && S.species.length ? S.species.includes(x.id) : !x.season) || x.id === keep);
 
 let S = null;          // pet_state iz baze
 let draft = null;      // videz na zaslonu (pred odgovorom baze)
@@ -242,7 +244,7 @@ function render() {
           <input class="name-in" id="nameIn" maxlength="14" placeholder="Kako mu bo ime?" value="${esc(draft.name)}">
           <div class="msg" id="nameMsg"></div>
           <h2 style="margin-top:12px">Vrsta</h2>
-          <div class="row">${A.SPECIES.map(x => `<button class="species-btn${x.id === draft.species ? ' on' : ''}" data-sp="${x.id}" ${hatched && x.id !== draft.species ? 'disabled' : ''}>
+          <div class="row">${seasonSpecies(draft.species).map(x => `<button class="species-btn${x.id === draft.species ? ' on' : ''}" data-sp="${x.id}" ${hatched && x.id !== draft.species ? 'disabled' : ''}>
               ${A.draw({ ...draft, species: x.id }, hatched ? 'odrasel' : 'jajce')}${x.name}</button>`).join('')}</div>
           <div class="note">${hatched ? `Ljubljenček ${W.waitPast}, zato vrsta ostane ista vso sezono.` : 'Dokler spi, lahko vrsto še zamenjaš.'}</div>
         </div>
@@ -390,9 +392,10 @@ function renderCarry() {
 
 function renderPick() {
   $('app').innerHTML = `
-    <h1>🐾 Izberi svojega ljubljenčka<small>Sezona ${esc(S.season.name)} · zmajček in sovica se izvalita iz jajca, lisička in mucek spita v košarici</small></h1>
+    <h1>🐾 Izberi svojega ljubljenčka<small>Sezona ${esc(S.season.name)} · ${(() => { const L = seasonSpecies(), j = L.filter(x => A.hatches(x.id)).map(x => x.name.toLowerCase()), k = L.filter(x => !A.hatches(x.id)).map(x => x.name.toLowerCase()), and = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' in ' + a[a.length - 1] : a[0];
+      return `${and(j)} se ${j.length > 1 ? 'izvalijo' : 'izvali'} iz jajca, ${and(k)} ${k.length > 2 ? 'spijo' : k.length > 1 ? 'spita' : 'spi'} v košarici`; })()}</small></h1>
     <div class="card pick" style="margin-top:16px">
-      <div class="row">${A.SPECIES.map(x => `<button class="species-btn" data-new="${x.id}">
+      <div class="row">${seasonSpecies().map(x => `<button class="species-btn" data-new="${x.id}">
         ${A.draw({ species: x.id, body: START[x.id] }, 'jajce')}${x.name}</button>`).join('')}</div>
       <div class="note">Vsakih 10 pravilnih računov do 20 jajce poči (ljubljenček v košarici se prebuja). Pri 40 se izvali ali zbudi, potem raste z mejniki.</div>
     </div>`;

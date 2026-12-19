@@ -18,7 +18,7 @@
   const POLL_LOBBY = 1500, POLL_GAME = 1000, POLL_END = 2500, POLL_LIST = 3000;
   const DIZZY_MS = 2000;
   const LEVEL = { d10: 'Do 10', b20: 'Do 20 brez prehoda', pr: 'Do 20 s prehodom' };
-  const BEAM = { zmaj: '#ff8a3d', lisica: '#f2b632', sova: '#4f9dff', macka: '#ff6fae' };
+  const BEAM = { zmaj: '#ff8a3d', lisica: '#f2b632', sova: '#4f9dff', macka: '#ff6fae', netopir: '#9a7ad0', zaba: '#5fc46a', podgana: '#c9a0b0', mocerad: '#ff6a3a', samorog: '#f6a8c8' };
   const FEM = { kujavka: true };
   // prizor: viewBox 0 0 400 200; nagajivec hodi od desne proti ljubljenčkom
   const BOSS_K = .85, BOSS_X0 = 236, BOSS_Y = 28;

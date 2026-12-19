@@ -16,7 +16,14 @@
     { id: 'zmaj',   name: 'Zmajček', acc: 'zmajčka', start: 'jajce'  },
     { id: 'lisica', name: 'Lisička', acc: 'lisičko', start: 'kosara' },
     { id: 'sova',   name: 'Sovica',  acc: 'sovico',  start: 'jajce'  },
-    { id: 'macka',  name: 'Mucek',   acc: 'mucka',   start: 'kosara' }
+    { id: 'macka',  name: 'Mucek',   acc: 'mucka',   start: 'kosara' },
+    /* Čarovniški ljubljenčki 2. sezone (Nino, 19. 12. 2026: »netopir, žaba, podgana … čarovniške živali«).
+       Katere vrste so v sezoni, odloča baza (_pet_species, gamifikacija/zagon-sql/18-carovniski-ljubljencki.sql). */
+    { id: 'netopir', name: 'Netopirček', acc: 'netopirčka', start: 'kosara', season: 2 },
+    { id: 'zaba',    name: 'Žabica',     acc: 'žabico',     start: 'jajce',  season: 2 },
+    { id: 'podgana', name: 'Podganček',  acc: 'podgančka',  start: 'kosara', season: 2 },
+    { id: 'mocerad', name: 'Močeradek',  acc: 'močeradka',  start: 'jajce',  season: 2 },
+    { id: 'samorog', name: 'Samorogica', acc: 'samorogico', start: 'kosara', season: 2 }
   ];
   /* Prva stopnja (v bazi za vse 'jajce'): zmajček in sovica sta v jajcu in
      se izvalita, lisička in mucek spita zvita v košarici in se zbudita.
@@ -139,6 +146,7 @@
   // zrcaljenje okoli sredine (x = 100)
   const mir = d => d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (m, x, y) => `${200 - x} ${y}`);
   const both = (d, f) => f(d) + f(mir(d));
+  const both0 = (d1, d2, f) => f(d1) + f(d2);
   const SOCK = '#5b3c44', PAD = '#f5a7b4';
 
   /* ── vrste ──
@@ -223,6 +231,95 @@
       };
     }
   };
+  /* ── čarovniški ljubljenčki (2. sezona) ── */
+  const MANE = ['#f6a8c8', '#c3a8f0'];   // griva samorogice: roza in lila, ne glede na barvo telesa
+  const FLAME = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">`
+    + `<path d="M0 10 C-9 10 -12 2 -9 -6 C-7 -2 -4 -1 -3 -3 C-5 -10 -1 -17 4 -20 C3 -13 9 -10 10 -3 C12 4 8 10 0 10 Z" fill="#ffa23a" stroke="${OL}" stroke-width="2.6" stroke-linejoin="round"/>`
+    + `<path d="M0 7 C-4 7 -6 3 -4 -1 C-2 2 0 0 1 -4 C4 -1 5 3 4 5 C3 7 2 7 0 7 Z" fill="#ffe27a"/></g>`;
+  const fang = x => `<path d="M${x - 2.4} 96 L${x} 101 L${x + 2.4} 96 Z" fill="#fff" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/>`;
+  Object.assign(SP, {
+    /* Netopirček: velika koničasta ušesa, krila iz kožice ob telesu, puhast prsni kožušček, en zobek. */
+    netopir(c, b) {
+      const wingC = mix(c, '#3a2840', .28);
+      const wing = 'M72 116 C54 100 28 100 12 112 C20 118 22 126 20 136 C29 132 37 134 41 143 C47 137 56 139 61 148 C64 136 67 126 72 116 Z';
+      return {
+        back: both(wing, d => shape(d, wingC, line('M70 118 C52 112 34 112 18 118', 2, shade(wingC)) + line('M70 120 C58 124 46 130 40 142', 2, shade(wingC)) + line('M71 122 C66 130 62 138 60 147', 2, shade(wingC)), 4)),
+        bodyIn: `<path d="M82 104 C80 122 88 140 100 146 C112 140 120 122 118 104 Z" fill="${b}"/>`
+          + [[90, 118], [100, 126], [110, 118], [96, 136], [106, 136]].map(([x, y]) => line(`M${x - 4} ${y} Q${x} ${y + 4} ${x + 4} ${y}`, 1.8, shade(b))).join(''),
+        legs: 156,
+        ears: both('M56 62 C42 46 36 24 42 6 C58 12 74 26 84 40 Z', d => shape(d, c, '', 4.2))
+            + both('M58 54 C50 42 46 28 49 16 C60 22 69 30 76 39 Z', d => `<path d="${d}" fill="${PAD}"/>`),
+        headIn: `<path d="M92 30 L100 42 L108 30 Z" fill="${shade(c)}" opacity=".35"/>`,
+        face: `<path d="M95 86 C95 83 105 83 105 86 C105 89 102 91 100 91 C98 91 95 89 95 86 Z" fill="${OL}"/>` + mouthW(93) + fang(104)
+      };
+    },
+    /* Žabica: čepi široko, oči na izboklinah na vrhu glave, širok nasmeh, zadnje noge ob strani, prstki z blazinicami. */
+    zaba(c, b) {
+      const toes = x => [-8, 0, 8].map(d => `<circle cx="${x + d}" cy="${d ? 185 : 183.5}" r="4.2" fill="${c}" stroke="${OL}" stroke-width="2.6"/>`).join('')
+        + shape(`M${x - 9} 186 C${x - 8} 176 ${x + 8} 176 ${x + 9} 186 Z`, c, '', 3);
+      return {
+        back: both('M62 146 C40 146 30 166 40 182 C48 192 70 192 80 184 C72 178 66 168 68 156 Z', d => shape(d, c, line('M44 176 C52 168 62 166 70 170', 2, shade(c)), 4)),
+        bodyD: 'M64 108 C46 126 44 156 54 176 C62 188 80 190 100 190 C120 190 138 188 146 176 C156 156 154 126 136 108 Z',
+        bodyIn: `<ellipse cx="100" cy="158" rx="30" ry="26" fill="${b}"/>`,
+        over: toes(80) + toes(120),
+        legs: false,
+        headD: 'M44 86 C44 66 52 54 62 48 C62 32 70 22 82 22 C93 22 99 30 100 40 C101 30 107 22 118 22 C130 22 138 32 138 48 C148 54 156 66 156 86 C156 106 134 116 100 116 C66 116 44 106 44 86 Z',
+        face: `<circle cx="95" cy="76" r="1.8" fill="${OL}"/><circle cx="105" cy="76" r="1.8" fill="${OL}"/>` + line('M76 90 Q100 104 124 90', 2.8),
+        eyeX: [82, 118], eyeY: 42, eyeR: 8.5, cheekY: 92, cheekX: [64, 136], hatY: -16
+      };
+    },
+    /* Podganček: okrogla velika ušesa, rožnat nosek, brki, dva zobka, dolg rožnat rep. */
+    podgana(c, b) {
+      const T = 'M128 180 C156 188 176 176 174 154 C172 140 160 134 152 142';
+      const pads = x => `<ellipse cx="${x}" cy="181" rx="5" ry="3.6" fill="${PAD}"/>`;
+      return {
+        back: line(T, 9) + line(T, 5, PAD) + line('M150 166 L156 162 M160 172 L166 170', 1.4, mix(PAD, OL, .4)),
+        bodyIn: `<path d="M84 104 C84 124 92 138 100 142 C108 138 116 124 116 104 Z" fill="${b}"/>`,
+        over: pads(84) + pads(116),
+        legs: 154,
+        ears: both('M64 52 C44 56 30 42 34 26 C38 10 60 8 70 22 C76 32 74 44 64 52 Z', d => shape(d, c, '', 4.2))
+            + both('M62 44 C48 46 40 37 42 28 C45 18 58 17 64 26 C68 32 67 39 62 44 Z', d => `<path d="${d}" fill="${PAD}"/>`),
+        face: `<ellipse cx="100" cy="88" rx="5.4" ry="4.2" fill="#f28aa0" stroke="${OL}" stroke-width="2.4"/>` + mouthW(95)
+            + `<path d="M97 98 L97 104 L100 104 L100 98 M100 98 L100 104 L103 104 L103 98" fill="#fff" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/>`
+            + ['M58 86 L34 80', 'M58 92 L34 94', 'M142 86 L166 80', 'M142 92 L166 94'].map(d => line(d, 2)).join('')
+      };
+    },
+    /* Močeradek: ognjeni močerad (živi tudi v Sloveniji) z rumenimi lisami; čaroben je zaradi plamenčka na konici repa (miren, ne utripa). */
+    mocerad(c, b) {
+      const Y = '#f2c94a', spots = pts => pts.map(([x, y, rx, ry, a]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${a || 0} ${x} ${y})" fill="${Y}" stroke="${OL}" stroke-width="2"/>`).join('');
+      return {
+        back: shape('M126 178 C150 188 176 182 182 160 C186 146 180 134 170 130 C172 144 166 158 150 164 C142 168 134 168 126 166 Z', c, spots([[160, 170, 6, 4, -20], [174, 152, 4, 5]]), 4.2)
+          + FLAME(171, 124, .9),
+        bodyIn: `<ellipse cx="100" cy="150" rx="13" ry="19" fill="${b}"/>` + spots([[72, 128, 6, 4.5, 20], [128, 130, 6, 4.5, -20], [70, 156, 5, 4], [130, 158, 5, 4]]),
+        legs: 168,
+        headD: 'M40 80 C40 50 64 34 100 34 C136 34 160 50 160 80 C160 102 138 114 100 114 C62 114 40 102 40 80 Z',
+        headIn: spots([[60, 56, 7, 5, -25], [140, 56, 7, 5, 25], [100, 42, 8, 4.5]]),
+        face: `<circle cx="95" cy="88" r="1.8" fill="${OL}"/><circle cx="105" cy="88" r="1.8" fill="${OL}"/>` + line('M84 96 Q100 104 116 96', 2.6)
+      };
+    },
+    /* Samorogica: konjska ušesa, zlat zavit rog, roza in lila griva in rep, smrček, kopitca. */
+    samorog(c, b) {
+      const muzzle = mix(b, c, .12);
+      const hoof = x => shape(`M${x - 9} 180 L${x + 9} 180 L${x + 9} 187 L${x - 9} 187 Z`, '#b98ea0', '', 2.6);
+      const tail = 'M130 176 C156 182 168 168 162 150 C158 140 166 128 178 128 C172 136 176 146 180 156 C186 176 164 192 130 188 Z';
+      return {
+        back: shape(tail, MANE[0], line('M140 178 C160 176 168 162 166 148', 2.2, MANE[1]) + line('M148 184 C170 180 178 166 176 150', 2.2, '#fff'), 4),
+        bodyIn: `<path d="M86 104 C88 120 95 128 100 131 C105 128 112 120 114 104 Z" fill="${b}"/>`,
+        over: hoof(92) + hoof(108),
+        legs: 154,
+        // griva za glavo (na levi pada do ramen), ušesa, rog
+        ears: shape('M64 42 C46 50 36 68 38 86 C32 92 34 102 42 106 C38 114 44 122 52 120 C56 128 66 128 70 120 C76 124 84 120 84 112 C70 96 66 68 80 44 Z', MANE[0],
+              line('M62 52 C50 64 46 82 48 100', 2.2, MANE[1]) + line('M70 60 C62 76 62 96 66 112', 2.2, '#fff'), 4)
+            + both('M62 48 C60 36 62 24 68 14 C76 22 80 32 78 44 Z', d => shape(d, c, '', 4.2))
+            + both('M65 41 C64 33 65 26 68 20 C73 26 75 32 74 39 Z', d => `<path d="${d}" fill="${PAD}"/>`)
+            + shape('M92 34 L100 -2 L108 34 Z', '#f4c542', line('M94 26 L106 22 M95 16 L105 12 M97 7 L103 4', 2, '#d89936'), 3.6),
+        headIn: `<ellipse cx="100" cy="98" rx="28" ry="15" fill="${muzzle}"/>`,
+        face: `<ellipse cx="92" cy="96" rx="2.4" ry="1.8" fill="${OL}"/><ellipse cx="108" cy="96" rx="2.4" ry="1.8" fill="${OL}"/>` + line('M93 104 Q100 108 107 104', 2.4)
+            // šiška čez čelo
+            + shape('M70 44 C80 30 104 26 122 34 C112 36 106 42 104 50 C98 42 90 42 86 52 C82 46 76 44 70 44 Z', MANE[0], line('M84 40 C92 34 104 32 114 34', 1.8, '#fff'), 3.4)
+      };
+    }
+  });
   SP.jez = SP.macka;   // stari ježki (pred 19. 10. 2026) so postali mucke
 
   /* ── oprema iz trgovine (supabase_ljubljencek.sql, pet_shop) ──
@@ -242,7 +339,16 @@
     metuljcek: { slot: 'vrat',  name: 'Metuljček' },
     bandana:   { slot: 'vrat',  name: 'Rutica' },
     ocala:     { slot: 'obraz', name: 'Očala' },
-    soncna:    { slot: 'obraz', name: 'Sončna očala' }
+    soncna:    { slot: 'obraz', name: 'Sončna očala' },
+    /* Čarovniška oprema 2. sezone (baza: zagon-sql 18, pet_shop.season = 2) */
+    carklobuk: { slot: 'glava', name: 'Čarovniški klobuček', hidesEars: true, season: 2 },
+    zvezdica:  { slot: 'glava', name: 'Zvezdica v laseh', season: 2 },
+    tiara:     { slot: 'glava', name: 'Ledena tiara', season: 2 },
+    plascek:   { slot: 'vrat',  name: 'Čarobni plašček', season: 2 },
+    amulet:    { slot: 'vrat',  name: 'Lunin amulet', season: 2 },
+    zvoncek:   { slot: 'vrat',  name: 'Ovratnica z zvončkom', season: 2 },
+    zvocala:   { slot: 'obraz', name: 'Zvezdna očala', season: 2 },
+    monokel:   { slot: 'obraz', name: 'Monokel', season: 2 }
   };
   const SLOT_NAME = { glava: 'Na glavo', vrat: 'Okoli vratu', obraz: 'Na oči' };
   function accHead(id) {
@@ -270,6 +376,18 @@
         + shape('M64 60 C80 48 120 48 136 60 C130 66 70 66 64 60 Z', '#3a3550', `<path d="M60 50 L140 50 L140 56 L60 56 Z" fill="#fff" opacity=".25"/>`, 3.2)
         + line('M52 95 C58 106 76 112 100 112 C124 112 142 106 148 95', 2.6, '#3a3550');
     }
+    // čarovniški klobuček: vijoličen, z zlatim trakom in zvezdo, konica zavihana nazaj
+    if (id === 'carklobuk') return `<g transform="rotate(-6 100 44) translate(100 48) scale(1.06) translate(-100 -48)">`
+      + shape('M72 46 C80 30 86 14 100 2 C108 -4 120 -4 126 2 C116 2 110 8 112 18 C114 28 122 38 128 46 Z', '#5a4fc0',
+          `<path d="M60 36 L140 36 L140 46 L60 46 Z" fill="#f4c542"/><ellipse cx="90" cy="20" rx="5" ry="10" fill="#fff" opacity=".25" transform="rotate(30 90 20)"/>`, 3.6)
+      + shape('M52 48 C72 38 128 38 148 48 C128 58 72 58 52 48 Z', '#3d3391', '', 3.6)
+      + `<path d="${starPath(104, 26, 7)}" fill="#f4c542" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`
+      + sparkle(130, 6, 5) + `</g>`;
+    if (id === 'zvezdica') return `<path d="${starPath(126, 38, 11)}" fill="#f4c542" stroke="${OL}" stroke-width="2.8" stroke-linejoin="round"/>`
+      + `<circle cx="126" cy="39" r="3" fill="#fff6b0"/>` + sparkle(142, 26, 5) + sparkle(112, 24, 3.5);
+    if (id === 'tiara') return shape('M70 44 L76 28 L86 38 L92 22 L100 34 L108 22 L114 38 L124 28 L130 44 Q100 52 70 44 Z', '#cfeeff',
+        `<path d="M60 40 L140 40 L140 52 L60 52 Z" fill="#9fd6f2"/>` + line('M92 26 L95 34 M108 26 L105 34', 1.4, '#fff'), 3.2)
+      + `<path d="M100 38 L104 43 L100 48 L96 43 Z" fill="#7fc8ff" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`;
     if (id === 'cilinder') return `<g transform="rotate(-8 100 40)">`
       + shape('M80 40 L84 6 L116 6 L120 40 Z', '#2f2a36', `<path d="M80 30 L120 30 L120 36 L80 36 Z" fill="#c0392b"/>`, 3.5)
       + shape('M68 40 C80 34 120 34 132 40 C120 46 80 46 68 40 Z', '#2f2a36', '', 3.5) + `</g>`;
@@ -281,9 +399,16 @@
       + shape('M96 18 C95 10 97 5 101 5 C105 5 106 10 105 18 Z', '#d63a3a', '', 3) + `</g>`;
     return '';
   }
-  function accFace(id, y, r) {
+  function accFace(id, y, r, X = EYE_X) {
+    const R0 = r + 4;
+    if (id === 'zvocala') return X.map(x => `<path d="${starPath(x, y + 1, R0 + 4)}" fill="#ffb3d1" fill-opacity=".35" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>`
+        + `<path d="${starPath(x, y + 1, R0 + 1)}" fill="none" stroke="#e86aa0" stroke-width="1.6" stroke-linejoin="round"/>`).join('')
+      + line(`M${X[0] + R0 + 1} ${y - 2} Q100 ${y - 8} ${X[1] - R0 - 1} ${y - 2}`, 3);
+    if (id === 'monokel') return `<circle cx="${X[1]}" cy="${y}" r="${R0 + 1}" fill="rgba(255,255,255,.18)" stroke="#d9a63a" stroke-width="4"/><circle cx="${X[1]}" cy="${y}" r="${R0 + 1}" fill="none" stroke="${OL}" stroke-width="1.4"/>`
+      + `<path d="M${X[1] + R0} ${y + 4} C${X[1] + R0 + 8} ${y + 20} ${X[1] + R0 - 2} ${y + 34} ${X[1] + R0 + 6} ${y + 44}" fill="none" stroke="#d9a63a" stroke-width="2" stroke-dasharray="3 2.4"/>`
+      + `<path d="M${X[1] - 5} ${y - 6} L${X[1] - 1} ${y - 9}" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`;
     if (id !== 'ocala' && id !== 'soncna') return '';
-    const R = r + 4, fill = id === 'soncna' ? '#2b2530' : 'rgba(255,255,255,.15)', op = id === 'soncna' ? .92 : 1;
+    const R = r + 4, fill = id === 'soncna' ? '#2b2530' : 'rgba(255,255,255,.15)', op = id === 'soncna' ? .92 : 1, EYE_X = X;
     return EYE_X.map(x => `<circle cx="${x}" cy="${y}" r="${R}" fill="${fill}" opacity="${op}" stroke="${OL}" stroke-width="3.2"/>`).join('')
       + (id === 'soncna' ? EYE_X.map(x => `<path d="M${x - 7} ${y - 5} L${x - 2} ${y - 9}" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>`).join('') : '')
       + line(`M${EYE_X[0] + R} ${y} Q100 ${y - 6} ${EYE_X[1] - R} ${y}`, 3);
@@ -294,6 +419,20 @@
     if (id === 'sal') return shape('M66 114 C86 128 114 128 134 114 L136 126 C114 140 86 140 64 126 Z', '#e0874a',
         `<path d="M60 118 L140 118 L140 122 L60 122 Z" fill="#fdfcf3" opacity=".7"/>`, 3)
       + shape('M114 128 L126 128 L130 160 L116 160 Z', '#e0874a', `<path d="M110 146 L134 146 L134 150 L110 150 Z" fill="#fdfcf3" opacity=".7"/>`, 3);
+    // čarobni plašček: robova padata ob telesu, ovratnik in zvezdna zaponka pod brado
+    if (id === 'plascek') {
+      const side = 'M68 114 C58 132 52 158 50 182 C58 186 66 184 72 180 C72 152 76 130 86 118 Z';
+      return both(side, d => shape(d, '#3d3391', `<path d="M40 150 L160 150 L160 200 L40 200 Z" fill="#2a2470" opacity=".35"/>`, 3.6))
+        + [[58, 150], [56, 170], [142, 150], [144, 170]].map(([x, y]) => `<path d="${starPath(x, y, 3.2)}" fill="#f4c542"/>`).join('')
+        + shape('M64 112 C84 124 116 124 136 112 L138 122 C116 136 84 136 62 122 Z', '#5a4fc0', '', 3.2)
+        + `<path d="${starPath(100, 127, 8)}" fill="#f4c542" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    }
+    if (id === 'amulet') return line('M74 116 C84 132 116 132 126 116', 2.4, '#d9a63a') + line('M100 130 L100 136', 2, '#d9a63a')
+      + `<circle cx="100" cy="145" r="9.5" fill="#f4c542" stroke="${OL}" stroke-width="2.6"/>`
+      + `<path d="M103 139 a6 6 0 1 0 2 11 a4.6 4.6 0 1 1 -2 -11 Z" fill="#3d3391"/>` + sparkle(112, 140, 3.5, '#fff');
+    if (id === 'zvoncek') return shape('M70 116 C86 126 114 126 130 116 L130 124 C114 134 86 134 70 124 Z', '#3f9a6a', '', 3)
+      + shape('M93 140 C93 131 107 131 107 140 L110 146 L90 146 Z', '#f4c542', `<ellipse cx="97" cy="136" rx="2.4" ry="3.6" fill="#fff" opacity=".6"/>`, 2.6)
+      + `<circle cx="100" cy="148" r="2.6" fill="#d9a63a" stroke="${OL}" stroke-width="1.6"/>`;
     if (id === 'metuljcek') return shape('M100 124 L82 114 L82 134 Z', '#6a4fc0', '', 3) + shape('M100 124 L118 114 L118 134 Z', '#6a4fc0', '', 3)
       + `<circle cx="100" cy="124" r="5" fill="#8a6fe0" stroke="${OL}" stroke-width="2.5"/>`;
     // rdeča rutica (bandana): trak okoli vratu in trikotnik z belim robom in vzorcem
@@ -323,9 +462,9 @@
     const eq = pet.equip || {}, noEars = ACC[eq.glava] && ACC[eq.glava].hidesEars;
     // pod čelado, kapo in baretko ima sova okroglo glavo (čopki bi štrleli skozi)
     const headS = shape(noEars && pet.species === 'sova' ? HEAD : sp.headD || HEAD, c, patternFill(pet.pattern, c, 100, 66, 34, true) + (sp.headIn || ''), 4.4);
-    const cheeks = eyeX.map((x, i) => `<ellipse cx="${x + (i ? 12 : -12)}" cy="${eyeY + 12}" rx="8.5" ry="5" fill="#f7a1b2" opacity=".85"/>`).join('');
+    const cheeks = eyeX.map((x, i) => `<ellipse cx="${sp.cheekX ? sp.cheekX[i] : x + (i ? 12 : -12)}" cy="${sp.cheekY || eyeY + 12}" rx="8.5" ry="5" fill="#f7a1b2" opacity=".85"/>`).join('');
     const headAll = (noEars ? '' : sp.ears || '') + headS + cheeks + sp.face + eyes(pet.eyes, eyeX[0], eyeX[1], eyeY, eyeR)
-      + accFace(eq.obraz, eyeY, 8) + accHead(eq.glava);
+      + accFace(eq.obraz, eyeY, 8, eyeX) + (sp.hatY ? `<g transform="translate(0 ${sp.hatY})">${accHead(eq.glava)}</g>` : accHead(eq.glava));
     // glavo povečamo okoli vratu (100, 110)
     const k = head || 1;
     return (sp.back || '') + body + legs + (sp.over || '') + accNeck(eq.vrat)
@@ -350,6 +489,25 @@
       inner = `<path d="M30 30 L170 30 L170 190 L30 190 Z" fill="${mix(c, '#ffffff', .78)}"/>`
         + `<g transform="translate(100 124) scale(.68) translate(-100 -128)">${dragonSleep(pet, false)}</g>`
         + `<ellipse cx="74" cy="72" rx="8" ry="16" fill="#fff" opacity=".75" transform="rotate(24 74 72)"/>`;
+    } else if (pet.species === 'zaba') {
+      // žabje jajce: prosojna žele kroglica, v njej spi zvit paglavček
+      inner = `<path d="M30 30 L170 30 L170 190 L30 190 Z" fill="${mix('#cfeff4', c, .18)}"/>`
+        + [[64, 70, 9], [140, 92, 7], [58, 150, 6], [138, 160, 10], [110, 58, 5]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".55"/>`).join('')
+        + shape('M116 128 C138 136 146 156 132 170 C126 160 120 150 106 142 Z', c, `<path d="M120 140 C134 146 140 158 132 168" fill="none" stroke="${light(c)}" stroke-width="5" opacity=".7"/>`, 3.6)
+        + shape('M72 112 C72 94 86 84 100 84 C116 84 128 94 128 112 C128 130 116 140 100 140 C84 140 72 130 72 112 Z', c, `<ellipse cx="100" cy="128" rx="18" ry="10" fill="${b}"/>`, 3.8)
+        + sleepEye(89, 110, 5.5) + sleepEye(111, 110, 5.5) + line('M95 122 Q100 125 105 122', 2.2)
+        + `<ellipse cx="80" cy="120" rx="5" ry="3" fill="#f7a1b2"/><ellipse cx="120" cy="120" rx="5" ry="3" fill="#f7a1b2"/>`
+        + `<ellipse cx="66" cy="96" rx="6" ry="14" fill="#fff" opacity=".7" transform="rotate(18 66 96)"/>`;
+    } else if (pet.species === 'mocerad') {
+      // jajce z rumenimi lisami, v njem zvit močeradek s plamenčkom na repu
+      const Y = '#f2c94a', sp = pts => pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${Y}" stroke="${OL}" stroke-width="1.8"/>`).join('');
+      inner = `<path d="M30 30 L170 30 L170 190 L30 190 Z" fill="#fbf2e2"/>` + sp([[62, 76, 6], [138, 70, 5], [52, 140, 5], [146, 136, 6], [100, 52, 4]])
+        + shape('M66 118 C58 146 80 168 108 166 C132 164 146 146 138 124 C132 140 120 150 102 150 C84 150 74 138 74 122 Z', c, sp([[86, 156, 4], [118, 156, 4]]), 3.6)
+        + FLAME(140, 118, .7)
+        + shape('M74 104 C74 86 86 76 100 76 C116 76 128 86 128 104 C128 122 116 132 100 132 C84 132 74 122 74 104 Z', c, sp([[86, 84, 4.5], [114, 84, 4.5]]), 3.8)
+        + sleepEye(89, 104, 5.5) + sleepEye(111, 104, 5.5) + line('M94 116 Q100 120 106 116', 2.2)
+        + `<ellipse cx="80" cy="113" rx="5" ry="3" fill="#f7a1b2"/><ellipse cx="120" cy="113" rx="5" ry="3" fill="#f7a1b2"/>`
+        + `<ellipse cx="66" cy="98" rx="5" ry="11" fill="#fff" opacity=".7" transform="rotate(14 66 98)"/>`;
     } else {
       const leaf = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})">${shape('M0 -16 C7 -7 7 7 0 16 C-7 7 -7 -7 0 -16 Z', mix(c, '#ffffff', .2), line('M0 -14 L0 14', 1.8, shade(c)), 2.6)}</g>`;
       inner = `<path d="M30 30 L170 30 L170 190 L30 190 Z" fill="#fbf2e2"/>`
@@ -361,7 +519,7 @@
         + leaf(66, 156, -30) + leaf(136, 152, 30) + leaf(124, 170, 50)
         + `<ellipse cx="62" cy="104" rx="5" ry="11" fill="#fff" opacity=".7" transform="rotate(14 62 104)"/>`;
     }
-    return shape(EGG, '#fff', inner + cracks(n), 4.4) + (pet.species === 'zmaj' && n < 3 ? zzz(140, 70) : '')
+    return shape(EGG, '#fff', inner + cracks(n), 4.4) + (pet.species !== 'sova' && n < 3 ? zzz(140, 70) : '')
       + (n >= 3 ? sparkle(160, 64, 8) + sparkle(40, 90, 6) : '');
   }
 
@@ -405,7 +563,18 @@
         patternFill(pet.pattern, c, 120, 116, 26), 4.2);
     const tipEar = d => shape(d, c, (fox ? `<path d="M20 40 L180 40 L180 74 L20 74 Z" fill="${SOCK}"/>` : ''), 4);
     // lisička ima visoka ušesa s temnimi konicami, mucek nižja z rožnato notranjostjo
-    const ears = fox
+    const sp = pet.species, bat = sp === 'netopir', rat = sp === 'podgana', uni = sp === 'samorog';
+    const earsX = bat
+      ? both0('M52 98 C42 82 40 66 46 52 C58 58 70 70 74 82 Z', 'M90 84 C96 70 106 58 118 54 C120 68 114 82 106 92 Z', d => shape(d, c, '', 4))
+        + `<path d="M55 90 C49 80 48 70 51 62 C58 66 64 73 67 80 Z" fill="${PAD}"/><path d="M97 84 C101 76 107 68 113 64 C113 72 110 80 105 86 Z" fill="${PAD}"/>`
+      : rat
+      ? shape('M54 100 C40 100 34 86 40 76 C46 66 62 68 66 80 C70 90 64 98 54 100 Z', c, '', 4) + shape('M96 86 C94 74 102 64 114 66 C124 68 126 82 118 90 C112 96 102 96 96 86 Z', c, '', 4)
+        + `<path d="M54 94 C45 94 41 86 45 80 C49 74 58 75 61 82 C63 88 60 93 54 94 Z" fill="${PAD}"/><path d="M101 85 C100 78 105 72 112 73 C118 74 119 82 115 87 C111 90 104 90 101 85 Z" fill="${PAD}"/>`
+      : uni
+      ? shape('M48 104 C40 120 42 140 52 150 C54 138 58 126 66 118 Z', MANE[1], '', 3.6)
+        + shape('M54 98 C50 88 52 78 58 70 C66 76 70 84 70 92 Z', c, '', 4) + shape('M92 88 C96 80 102 74 110 72 C112 80 110 88 104 94 Z', c, '', 4)
+      : null;
+    const ears = earsX != null ? earsX : fox
       ? tipEar('M52 98 C46 84 46 70 52 60 C60 64 70 72 74 82 Z') + tipEar('M90 84 C94 74 102 64 112 60 C114 70 112 84 106 92 Z')
         + `<path d="M56 90 C53 82 53 74 56 68 C60 71 65 76 68 82 Z" fill="${b}"/><path d="M97 83 C100 77 104 72 108 69 C109 75 108 81 104 87 Z" fill="${b}"/>`
       : tipEar('M52 100 C48 90 50 80 55 72 C63 76 70 82 74 88 Z') + tipEar('M90 88 C95 80 101 75 108 72 C110 80 108 88 104 95 Z')
@@ -415,12 +584,19 @@
       + (fox ? `<path d="M36 120 C52 122 66 120 78 128 C90 120 104 122 120 120 L120 150 L36 150 Z" fill="${b}"/>` : ''), 4.2);
     const face = (n >= 3 ? openEye(66, 117) : sleepEye(66, 118, 6)) + (n >= 2 ? openEye(90, 117) : sleepEye(90, 118, 6))
       + `<ellipse cx="57" cy="128" rx="6" ry="3.6" fill="#f7a1b2"/><ellipse cx="99" cy="128" rx="6" ry="3.6" fill="#f7a1b2"/>`
-      + (fox ? `<ellipse cx="78" cy="126" rx="3.6" ry="2.6" fill="${OL}"/>` : `<path d="M75 125 C75 123.5 81 123.5 81 125 C81 126.5 79.5 128 78 128 C76.5 128 75 126.5 75 125 Z" fill="${OL}"/>`)
+      + (fox ? `<ellipse cx="78" cy="126" rx="3.6" ry="2.6" fill="${OL}"/>` : rat ? `<ellipse cx="78" cy="126" rx="4" ry="3" fill="#f28aa0" stroke="${OL}" stroke-width="2"/>`
+        : `<path d="M75 125 C75 123.5 81 123.5 81 125 C81 126.5 79.5 128 78 128 C76.5 128 75 126.5 75 125 Z" fill="${OL}"/>`)
       + line('M72 131 Q75 134 78 131 Q81 134 84 131', 2)
-      + (fox ? '' : ['M50 124 L36 122', 'M50 129 L36 131', 'M106 124 L120 122', 'M106 129 L120 131'].map(d => line(d, 1.8)).join(''));
+      + (bat ? `<path d="M80 132 L81.6 136 L83.2 132 Z" fill="#fff" stroke="${OL}" stroke-width="1.3"/>` : '')
+      + (uni ? shape('M70 92 L78 62 L86 92 Z', '#f4c542', line('M73 84 L83 81 M75 75 L81 73', 1.6, '#d89936'), 3)
+             + shape('M56 96 C64 84 84 82 98 90 C90 92 86 96 84 102 C80 96 72 96 68 104 C66 98 62 96 56 96 Z', MANE[0], '', 3) : '')
+      + (fox || bat || uni ? '' : ['M50 124 L36 122', 'M50 129 L36 131', 'M106 124 L120 122', 'M106 129 L120 131'].map(d => line(d, 1.8)).join(''));
     // rep ovit spredaj, konica pod brado
-    const tail = shape('M150 122 C162 138 140 150 110 150 C92 150 74 150 62 144 C66 136 82 140 100 139 C124 138 144 136 150 122 Z', c,
-        fox ? `<ellipse cx="62" cy="144" rx="16" ry="10" fill="${b}"/>` : '', 3.8);
+    const TAIL = 'M150 122 C162 138 140 150 110 150 C92 150 74 150 62 144 C66 136 82 140 100 139 C124 138 144 136 150 122 Z';
+    const tail = rat ? line('M150 124 C160 140 140 152 104 150 C86 149 72 148 62 144', 8) + line('M150 124 C160 140 140 152 104 150 C86 149 72 148 62 144', 4.5, PAD)
+      : bat ? shape(TAIL, mix(c, '#3a2840', .28), line('M146 128 C140 140 120 144 100 144', 1.8, shade(mix(c, '#3a2840', .28))) + line('M130 138 L124 150 M108 142 L104 150', 1.8, shade(mix(c, '#3a2840', .28))), 3.8)
+      : uni ? shape(TAIL, MANE[0], line('M146 130 C138 142 112 146 80 144', 2, MANE[1]), 3.8)
+      : shape(TAIL, c, fox ? `<ellipse cx="62" cy="144" rx="16" ry="10" fill="${b}"/>` : '', 3.8);
     const z = n === 0 ? zzz(122, 82) : n === 1 ? `<text x="124" y="80" font-size="11" font-weight="900" font-family="system-ui, sans-serif" fill="#7a6f9a">z</text>`
       : n >= 3 ? sparkle(130, 74, 7) + sparkle(36, 96, 5) : '';
     return basketBack(0, pet) + body + ears + head + face + tail + basketFront(0, pet) + z;
@@ -490,7 +666,7 @@
     else {
       if (stage === 'koncna') s = `<circle cx="100" cy="110" r="88" fill="#dde236" opacity=".22"/><circle cx="100" cy="110" r="70" fill="#dde236" opacity=".18"/>` + s;
       s += creature(pet, 1);
-      if (stage === 'koncna') s += (pet.equip && pet.equip.glava ? '' : crown())
+      if (stage === 'koncna') s += (pet.equip && pet.equip.glava || pet.species === 'samorog' ? '' : crown())
         + sparkle(30, 60, 9) + sparkle(172, 48, 7) + sparkle(168, 140, 8) + sparkle(28, 150, 6);
     }
     /* inner: samo vsebina, za vgradnjo v drugo risbo (spremljevalec ob liku) */
