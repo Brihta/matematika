@@ -34,8 +34,7 @@
     background-image: radial-gradient(#fff 1px, transparent 1.5px), radial-gradient(#cfe3ff 1px, transparent 1.5px);
     background-size: 52px 52px, 80px 80px; background-position: 0 0, 26px 34px; }
   .odst > * { position: relative; }
-  .odst-grbi { grid-row: span 2; display: grid; grid-template-columns: repeat(2, 44px); gap: 4px; }
-  .odst-grbi img { width: 44px; height: 44px; display: block; filter: drop-shadow(0 2px 4px rgba(0,0,0,.35)); }
+  .odst-skr { grid-row: span 2; width: 92px; height: 92px; display: block; filter: drop-shadow(0 3px 6px rgba(0,0,0,.4)); }
   .odst-nad { font-weight: 800; font-size: .95rem; color: #d9e4ff; }
   .odst-nad b { color: #fff; font-size: 1.15rem; }
   .odst-ura { display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch; }
@@ -47,7 +46,7 @@
   .odst-pod i { font-style: normal; background: rgba(255,255,255,.14); border-radius: 999px; padding: 2px 9px; font-weight: 800; font-size: .74rem; margin-left: 6px; }
   @media (max-width: 520px) {
     .odst { padding: 14px; gap: 6px 12px; }
-    .odst-grbi { grid-template-columns: repeat(2, 30px); } .odst-grbi img { width: 30px; height: 30px; }
+    .odst-skr { width: 64px; height: 64px; }
     .odst-ura { gap: 5px; } .odst-ura div { min-width: 0; flex: 1; padding: 5px 4px; } .odst-ura b { font-size: 1.45rem; }
   }
   </style>`);
@@ -56,12 +55,23 @@
   box.className = 'odst';
   box.id = 'odstevalnik';
   box.setAttribute('aria-label', 'Odštevanje do sezone čarovnikov');
-  box.innerHTML = `<div class="odst-grbi">${['medvedi', 'volkovi', 'gamsi', 'orli'].map(h => `<img src="grbi/${h}-scit.png" alt="" width="44" height="44">`).join('')}</div>
+  // Zapečaten svitek s pečatom in vprašajem: skrivnost, ki ne izda ničesar (Nino, 19. 12. 2026: pasica naj ničesar ne izda).
+  const SVITEK = `<svg class="odst-skr" viewBox="0 0 92 92" aria-hidden="true">
+      <rect x="14" y="24" width="64" height="46" rx="5" fill="#f3e3b8"/>
+      <path d="M14 34h64M14 60h64" stroke="#d8c08a" stroke-width="2"/>
+      <rect x="8" y="18" width="12" height="58" rx="6" fill="#e2cb92"/><rect x="72" y="18" width="12" height="58" rx="6" fill="#e2cb92"/>
+      <circle cx="14" cy="18" r="4" fill="#b98c3e"/><circle cx="14" cy="76" r="4" fill="#b98c3e"/>
+      <circle cx="78" cy="18" r="4" fill="#b98c3e"/><circle cx="78" cy="76" r="4" fill="#b98c3e"/>
+      <path d="M42 58l-5 16 7-4 4 7 3-17z" fill="#8e1f2c"/>
+      <circle cx="46" cy="47" r="15" fill="#b3263a"/><circle cx="46" cy="47" r="11" fill="none" stroke="#d9505f" stroke-width="1.5"/>
+      <text x="46" y="53.5" text-anchor="middle" font-size="18" font-weight="900" font-family="Georgia, serif" fill="#ffd9a0">?</text>
+    </svg>`;
+  box.innerHTML = `${SVITEK}
     <div class="odst-nad">🔮 <b>Sezona čarovnikov</b> se začne čez</div>
     <div class="odst-ura" role="timer" aria-live="off">
       <div><b id="odstD">0</b><small id="odstDl">dni</small></div><div><b id="odstH">0</b><small>ur</small></div>
       <div><b id="odstM">0</b><small>min</small></div><div><b id="odstS">0</b><small>s</small></div></div>
-    <p class="odst-pod">V ponedeljek, 4. januarja, ob 7.00. Stari Čarovnik Brihta te bo razvrstil v hišo.<i id="odstPred" hidden>predogled</i></p>`;
+    <p class="odst-pod">Upam, da ste pripravljeni. Kaj vas čaka, ve samo Stari Čarovnik Brihta.<i id="odstPred" hidden>predogled</i></p>`;
   const tiles = document.querySelector('#homeScreen .home-tiles');
   if (!tiles) return;
   tiles.insertAdjacentElement('beforebegin', box);

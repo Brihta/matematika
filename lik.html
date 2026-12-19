@@ -324,6 +324,7 @@ html { touch-action: manipulation; }
   .hs-crest h2 { margin: 0; font-size: 1.5rem; } .hs-crest small { font-weight: 700; opacity: .9; }
   .hs-geslo-big { font-size: 1.35rem; font-weight: 900; text-align: center; margin: 16px 0 2px; }
   .hs-geslo2 { text-align: center; color: var(--muted); font-style: italic; margin: 0 0 14px; }
+  .hs-geslo2 span { display: inline-block; }   /* rek z dvema stavkoma se prelomi med stavkoma, ne sredi stavka */
   .hs-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .hs-facts div, .hs-power { background: var(--bg); border-radius: 14px; padding: 10px 12px; }
   .hs-facts small, .hs-power small { display: block; color: var(--muted); font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
@@ -1643,7 +1644,7 @@ const HOUSES = {
     pod: 'Varuhi gozda', dom: 'brlog pod starim hrastom, globoko v kočevskih gozdovih', el: 'zemlja', kamen: 'jantar',
     odlike: ['vztrajnost', 'zanesljivost', 'moč'], v: 'vztrajnost', moc: 'Zvestoba: vadim vsak dan, da ne prekinem niza.',
     geslo: 'Medved ne odneha!',
-    govor: 'Vidim srce, ki ne odneha, tudi ko je pot dolga in strma. Tvoja moč je vztrajnost: vsak dan narediš korak naprej in nič te ne ustavi. Na tebe se drugi lahko zanesejo, ker ostaneš, ko drugi obupajo. Zelena halja naj te spominja na stari hrast, ki ga ne podre noben vihar. Dom Medvedov te sprejema. Medved ne odneha!', geslo2: 'Kjer stoji medved, se zemlja ne zamaje.' },
+    govor: 'Vidim srce, ki ne odneha, tudi ko je pot dolga in strma. Tvoja moč je vztrajnost: vsak dan narediš korak naprej in nič te ne ustavi. Na tebe se drugi lahko zanesejo, ker ostaneš, ko drugi obupajo. Zelena halja naj te spominja na stari hrast, ki ga ne podre noben vihar. Dom Medvedov te sprejema. Medved ne odneha!', geslo2: 'Kdor vztraja, ta zmaguje. Vedno naprej, nikoli nazaj.' },
   volkovi: { name: 'Volkovi', dat: 'VOLKOVOM', gen: 'Volkov', e: '🐺', col: '#2c4a8c', trim: '#c9d3de', gem: '#cfe3ff', ink: '#fff',
     pod: 'Nočni trop', dom: 'ledena votlina pod Snežnikom', el: 'noč in veter', kamen: 'mesečev kamen',
     odlike: ['sodelovanje', 'zvestoba', 'bistrost'], v: 'sodelovanje', moc: 'Bitka in Naš trop: skupaj zmoremo več.',
@@ -1653,7 +1654,7 @@ const HOUSES = {
     pod: 'Gorski skakalci', dom: 'skalni greben pod Triglavom', el: 'skala', kamen: 'rubin',
     odlike: ['spretnost', 'hitrost', 'drznost'], v: 'drznost', moc: 'Tekmovanje: hitri in natančni v 60 sekundah.',
     geslo: 'Skok za skokom do vrha!',
-    govor: 'Vidim hitre noge in še hitrejšo glavo. Tvoja moč je spretnost: skočiš tja, kamor si drugi ne upajo, in vsak skok je natančen. Novih izzivov se ne bojiš, ker veš, da se vsak vrh osvoji skok za skokom. Rdeča halja naj žari kot sončni zahod na Triglavu, ko si spet višje kot včeraj. Dom Gamsov te sprejema. Skok za skokom do vrha!', geslo2: 'Kjer drugi vidijo steno, gams vidi pot.' },
+    govor: 'Vidim hitre noge in še hitrejšo glavo. Tvoja moč je spretnost: skočiš tja, kamor si drugi ne upajo, in vsak skok je natančen. Novih izzivov se ne bojiš, ker veš, da se vsak vrh osvoji skok za skokom. Rdeča halja naj žari kot sončni zahod na Triglavu, ko si spet višje kot včeraj. Dom Gamsov te sprejema. Skok za skokom do vrha!', geslo2: 'Vsak skok te pelje višje kot včeraj.' },
   orli:    { name: 'Orli', dat: 'ORLOM', gen: 'Orlov', e: '🦅', col: '#e0aa24', trim: '#2a4fa8', gem: '#ffe680', ink: '#2a1e08',
     pod: 'Varuhi neba', dom: 'orlovo gnezdo nad Logarsko dolino', el: 'svetloba', kamen: 'sončni kamen',
     odlike: ['pogum', 'jasen pogled', 'modrost'], v: 'pogum', moc: 'Poštevanke in Pogum: vedno se lotim najtežjega.',
@@ -2795,7 +2796,7 @@ function renderHouse() {
   const c = HOUSE_COUNTS || {}, max = Math.max(1, ...Object.values(c));
   $('view').innerHTML = `<div class="panel hs-home" style="--hc:${x.col};--hi:${x.ink}">
       <div class="hs-crest">${grb(HOUSE)}<div><h2>Dom ${x.gen}</h2><small>${x.pod}</small></div></div>
-      <p class="hs-geslo-big">»${x.geslo}«</p><p style="text-align:center;margin:0 0 6px"><button class="btn btn-soft" data-do="hsSay" data-h="${HOUSE}">🔊 Kaj ti je rekel Stari Čarovnik</button></p><p class="hs-geslo2">${x.geslo2}</p>
+      <p class="hs-geslo-big">»${x.geslo}«</p><p style="text-align:center;margin:0 0 6px"><button class="btn btn-soft" data-do="hsSay" data-h="${HOUSE}">🔊 Kaj ti je rekel Stari Čarovnik</button></p><p class="hs-geslo2">${x.geslo2.split(/(?<=\.) /).map(t => `<span>${t}</span>`).join(' ')}</p>
       <div class="hs-facts">
         <div><small>Dom</small><b>${x.dom[0].toUpperCase() + x.dom.slice(1)}</b></div>
         <div><small>Element</small><b>${x.el}</b></div>
