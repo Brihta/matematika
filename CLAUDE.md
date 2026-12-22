@@ -79,6 +79,12 @@ na vse te strani, zato bodi previden.
   🎯 Cilj varčevanja (`brihta_cilj_<id>`, samo na napravi): na odru piše, koliko še manjka.
 - »Kaj je novega v sezoni čarovnikov« (lik.html `novostiOnce`, 17. 12. 2026): enkrat na sezono (localStorage `brihta_novosti_<sezona>_<id>`),
   ko je otrok v hiši in so ovojnice odprte; 6 kartic vodi naravnost do Akademije, Bitke hiš, palice, Opreme (»Lahko kupim«), cilja, albuma.
+- `vadba.js` + `medalje.js`: **Arena**, nov videz vadbe poštevanke, in pet novih medalj (Nino, 22. 12. 2026: »outdated … more modern and slicker«;
+  od treh smeri je izbral Areno). **Privzeto izklopljeno**, vidi se z `?vadba=1` (do zaprtja zavihka; `?vadba=0` izklopi). Za vklop za vse: `vklop = true`.
+  Samo preobleka: ovije funkcije iz script.js (render, HUD, medalja, recordTableStat), računi, časi, beleženje in seja ostanejo tam. Velja le za
+  kviz in tipkovnico pri poštevanki (`body.arena`), ne za Do 20, Tekmovanje, Bitko. Lik z opremo da album.js (`albumHero`), gost vidi sovo.
+  Knjige v »Kaj vadim?« kažejo znanje (`get_my_facts`, brez novega SQL), »Predlagaj mi« izbere do 3 najslabše. Barve po zmagovalni hiši (`html.hz-…`) in zimi.
+  Medalje: les, železo, bron, srebro, zlato s sovo Brihto (`Medalje.draw(i, px)`, pod 56 px poenostavljene). Mejniki 0/30/80/175/350 ostanejo.
 - `odstevalnik.js`: odštevanje do 4. 1. 2027 ob 7.00 na začetnem zaslonu (Nino, 16. 12. 2026). Vidi ga preizkuševalec (pik5, zastavica
   `brihta_zima_pz` iz zima.js) in `?odstevalnik=1`; od 25. 12. 2026 VSI, tudi neprijavljeni (`ZA_VSE = true`, Nino 17. 12.: »Da, za vse«).
 - `bitka-his.js`: **Bitka hiš** (načrt Nino 1. 11. 2026, narejeno 17. 12. 2026; baza `gamifikacija/zagon-sql/16-bitka-his.sql`,

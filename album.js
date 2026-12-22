@@ -115,6 +115,9 @@
      x, y = mesto na zaslonu glavne strani; brez uroka ali brez palice v roki se ne zgodi nič. */
   window.albumPuh = (x, y, size) => { try { const w = W(), u = w && w.mojUrok && w.mojUrok(); if (u) w.Palica.puh(document, u, x, y, size); return !!u; } catch (e) { return false; } };
 
+  /* Cel lik z opremo za Areno (vadba.js); '' = ni prijavljenega učenca, sezone ali lika. */
+  window.albumHero = () => { if (!active() || !ready()) return ''; const w = W(), S = w.S; return w.hero(S.look, (S.equip && S.equip[S.active]) || {}, '70 -14 390 510', true); };
+
   /* lik.html pokliče ob vsakem novem stanju iz baze. */
   window.albumChanged = function (st) {
     const prev = state;
@@ -246,6 +249,7 @@
   }
 
   function render() {
+    if (window.vadbaLik) vadbaLik();   // vadba.js: lik v Areni
     const hh = $('homeHero');
     if (!active()) {
       buddy.classList.remove('on'); if (hh) { hh.innerHTML = ''; hh.parentNode.classList.remove('has-hero'); }
