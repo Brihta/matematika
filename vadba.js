@@ -1,18 +1,27 @@
 /* Arena: nov videz vadbe poštevanke (Nino, 22. 12. 2026: »this type of play is outdated … more modern and slicker«; izbral je smer Arena).
-   PRIVZETO IZKLOPLJENO: vidi se samo z ?vadba=1 na koncu naslova (velja do zaprtja zavihka), ?vadba=0 ga izklopi.
+   PRIVZETO IZKLOPLJENO: samodejno jo vidi samo Ninov preizkusni račun pik5 (Nino, 22. 12. 2026), sicer z ?vadba=1 na koncu
+   naslova (velja do zaprtja zavihka); ?vadba=0 jo izklopi, tudi pri pik5. Ni vezano na album_testers (8. korak SQL ga ugasne).
    Ta datoteka je samo preobleka. Računi, časi, beleženje odgovorov, seja in cekini ostanejo v script.js: tu ovijemo
    njegove funkcije (kot album.js), obstoječe elemente #quizArea in #keypadArea le premaknemo in preoblečemo.
    Velja samo za kviz in tipkovnico pri poštevanki (body.arena); Do 20, Tekmovanje in Bitka ostanejo, kot so.
    Barve: zmagovalna hiša (html.hz-…, bitka-his.js), sicer vijolična; zima po html.zima. Nove medalje: medalje.js.
    Brez utripanja in bliska; pri prefers-reduced-motion ni gibanja. */
 (function () {
-  let vklop = false;
+  const VIDI = ['pik5'];
+  const preizkus = () => !!profile && !teacherSession && VIDI.includes(String(profile.username).toLowerCase());
+  let izbira = null;    // '1' = vklopljeno, '0' = izklopljeno, null = odloča račun
   try {
     const q = new URLSearchParams(location.search).get('vadba');
-    if (q === '1') sessionStorage.setItem('brihta_vadba', '1');
-    if (q === '0') sessionStorage.removeItem('brihta_vadba');
-    vklop = q !== '0' && (q === '1' || sessionStorage.getItem('brihta_vadba') === '1');
-  } catch (e) { vklop = /[?&]vadba=1\b/.test(location.search); }
+    if (q === '1' || q === '0') sessionStorage.setItem('brihta_vadba', q);
+    izbira = sessionStorage.getItem('brihta_vadba');
+  } catch (e) { const m = /[?&]vadba=([01])\b/.exec(location.search); izbira = m && m[1]; }
+  const vklop = izbira ? izbira === '1' : preizkus();
+  /* Prijava ali odjava pik5: stran se enkrat naloži znova (sekundo pozneje, da se statistika prej shrani). */
+  if (!izbira) {
+    const origSave = window.saveProfile; let caka = 0;
+    window.saveProfile = function () { const r = origSave.apply(this, arguments);
+      clearTimeout(caka); if (preizkus() !== vklop) caka = setTimeout(() => { if (preizkus() !== vklop) location.reload(); }, 1000); return r; };
+  }
   if (!vklop || !window.Medalje) return;
 
   const $ = id => document.getElementById(id), MIR = matchMedia('(prefers-reduced-motion: reduce)');

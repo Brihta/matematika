@@ -80,7 +80,7 @@ na vse te strani, zato bodi previden.
 - »Kaj je novega v sezoni čarovnikov« (lik.html `novostiOnce`, 17. 12. 2026): enkrat na sezono (localStorage `brihta_novosti_<sezona>_<id>`),
   ko je otrok v hiši in so ovojnice odprte; 6 kartic vodi naravnost do Akademije, Bitke hiš, palice, Opreme (»Lahko kupim«), cilja, albuma.
 - `vadba.js` + `medalje.js`: **Arena**, nov videz vadbe poštevanke, in pet novih medalj (Nino, 22. 12. 2026: »outdated … more modern and slicker«;
-  od treh smeri je izbral Areno). **Privzeto izklopljeno**, vidi se z `?vadba=1` (do zaprtja zavihka; `?vadba=0` izklopi). Za vklop za vse: `vklop = true`.
+  od treh smeri je izbral Areno). **Privzeto izklopljeno**: samodejno jo vidi samo `pik5` (seznam `VIDI`), drugi z `?vadba=1` (do zaprtja zavihka; `?vadba=0` izklopi). Za vklop za vse: `const vklop = izbira !== "0"`.
   Samo preobleka: ovije funkcije iz script.js (render, HUD, medalja, recordTableStat), računi, časi, beleženje in seja ostanejo tam. Velja le za
   kviz in tipkovnico pri poštevanki (`body.arena`), ne za Do 20, Tekmovanje, Bitko. Lik z opremo da album.js (`albumHero`), gost vidi sovo.
   Knjige v »Kaj vadim?« kažejo znanje (`get_my_facts`, brez novega SQL), »Predlagaj mi« izbere do 3 najslabše. Barve po zmagovalni hiši (`html.hz-…`) in zimi.
