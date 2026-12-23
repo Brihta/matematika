@@ -692,7 +692,11 @@ const BRADE = {
     + obrocek(213, 320, 8, 27) + obrocek(299, 320, -8, 27) + brkiPolni(o) },
   dolga: { name: 'Dolga brada', draw: o => longBeard(o) }
 };
-const bradaId = o => BRADE[o.beard] ? o.beard : o.style === 'viking' ? 'polna' : 'brez';
+/* Brade so novost čarovniške sezone (Nino, 23. 12. 2026): do 4. 1. 2027 jih vidi samo preizkuševalec (pik5, sezona 2 iz baze).
+   Prej ni ne izbire v Jaz ne že shranjene brade na liku (tudi v dvorani); polna brada Vikinga ostane. */
+const BRADE_OD = '2027-01-04';
+const bradeOdprte = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` >= BRADE_OD || seasonId() === 2; };
+const bradaId = o => BRADE[o.beard] && bradeOdprte() ? o.beard : o.style === 'viking' ? 'polna' : 'brez';
 const hairStyle = o => HAIR[o.style] || HAIR.kratki;
 const hairBack = o => { const h = hairStyle(o);
   if (!h.B) return '';
@@ -2535,7 +2539,7 @@ function renderLook() {
   const nm = CHARS[S.active].names;
   $('view').innerHTML = `<div class="panel looks"><h3>Moj lik je</h3><div class="sw-row">${['m', 'f'].map((v, i) => `<button class="chip ${S.look.form === v ? 'on' : ''}" data-look="form" data-val="${v}">${nm[i]}</button>`).join('')}</div><h3>Koža</h3><div class="sw-row">${sw('skin')}</div><h3>Barva las</h3><div class="sw-row">${sw('hair')}</div>
     <h3>Frizura</h3><div class="sw-row">${Object.keys(HAIR).map(v => `<button class="chip ${S.look.style === v ? 'on' : ''}" data-look="style" data-val="${v}">${HAIR[v].name}</button>`).join('')}</div>
-    <h3>Brada</h3><div class="br-row">${Object.keys(BRADE).map(v => `<button class="br-tile ${bradaId(S.look) === v ? 'on' : ''}" data-look="beard" data-val="${v}">${hero({ ...S.look, beard: v }, {}, '106 44 300 400', true, null)}<b>${BRADE[v].name}</b></button>`).join('')}</div>
+${bradeOdprte() ? `<h3>Brada</h3><div class="br-row">${Object.keys(BRADE).map(v => `<button class="br-tile ${bradaId(S.look) === v ? 'on' : ''}" data-look="beard" data-val="${v}">${hero({ ...S.look, beard: v }, {}, '106 44 300 400', true, null)}<b>${BRADE[v].name}</b></button>`).join('')}</div>` : ''}
     <h3>Oči</h3><div class="sw-row">${sw('eye')}</div><p class="shop-note" style="margin-top:14px">✓ Videz je brezplačen in velja za vse tvoje like.</p></div>`;
 }
 
