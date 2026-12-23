@@ -20,8 +20,13 @@ na vse te strani, zato bodi previden.
   (halje, klobuki, kapuca, plašč, šal, platnica knjige, trakovi na metlah) riši s `HP()` (paleta `HPAL`, znak hiše `emblem()`);
   les, kovina, steklo in kristali ostanejo svoji. Modrec je vedno vijoličen (`withPal('_')`), vitez nespremenjen.
   Kroj halje sledi obliki lika iz »Moj videz« (Nino, 10. 12. 2026: »halja je malo dekliška«): Čarovnik nosi možato
-  `mageRobe` (raven kroj, pas z zaponko, škornji), Čarovnica `wizRobe`; vse tri halje (navadna, nočna, ledena) gredo skozi
+  `mageRobe` (pas z zaponko, trak spredaj), Čarovnica `wizRobe`; vse tri halje (navadna, nočna, ledena) gredo skozi
   `robeFor`, ki bere `DRAW_LOOK` (nastavi ga `hero`). Ogled obeh: `gamifikacija/ogled-halje.html` (`?big=medvedi,0` = ena velika).
+  **Spodnji del Čarovnikovih halj** (Nino, 23. 12. 2026: »it goes to the floor and then to the sides; ours look like a dress«):
+  vse halje z obliko `m` padejo do tal in se razlijejo v stran v dva koničasta kraka (`GEO.m` in `hemPts` v `halje.js`, privzete halje
+  prek `Halje.TLA`), rob je raven ob tleh, čevljev ni videti, plašči imajo svoj kroj (`plascM`, `plascZob`, `plascVal`). Brez valčkov in
+  zobcev; `hem` v seznamu HALJE velja samo še za Čarovnico (`GEO.f`, nespremenjena). Izrez kartice je širši (`haljaCrop`).
+  Ko spremeniš `halje.js` ali `svetovi.js`, povečaj `?v=` pri obeh v `lik.html` (sicer brskalnik do 10 minut meša staro in novo).
   Reža `metla` (od 13. 12. 2026 lik metlo DRŽI pokonci v levi roki, šop ob tleh; Nino: »na tleh izgleda smešno«. Desna roka ostane za palico. Lik zaradi metle ne lebdi; na kartici trgovine je metla sama): `items.slot` jo dovoli od koraka
   **Sestavi svojo palico** (od 13. 12. 2026, Nino): risbe in cene delov v `palice.js` (ročaj, vrh, barva vrha, okras;
   izvirne risbe, sij miren, brez utripanja). Deli so navadni predmeti 2. sezone v režah `palica-r/v/b/o` (id `pr-`, `pv-`,

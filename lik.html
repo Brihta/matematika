@@ -441,8 +441,9 @@ html { touch-action: manipulation; }
 <script src="grbi.js"></script>
 <script src="domovi.js"></script>
 <script src="palice.js"></script>
-<script src="halje.js"></script>
-<script src="svetovi.js"></script>
+<!-- ?v= povečaj ob vsaki spremembi datoteke, da brskalnik ne zmeša stare risbe z novo stranjo -->
+<script src="halje.js?v=2"></script>
+<script src="svetovi.js?v=2"></script>
 <script src="svetloba.js"></script>
 <script>
 /* ════════════════ RISANJE ════════════════ */
@@ -896,33 +897,25 @@ function mageRobe(P, o = {}) {
   // kapuca, spuščena na ramena (za vratom)
   s += part('M188 272 C180 236 210 218 256 218 C302 218 332 236 324 272 Q256 292 188 272 Z', DK, { shadow: 'M292 212 L342 212 L342 300 L292 300 Z' })
      + part('M206 262 C204 238 228 229 256 229 C284 229 308 238 306 262 Q256 276 206 262 Z', IN, { w: 3 });
-  // usnjeni škornji (pod robom halje)
-  for (const f of [1, -1]) {
-    const X = mir(f);
-    s += part(`M${X(216)} 464 L${X(251)} 466 L${X(252)} 488 Q${X(238)} 499 ${X(210)} 496 Q${X(193)} 494 ${X(196)} 482 Q${X(199)} 469 ${X(216)} 464 Z`, LE,
-              { w: 4, shadow: `M${X(186)} 487 L${X(262)} 487 L${X(262)} 504 L${X(186)} 504 Z`, hi: f > 0 ? 'M203 480 Q205 472 214 469 Q208 476 208 484 Z' : null });
-  }
-  // halja: raven kroj, spodaj le malo širša, raven rob
-  s += part('M212 250 Q256 240 300 250 L310 300 L348 474 Q256 492 164 474 L202 300 Z', C, {
-    shadow: 'M282 250 L292 300 L318 474 L440 494 L440 244 Z', hi: 'M205 304 L213 306 L179 468 L171 466 Z',
-    inner: line('M226 398 L218 470', 2.5, shade(C)) + line('M206 404 L196 466', 3, shade(C))
-         + line('M286 398 L294 470', 2.5, shade(C)) + line('M306 404 L316 466', 3, shade(shade(C))) });
-  if (night) s += star(214, 410, 5, T, 1.6) + star(300, 404, 6, T, 1.6) + star(196, 448, 4, T, 1.4) + star(322, 446, 4.5, T, 1.4) + star(230, 446, 3.5, T, 1.4)
-    + [[178, 420], [232, 428], [334, 402], [290, 448]].map(([x, y], i) => `<g class="tw" style="animation-delay:${i * .5}s">${sparkle(x, y, 5 + i % 2 * 2, '#eef3ff')}</g>`).join('');
+  // halja: kroj do tal z razlitim robom (halje.js: TLA; Nino, 23. 12. 2026), obroba in trak spredaj sta v obrisu halje
+  const TL = Halje.TLA, rb = TL.rob(9);
+  s += part(TL.telo(), C, { shadow: TL.shadow, hi: TL.hi, inner: TL.folds(C) });
+  if (night) s += star(206, 414, 5, T, 1.6) + star(308, 408, 6, T, 1.6) + star(176, 458, 5, T, 1.4) + star(338, 456, 5.5, T, 1.4) + star(222, 454, 4, T, 1.4)
+    + [[186, 430], [150, 482], [330, 426], [294, 450], [364, 482]].map(([x, y], i) => `<g class="tw" style="animation-delay:${i * .5}s">${sparkle(x, y, 5 + i % 2 * 2, '#eef3ff')}</g>`).join('');
   if (ice) {
     const flake = (x, y, r) => [0, 60, 120].map(a => `<path d="M${x} ${y - r} L${x} ${y + r} M${x - r * .32} ${y - r * .7} L${x} ${y - r * .45} L${x + r * .32} ${y - r * .7} M${x - r * .32} ${y + r * .7} L${x} ${y + r * .45} L${x + r * .32} ${y + r * .7}" transform="rotate(${a} ${x} ${y})" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" fill="none"/>`).join('');
-    s += flake(214, 416, 12) + flake(298, 410, 10) + flake(196, 448, 7) + flake(318, 446, 8)
-       + `<path d="M168 466 L176 444 L184 462 L194 436 L202 464 L212 446 L220 468 M292 468 L300 446 L310 464 L318 436 L328 462 L336 444 L344 466" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>`;
+    s += flake(206, 416, 12) + flake(306, 412, 11) + flake(176, 452, 8) + flake(338, 450, 9)
+       + `<path d="M142 488 L152 472 L162 486 L174 462 L184 486 L196 468 L208 488 L218 472 L226 488 M286 488 L294 472 L304 488 L316 468 L328 486 L338 462 L350 486 L360 472 L370 488" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>`;
   }
   // temna srajca v izrezu, ovratnik (črka V) in trak spredaj do tal z obrobo po zunanjem robu
   s += part('M228 246 Q256 258 284 246 L256 322 Z', IN, { w: 3 })
-     + part('M213 253 Q222 245 233 246 L256 306 L279 246 Q290 245 299 253 L268 326 L271 472 L241 472 L244 326 Z', DK,
-            { clip: true, inner: line('M217 255 L248 327 L245 470', 3, T) + line('M295 255 L264 327 L267 470', 3, T) });
-  s += [388, 418, 448].map(y => night ? star(256, y, 6.5, T, 1.6)
+     + part('M213 253 Q222 245 233 246 L256 306 L279 246 Q290 245 299 253 L268 326 C268 400 271 450 280 494 L232 494 C241 450 244 400 244 326 Z', DK,
+            { clip: true, inner: line('M217 255 L248 327 C248 400 245 450 237 493', 3, T) + line('M295 255 L264 327 C264 400 267 450 275 493', 3, T) });
+  s += [388, 418, 448, 474].map(y => night ? star(256, y, 6.5, T, 1.6)
     : `<path d="M256 ${y - 7} L261.5 ${y} L256 ${y + 7} L250.5 ${y} Z" fill="${T}" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/>`).join('');
   // obroba ob robu halje (ledena: krzno)
-  s += ice ? fluffBand([[166, 467], [188, 471], [210, 474], [233, 476], [256, 477], [279, 476], [302, 474], [324, 471], [346, 467]], 14)
-           : part('M168 456 Q256 474 344 456 L348 474 Q256 492 164 474 Z', DK, { w: 4, clip: true, inner: line('M167 461 Q256 479 345 461', 3, T) });
+  if (ice) s += fluffBand(Array.from({ length: 13 }, (_, i) => [108 + 296 * i / 12, 495 + (i % 2) * 2]), 14);
+  else { const id = 'c' + (++uid); s += `<clipPath id="${id}"><path d="${TL.telo()}"/></clipPath><g clip-path="url(#${id})">${line(rb, 21) + line(rb, 15, DK) + line(rb, 3, T)}</g><path d="${TL.telo()}" fill="none" stroke="${OL}" stroke-width="5" stroke-linejoin="round"/>`; }
   // širok usnjen pas s šivi, konec pasu, torbica (za levo roko), zaponka z znakom hiše
   s += part('M196 326 Q256 338 316 326 L321 352 Q256 364 191 352 Z', LE, { w: 4, shadow: 'M190 345 Q256 357 322 345 L322 368 L190 368 Z',
           inner: `<path d="M197 331 Q256 343 315 331 M193 347 Q256 359 319 347" fill="none" stroke="${LE3}" stroke-width="1.6" stroke-dasharray="4 4"/>` })
@@ -1837,7 +1830,7 @@ if (window.Palica) {
 }
 /* Halje za nakup (Nino, 19. 12. 2026; risbe in cene v halje.js, baza zagon-sql 17): svoje barve, ne barve hiše. */
 if (window.Halje) Object.entries(Halje.HALJE).forEach(([id, d]) => { ITEMS[id] = { slot: 'obleka', char: 'carovnik', season: 2, name: d.ime, acc: d.acc, rarity: d.red,
-  ...(d.nagrada ? { reward: [2, d.nagrada] } : { price: d.cena }), robe: true, long: true, float: true, draw: () => Halje.draw(id) }; });
+  ...(d.nagrada ? { reward: [2, d.nagrada] } : { price: d.cena }), robe: true, long: true, float: true, plasc: !!(d.plasc || d.plascZob || d.plascVal), draw: () => Halje.draw(id) }; });
 if (window.Halje) ITEMS['klobuk-temni'] = { slot: 'glava', char: 'carovnik', season: 2, name: 'Klobuk temnega gozda', rarity: 'epski', price: 220, crop: '96 -10 320 320', hairClip: 106, draw: () => Halje.klobukTemni() };   // k halji h-temna (zagon-sql 21)
 if (window.Halje) ITEMS['palica-temna'] = { slot: 'v-roki', char: 'carovnik', season: 2, name: 'Palica temnega gozda', acc: 'Palico temnega gozda', rarity: 'epski', price: 480, crop: '224 -6 260 260', grip: 'v', gripRot: 13, draw: () => Halje.palicaTemna() };
 /* k halji h-bela (zagon-sql 23) */
@@ -1872,7 +1865,9 @@ function heroIn(look, eq, viewBox = '0 0 512 512', noBg, pet = PET_COMP) {
   /* Metla (Nino, 13. 12. 2026: »na tleh izgleda smešno«): lik jo DRŽI pokonci v prosti roki (levo na sliki),
      šop spodaj ob tleh. Desna roka ostane za palico ali kroglo. Lik zaradi metle ne lebdi več. */
   const broom = it('metla'), fly = out.float;
-  s += out.float ? `<ellipse cx="256" cy="486" rx="80" ry="10" fill="rgba(60,30,40,.14)"/><ellipse cx="256" cy="484" rx="96" ry="14" fill="#9ff0ff" opacity=".25"/><g transform="translate(0 -18)">`
+  const doTal = out.float && look.form !== 'f';   // Čarovnikova halja leži na tleh (halje.js: GEO.m), senca je široka
+  s += doTal ? `<ellipse cx="256" cy="486" rx="172" ry="11" fill="rgba(60,30,40,.16)"/><ellipse cx="256" cy="486" rx="190" ry="15" fill="#9ff0ff" opacity=".2"/><g transform="translate(0 -18)">`
+    : out.float ? `<ellipse cx="256" cy="486" rx="80" ry="10" fill="rgba(60,30,40,.14)"/><ellipse cx="256" cy="484" rx="96" ry="14" fill="#9ff0ff" opacity=".25"/><g transform="translate(0 -18)">`
     : `<ellipse cx="256" cy="480" rx="112" ry="14" fill="rgba(60,30,40,.18)"/>`;
   if (it('hrbet')) s += it('hrbet').draw();
   /* Pokrivalo, ki ne skrije las (klobuk, vikinška čelada): lasje in glava nad
@@ -1935,11 +1930,13 @@ const PAL_CROP = { r: '207 40 250 450', v: '257 40 150 150', b: '257 40 150 150'
 const palPic = (cfg, k) => `<svg viewBox="${PAL_CROP[k]}" aria-hidden="true">${withPal(undefined, () => Palica.draw(cfg))}${k === 'u' ? Palica.urokSlika(cfg.u) : ''}</svg>`;
 /* Slika predmeta na kartici: lik s tem predmetom, izrez reže. Predmet, ki je
    večji od reže (zaprt šlem), ima svoj izrez (crop). */
+/* Čarovnikova halja se ob tleh razlije v stran (halje.js: GEO.m), s plaščem še bolj: izrez kartice je zato širši. */
+const haljaCrop = it => it.robe && it.float && (S.look || {}).form !== 'f' ? (it.plasc ? '24 56 464 464' : '74 154 364 364') : null;
 const itemPic = (id, eq) => { const it = ITEMS[id];
   /* Metla je dolga in vodoravna: na kartici je sama, poševno čez vso sličico (na liku je pod nogami). */
   if (it.del) return palPic({ ...palCfg(eq), [it.del[0]]: it.del[1], ...(it.del[0] === 'b' && palDel(eq, 'v') === 'hisa' ? { v: 'kristal' } : {}) }, it.del[0]);
   if (it.slot === 'metla') return `<svg viewBox="0 0 512 512" aria-hidden="true"><ellipse cx="256" cy="446" rx="150" ry="14" fill="rgba(60,30,40,.1)"/><g transform="rotate(-38 256 250) translate(256 250) scale(1.2) translate(-278 -494)">${it.draw()}</g></svg>`;
-  return hero(S.look, { ...eq, [it.slot]: id, ...(it.slot === 'ozadje' ? {} : { ozadje: null }), ...(it.slot === 'spremljevalec' ? { __item: true } : {}) }, it.crop || SLOTS[it.slot].crop); };
+  return hero(S.look, { ...eq, [it.slot]: id, ...(it.slot === 'ozadje' ? {} : { ozadje: null }), ...(it.slot === 'spremljevalec' ? { __item: true } : {}) }, haljaCrop(it) || it.crop || SLOTS[it.slot].crop); };
 
 /* ════════════════ SLIČICE ════════════════ */
 const TABLE_COLORS = ['#7cc35d', '#3fb8c9', '#5a8fe0', '#8a6fe0', '#e06fb4', '#f08c2e', '#e0574f', '#d9a441', '#3f9a8a', '#b05ad9'];
@@ -2762,7 +2759,7 @@ const fem = () => S.look.form === 'f';
 const hsW = t => t.includes('|') ? t.split('|')[fem() ? 1 : 0] : t;
 const SAGE_LOOK = { skin: '#f2cfb4', hair: '#ececec', eye: '#4a6a9c', style: 'viking', form: 'm' };
 /* Modrec ni v nobeni hiši: vedno v vijolični (HPAL._), ne v barvah hiše učenca. */
-const sageSvg = () => withPal('_', () => asChar('carovnik', () => hero(SAGE_LOOK, { obleka: 'halja-noc', glava: 'klobuk-noc', 'v-roki': 'palica' }, '86 -14 340 496', true, null)));
+const sageSvg = () => withPal('_', () => asChar('carovnik', () => hero(SAGE_LOOK, { obleka: 'halja-noc', glava: 'klobuk-noc', 'v-roki': 'palica' }, '76 -14 360 516', true, null)));
 async function housesCheck() {
   const h = await rpc('album_house');
   if (!h || h.unreachable || !h.houses) { HOUSE = null; return; }
