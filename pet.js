@@ -90,7 +90,7 @@
     if (state.stage === 'jajce' && cracksOf(state) > cracksOf(prev)) {
       const left = Math.max(0, ef.hatch_at - ef.correct);
       const head = PetArt.hatches(state.pet.species) ? 'Jajce je počilo! 🥚' : 'Ljubljenček se prebuja … 🥱';
-      toast(`<span class="pic">${drawPet(state)}</span><div>${head}<small>Še ${left} pravilnih, pa ${W.wait}!</small></div>`, 6000);
+      toast(`<span class="pic">${drawPet(state)}</span><div>${head}<small>Še ${left} ${left === 1 ? 'pravilen' : left === 2 ? 'pravilna' : left === 3 || left === 4 ? 'pravilni' : 'pravilnih'}, pa ${W.wait}!</small></div>`, 6000);
       return;
     }
     const was = new Set((prev.milestones || []).filter(m => m.done).map(m => m.g + m.op));

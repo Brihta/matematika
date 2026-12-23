@@ -29,8 +29,8 @@
   const PUSH = 13, PUSH_MS = 2400;   // odboj na zadetek (enot prizora) in kako hitro zbledi
   const TWIST = {
     kujavka: 'Godrnjava Greta zastavlja uganke: »7 + ? = 10«. Rešena uganka je dvojni strel.',
-    bahac: 'Bahač ima ščit. Tri pravilne zapored ga razbijejo — potem vsak strel zadene.',
-    sluzko: 'Sluzko meče sluz na račun in na tipke. Obriši jo s tapom ali preslednico — ali počakaj, da spolzi dol.'
+    bahac: 'Bahač ima ščit. Trije pravilni odgovori zapored ga razbijejo — potem vsak strel zadene.',
+    sluzko: 'Sluzko meče sluz na račun in na tipke. Obriši jo z dotikom ali preslednico — ali počakaj, da spolzi dol.'
   };
   const SHIELD_MS = 10000;           // Bahačev ščit je razbit toliko časa
   const SLIME_MS = [8000, 12000];    // Sluzko zasluzi tipko na 8–12 s
@@ -194,7 +194,7 @@
     login: 'Za boj z nagajivcem se prijavi.',
     closed: 'Igra še ni odprta. Kmalu! 👾',
     no_pet: 'Najprej si izberi ljubljenčka — on bo streljal na nagajivca!',
-    not_found: 'Boja s to kodo ni. Preveri številke. 🔍',
+    not_found: 'Boja s to kodo ni. Preveri kodo. 🔍',
     started: 'Ta boj se je že začel. Počakaj na naslednjega ali ustvari svojega.',
     full: `Boj je poln (${MAX} igralcev).`,
     busy: 'Strežnik je zaseden. Poskusi znova čez trenutek.',
@@ -253,7 +253,7 @@
       return;
     }
     a.innerHTML = `<div class="ng-card">${hero}<h2>Odženi nagajivce!</h2>
-      <p class="ng-rules">60 sekund · 1–${MAX} igralcev · vsak računa na svoji ravni.<br>
+      <p class="ng-rules">60 sekund · 1–${MAX} igralcev · vsak rešuje račune na svoji ravni.<br>
         Vsak pravilen račun je strel tvojega ljubljenčka. Napačen vzame srček.<br>
         Premagajte nagajivca, preden pride do vas!</p>
       <div class="ng-msg" id="ngMsg">${msg ? esc(msg) : ''}</div>
@@ -310,7 +310,7 @@
   }
   async function join(code) {
     code = String(code || '').trim();
-    if (!/^\d{4}$/.test(code)) { setMsg('Koda ima 4 številke.'); return; }
+    if (!/^\d{4}$/.test(code)) { setMsg('Koda ima 4 števke.'); return; }
     busy(true); setMsg('Pridružujem …');
     const r = await call('boss_join', { p_code: code, p_student: profile.id });
     if (!r || r === RPC_UNREACHABLE || r.error) { busy(false); setMsg(errText(r)); return; }
@@ -743,9 +743,9 @@
     if (!el || !win) return;
     if (!t) { el.textContent = '🍎 +3 priboljški'; return; }
     const got = before == null ? null : Math.max(0, t.today - before), full = t.today >= t.cap;
-    el.textContent = got === null ? (full ? `🍎 Danes je dnevna meja ${t.cap} priboljškov polna` : '🍎 +3 priboljški')
-      : got > 0 ? `🍎 +${got} ${tw(got)}${full ? ` · dnevna meja ${t.cap} je polna` : ''}`
-      : `🍎 Danes je dnevna meja ${t.cap} priboljškov že polna`;
+    el.textContent = got === null ? (full ? `🍎 Danes je dnevna meja ${t.cap} priboljškov dosežena` : '🍎 +3 priboljški')
+      : got > 0 ? `🍎 +${got} ${tw(got)}${full ? ` · dnevna meja ${t.cap} je dosežena` : ''}`
+      : `🍎 Danes je dnevna meja ${t.cap} priboljškov že dosežena`;
   }
 
   /* ═══ REZULTAT ═══ */
@@ -904,7 +904,7 @@
     }
     // na dvojne strele (nagrade) sluz ne pade
     if (sl && t >= sl.splat && !G.answered && !(G.cur && G.cur.power) && !document.querySelector('#ngQ .ng-splat')) {
-      if (splat()) tag('🫧 Sluzko je zasluzil račun — obriši ga s tapom ali preslednico!');
+      if (splat()) tag('🫧 Sluzko je zasluzil račun — obriši ga z dotikom ali preslednico!');
       sl.splat = t + SPLAT_MS[0] + Math.random() * (SPLAT_MS[1] - SPLAT_MS[0]);
     }
   }

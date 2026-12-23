@@ -84,7 +84,7 @@ function btHostName() {
 function btMyName() { return profile ? profile.username : null; }
 
 const BT_ERRORS = {
-  not_found:  'Bitke s to kodo ni. Preveri številke. 🔍',
+  not_found:  'Bitke s to kodo ni. Preveri kodo. 🔍',
   started:    'Ta bitka se je že začela. Počakaj na naslednjo ali ustvari svojo.',
   full:       `Bitka je polna (${BT_MAX_PLAYERS} igralcev).`,
   name_taken: 'To ime je v bitki že zasedeno — izberi druge začetnice.',
@@ -412,7 +412,7 @@ async function btImeOk(who) {
   btBusy(false);
   btSetMsg(profile
     ? 'Ne moreš igrati bitke, ker je v tvojem imenu prepovedana beseda. Prosi učitelja za nov račun.'
-    : 'To ime ima prepovedano besedo. Izberi drugo ime.');
+    : 'To ime vsebuje prepovedano besedo. Izberi drugo ime.');
   return false;
 }
 
@@ -430,7 +430,7 @@ async function btCreate() {
 async function btJoin() {
   const codeIn = document.getElementById('btCode');
   const code = codeIn ? codeIn.value.trim() : '';
-  if (!/^\d{4}$/.test(code)) { btSetMsg('Koda ima 4 številke.'); if (codeIn) codeIn.focus(); return; }
+  if (!/^\d{4}$/.test(code)) { btSetMsg('Koda ima 4 števke.'); if (codeIn) codeIn.focus(); return; }
   const who = btReadName();
   if (!who) return;
   btBusy(true);
@@ -861,7 +861,7 @@ function btShowWaiting(lateJoiner) {
         : `<div class="overlay-title bt-accent">⏱️ Konec!</div>
            <div class="overlay-divider"></div>
            <div class="overlay-score-big bt-accent">${btG ? btG.score : 0}</div>
-           <div class="overlay-score-label">točk</div>`}
+           <div class="overlay-score-label">${pointsWord(btG ? btG.score : 0)}</div>`}
       <div class="bt-drum">🥁</div>
       <div class="overlay-subtitle">Čakam na rezultate ostalih …</div>
     </div>`;
@@ -884,7 +884,7 @@ function btShowPodium(animate) {
       <div class="bt-step-who">
         <div class="bt-step-emoji">${esc(p.emoji)}</div>
         <div class="bt-step-name">${esc(p.name)} ${window.Akademija ? Akademija.znacka(p.name) : ''}</div>
-        <div class="bt-step-score">${p.score} <small>točk</small></div>
+        <div class="bt-step-score">${p.score} <small>${pointsWord(p.score)}</small></div>
       </div>
       <div class="bt-step-block">${place}</div>
     </div>` : `<div class="bt-step bt-step-${place} bt-step-empty"></div>`;
@@ -905,7 +905,7 @@ function btShowPodium(animate) {
           <span class="cb-score">${p.score}</span>
         </div>`).join('')}</div>` : ''}
       <div class="bt-me-line" id="btMeLine">${myIdx >= 0
-        ? (myIdx === 0 ? '🎉 Zmagal/a si bitko!' : `Tvoje mesto: <strong>${myIdx + 1}.</strong>`)
+        ? (myIdx === 0 ? '🎉 Zmagal/a si v bitki!' : `Tvoje mesto: <strong>${myIdx + 1}.</strong>`)
         : ''}</div>
       <div class="bt-podium-actions" id="btPodiumActions"></div>
     </div>`;

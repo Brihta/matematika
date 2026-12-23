@@ -297,7 +297,7 @@
   /* ── HALJE ── C glavna, DK temna (ogrinjalo, podloga), U spodnja obleka, T obroba, vez vezenina, G dragulj ── */
   const HALJE = {
     'h-popotnik': { ime: 'Siva popotniška halja', acc: 'Sivo popotniško haljo', cena: 200, red: 'redek',
-      opis: 'Za čarovnike, ki prepotujejo cel svet: topel plašč, kapuca in šal proti burji.',
+      opis: 'Za čarovnike, ki prepotujejo ves svet: topel plašč, kapuca in šal proti burji.',
       C: '#8f969e', DK: '#5d636b', U: '#aab1b8', T: '#c9cfd6', plasc: ['#5d636b', '#7a8189'], kapuca: '#6f767e', kapucaIn: '#43484e',
       spredaj: 'trak', pas: 'vrv', pasBarva: '#c8ae7e', ogrinjalo: 'sal', salBarva: '#4c6b8a', obutev: '#6b4226', rob: 'ravno', zaplata: true },
     'h-morgana': { ime: 'Halja vile Morgane', acc: 'Haljo vile Morgane', cena: 420, red: 'epski',
@@ -329,7 +329,7 @@
       vzorec: ['karo', 'karo', 'zvezda'], spredaj: 'trak', pas: 'usnje', usnje: '#7a4a24', znak: 'zvezda', zaponka: 'zvezda', ogrinjalo: 'konice', ogr: '#12603a',
       obutev: '#7a4a24', hem: 'ravno' },
     'h-vedezevalka': { ime: 'Halja vedeževalke', acc: 'Haljo vedeževalke', cena: 260, red: 'redek',
-      opis: 'Za tiste, ki v kristalni krogli vidijo, kaj bo jutri na testu. Ruta z zlatimi kovanci zvenči ob vsakem koraku.',
+      opis: 'Za tiste, ki v kristalni krogli vidijo, kaj bo jutri na testu. Ruta z zlatimi kovanci žvenketa ob vsakem koraku.',
       C: '#7a2d6b', DK: '#4e1a45', U: '#f0a640', T: '#f4c542', vez: '#f4c542', G: '#4fd1c5', kovina: '#f4c542', ogr: '#2a8a8a',
       vzorec: ['luna', 'zvezda', 'zvezda'], ogrinjalo: 'ruta', spredaj: 'razporek', trak: '#2a8a8a', pas: 'sal', pasBarva: '#e8873a', T2: '#f4c542',
       obutev: '#4e1a45', podloga: '#2a8a8a' },

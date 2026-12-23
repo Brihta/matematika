@@ -15,7 +15,7 @@
   const $ = id => document.getElementById(id);
   const rpc = (fn, p) => supabaseRPC(fn, p);
   const me = () => (profile && !teacherSession ? profile.id : null);
-  const cek = n => (n === 1 ? 'cekin' : n === 2 ? 'cekina' : n === 3 || n === 4 ? 'cekini' : 'cekinov');
+  const cek = n => { const m = n % 100; return m === 1 ? 'cekin' : m === 2 ? 'cekina' : m === 3 || m === 4 ? 'cekini' : 'cekinov'; };
 
   const IME = Svetloba.IME, TEMPO = ['Počasi', 'Srednje', 'Hitro'];
   const rank = l => IME[Math.max(1, Math.min(8, l)) - 1];

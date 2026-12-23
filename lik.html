@@ -1622,7 +1622,7 @@ const CHARS = {
   vitez:    { names: ['Vitez', 'Vitezinja'], season: 1, ranks: [['Mladi vitez', 'Vitez', 'Vitez reda', 'Kraljevi vitez', 'Vitez zlatega ščita', 'Legendarni vitez', 'Veliki mojster reda'],
                                                            ['Mlada vitezinja', 'Vitezinja', 'Vitezinja reda', 'Kraljeva vitezinja', 'Vitezinja zlatega ščita', 'Legendarna vitezinja', 'Velika mojstrica reda']], starter: { obleka: 'oproda', 'v-roki': 'lesen-mec', ozadje: 'travnik' } },
   carovnik: { names: ['Čarovnik', 'Čarovnica'], season: 2, ranks: [['Vajenec', 'Čarovnik', 'Mojster urokov', 'Veliki čarovnik', 'Zvezdni čarovnik', 'Legendarni čarovnik', 'Veliki modrec'],
-                                                                ['Vajenka', 'Čarovnica', 'Mojstrica urokov', 'Velika čarovnica', 'Zvezdna čarovnica', 'Legendarna čarovnica', 'Velika modrica']], starter: { obleka: 'halja', ozadje: 'travnik' } }
+                                                                ['Vajenka', 'Čarovnica', 'Mojstrica urokov', 'Velika čarovnica', 'Zvezdna čarovnica', 'Legendarna čarovnica', 'Velika modrijanka']], starter: { obleka: 'halja', ozadje: 'travnik' } }
 };
 /* Čini nad 30 so dosegljivi samo v več sezonah z istim likom — nagrada za zvestobo liku. */
 /* Meje činov (koliko prilepljenih sličic). Lik sezone dobi samo sličice svoje sezone
@@ -1947,7 +1947,7 @@ function buildAlbum(season = 1) {
   let no = 0;
   const add = p => { p.stickers = p.stickers.filter(s => !s.from || s.from <= season); p.stickers.forEach(s => { s.no = ++no; s.page = p.id; s.state = 'none'; }); pages.push(p); };
   add({ id: 'post', name: 'Poštevanke',
-    get desc() { return 'Sličico dobiš, ko poštevanko obvladaš v Brihtometru: vseh 10 računov vsaj enkrat pravilno, vsaj 20 odgovorov, 90 % pravilnih in 80 % hitreje kot v 3 sekundah. Šteje tipkovnica, tekmovanje in bitka — kviz ne. Zlata: znaš jo tudi 14 dni pozneje. Šteje samo, kar pokažeš v tej sezoni — tudi pri poštevankah, ki si jih ' + g('znal', 'znala') + ' že prej.'; },
+    get desc() { return 'Sličico dobiš, ko poštevanko obvladaš v Brihtometru: vseh 10 računov vsaj enkrat pravilno, vsaj 20 odgovorov, vsaj 90 % pravilnih in vsaj 80 % pravilnih v manj kot 3 sekundah. Šteje tipkovnica, tekmovanje in bitka — kviz ne. Zlata: znaš jo tudi 14 dni pozneje. Šteje samo, kar pokažeš v tej sezoni — tudi pri poštevankah, ki si jih ' + g('znal', 'znala') + ' že prej.'; },
     sections: [['x', 'Množenje ×'], ['d', 'Deljenje ÷']],
     stickers: ['x', 'd'].flatMap(op => Array.from({ length: 10 }, (_, i) => {
       const t = i + 1;
@@ -2002,7 +2002,12 @@ function buildAlbum(season = 1) {
 const SEASONS = { 1: { name: 'Jesen', ico: '🍂', gen: 'jeseni' },
                   2: { name: 'Čarovniki', title: 'Sezona čarovnikov', ico: '🔮', gen: 'sezone čarovnikov', to: 'do čarovnikov', starts: '2027-01-04', news: 'nov album, čarovniški lik in čarovniške hiše' } };   // do 24. 6. 2027 (dve sezoni na šolsko leto)
 const SOON = 14;   // toliko zadnjih dni sezone kažemo "Še X dni jeseni"
-function dniW(n) { return n === 1 ? 'dan' : n === 2 ? 'dneva' : n < 5 ? 'dnevi' : 'dni'; }
+/* Oblika po številu: 1, 2, 3–4, 5+ (velja tudi za 101, 102 …). Vsa besedila s številom gredo skozi oblika(). */
+function oblika(n, ena, dve, tri, pet) { const m = Math.abs(n) % 100; return m === 1 ? ena : m === 2 ? dve : m === 3 || m === 4 ? tri : pet; }
+const manjka = n => oblika(n, 'Manjka', 'Manjkata', 'Manjkajo', 'Manjka');
+const tockW = n => oblika(n, 'točka', 'točki', 'točke', 'točk');
+const odgW = n => oblika(n, 'odgovor', 'odgovora', 'odgovori', 'odgovorov');
+function dniW(n) { return oblika(n, 'dan', 'dneva', 'dnevi', 'dni'); }
 /* Za gumb Moj svet (album.js): v zadnjih SOON dneh sezone "🍂 še 5 dni", sicer null. */
 function soonOn(se) {
   if (!se || se.days_left >= SOON) return null;
@@ -2057,7 +2062,7 @@ const owned = s => s.state === 'have' || s.state === 'gold';
 const pageDone = p => p.stickers.every(owned);
 const rot = s => ((s.no * 37) % 9 - 4) + 'deg';
 const pad = n => '#' + String(n).padStart(2, '0');
-const nSlic = n => n === 1 ? 'sličica' : n === 2 ? 'sličici' : n < 5 ? 'sličice' : 'sličic';
+const nSlic = n => oblika(n, 'sličica', 'sličici', 'sličice', 'sličic');
 const seasonId = () => S.srv && S.srv.season ? S.srv.season.id : 1;
 const rewardFor = page => Object.keys(ITEMS).find(id => ITEMS[id].reward && ITEMS[id].reward[0] === seasonId() && ITEMS[id].reward[1] === page
   && (!ITEMS[id].char || ITEMS[id].char === S.seasonChar));
@@ -2126,7 +2131,7 @@ function apply(st) {
       if (s.pog === 'gain') {
         const base = Number(pg.base_acc), need = Math.max(1, Math.ceil(pogTarget(pg) - base));
         const gain = pg.new_n > 0 ? Math.max(0, Math.floor(Number(pg.new_acc) - base)) : 0;
-        s.step = [Math.min(gain, need), need, `odstotnih točk · ${pg.new_n < 20 ? `še ${20 - pg.new_n} odgovorov, potem šteje` : `zdaj ${Math.floor(Number(pg.new_acc))} %`}`];
+        s.step = [Math.min(gain, need), need, `odstotnih točk · ${pg.new_n < 20 ? `še ${20 - pg.new_n} ${odgW(20 - pg.new_n)}, potem šteje` : `zdaj ${Math.floor(Number(pg.new_acc))} %`}`];
       }
     } else if (s.pog) s.step = null;
   });
@@ -2204,15 +2209,15 @@ function renderStage() {
     const pg = !later && live ? S.album.find(p => p.id === rp) : null;
     body = `<div class="act-note">${pg ? `Ni naprodaj — nagrada za polno stran <b>${pg.name}</b> (${pg.stickers.filter(owned).length}/${pg.stickers.length}).`
       : later ? `Pride v sezoni ${rs} (${(SEASONS[rs] || {}).name || ''}) — nagrada za polno stran <b>${PAGE_NAMES[rp]}</b>.`
-      : rp === 'hisa' ? 'Ni naprodaj — dom svoje hiše dobiš zastonj, ko te Stari Čarovnik razvrsti v hišo.'
+      : rp === 'hisa' ? 'Ni naprodaj — dom svoje hiše dobiš brezplačno, ko te Stari Čarovnik razvrsti v hišo.'
       : rp === 'razred' ? (S.srv.razred ? `Nagrada za ves razred ${S.srv.razred.name}, ko dosežete skupni cilj (${Math.min(S.srv.razred.done, S.srv.razred.goal)}/${S.srv.razred.goal}).` : 'Nagrada za ves razred, ko dosežete skupni cilj. Izberi svoj razred v aplikaciji.')
       : `Ni naprodaj — nagrada za polno stran <b>${PAGE_NAMES[rp]}</b>. Ta stran pride kmalu.`}</div>
       <div class="btns">${pg ? `<button class="btn btn-purple" data-go="${pg.id}">Pojdi na stran</button>` : rp === 'razred' ? `<button class="btn btn-purple" data-go="razred">Naš razred</button>` : ''}<button class="btn btn-soft" data-do="cancel">Zapri</button></div>`;
   } else if (!own) {
     const short = t.price - S.coins;
     const gb = NOVO() && short > 0 ? (S.goal === S.trying ? `<button class="btn btn-soft" data-do="ungoal">🎯 Ni več cilj</button>` : `<button class="btn btn-purple" data-do="goal">🎯 Varčujem za to</button>`) : '';
-    body = `<div class="btns">${short > 0 ? `<button class="btn btn-main" disabled>Manjka še ${short} ${cek(short)}</button>` : `<button class="btn btn-main" data-do="buy">Kupi za ${t.price} ${cek(t.price)}</button>`}${gb}<button class="btn btn-soft" data-do="cancel">Prekliči</button></div>`;
-  } else if (!on) body = `<div class="btns"><button class="btn btn-ok" data-do="wear">${t.del ? 'Daj na palico' : 'Obleči'}</button><button class="btn btn-soft" data-do="cancel">Zapri</button></div>`;
+    body = `<div class="btns">${short > 0 ? `<button class="btn btn-main" disabled>${manjka(short)} še ${short} ${cek(short)}</button>` : `<button class="btn btn-main" data-do="buy">Kupi za ${t.price} ${cek(t.price)}</button>`}${gb}<button class="btn btn-soft" data-do="cancel">Prekliči</button></div>`;
+  } else if (!on) body = `<div class="btns"><button class="btn btn-ok" data-do="wear">${t.del ? 'Namesti na palico' : 'Obleči'}</button><button class="btn btn-soft" data-do="cancel">Zapri</button></div>`;
   else body = `<div class="btns">${SLOTS[t.slot].fixed ? `<button class="btn btn-main" disabled>${t.del ? 'Na palici' : 'Oblečeno'}</button>` : `<button class="btn btn-main" data-do="off">${t.del ? 'Snemi s palice' : 'Sleči'}</button>`}<button class="btn btn-soft" data-do="cancel">Zapri</button></div>`;
   if (t.del && t.del[0] === 'u') body = body.replace('<div class="btns">', '<div class="btns"><button class="btn btn-soft" data-do="puh">✨ Pokaži</button>');
   a.innerHTML = `<div class="act-title">${t.name} <span class="rar ${t.rarity}">${t.rarity}</span>${!own && !t.reward && t.price ? `<span class="price"><span class="coin"></span>${t.price}</span>` : ''}</div>${body}`;
@@ -2272,7 +2277,7 @@ function classPage(rz) {
   const mine = ALL().filter(s => s.t && s.state !== 'none').length, left = Math.max(0, rz.goal - rz.done);
   const box = id ? `<button class="reward ${rz.reached ? 'open' : 'locked'}" data-try="${id}"><div class="pic">${itemPic(id, EQ())}</div><div><small>${rz.reached ? 'Odklenjeno za ves razred!' : 'Ko razred doseže cilj'}</small><b>${ITEMS[id].name}</b><small>${rz.reached ? 'Tvoje — v opremi.' : 'za vsakega v razredu'}</small></div></button>` : '';
   return `<div class="page-head"><div><h1>Naš razred · ${rz.name}</h1>
-    <p class="desc">Skupni cilj do konca sezone. Vsaka poštevanka, ki jo obvlada kdorkoli iz razreda, šteje — tudi tvoja. Imen tu ni: šteje, kaj zmoremo skupaj.</p>
+    <p class="desc">Skupni cilj do konca sezone. Vsaka poštevanka, ki jo obvlada kdor koli iz razreda, šteje — tudi tvoja. Imen tu ni: šteje, kaj zmoremo skupaj.</p>
     <div class="page-prog"><span>${Math.min(rz.done, rz.goal)} / ${rz.goal}</span><div class="bar"><i style="width:${Math.min(100, rz.done / rz.goal * 100)}%"></i></div></div></div>${box}</div>
     <div class="panel"><div class="big-num">${rz.reached ? 'Cilj dosežen!' : `Še ${left} do cilja!`}</div>
     <p class="desc">${rz.members} ${rz.members === 1 ? 'učenec' : rz.members === 2 ? 'učenca' : rz.members < 5 ? 'učenci' : 'učencev'} z albumom · cilj je 8 poštevank na učenca, zato raste z vsakim novim.<br>Tvoj prispevek: <b>${mine}</b> ${mine === 1 ? 'poštevanka' : mine === 2 ? 'poštevanki' : mine < 5 && mine ? 'poštevanke' : 'poštevank'}.</p></div>`;
@@ -2286,8 +2291,8 @@ function classReward() {
   S.classWin = false;
   S.view = 'album'; S.page = 'razred'; render();
   confetti();
-  openModal(`<div class="art bgd reveal" style="width:200px;height:200px">${itemPic(id, EQ())}</div><h3>Vaš razred je dosegel cilj!</h3><p>${rz ? `${rz.name} je skupaj obvladal ${rz.done} poštevank. ` : ''}Odklenjeno za vse: <b>${ITEMS[id].name}</b>.</p>
-    <div class="btns"><button class="btn btn-ok" data-do="wearNow" data-id="${id}">Obleci zdaj</button><button class="btn btn-soft" data-do="close">Kasneje</button></div>`);
+  openModal(`<div class="art bgd reveal" style="width:200px;height:200px">${itemPic(id, EQ())}</div><h3>Vaš razred je dosegel cilj!</h3><p>${rz ? `${rz.name} je skupaj obvladal ${rz.done} ${oblika(rz.done, 'poštevanko', 'poštevanki', 'poštevanke', 'poštevank')}. ` : ''}Odklenjeno za vse: <b>${ITEMS[id].name}</b>.</p>
+    <div class="btns"><button class="btn btn-ok" data-do="wearNow" data-id="${id}">Obleci zdaj</button><button class="btn btn-soft" data-do="close">Pozneje</button></div>`);
 }
 
 /* ════ Urejena trgovina in zavihki (2. sezona; Nino, 16. 12. 2026: »veliko stvari je mogoče kupiti, a je precej
@@ -2357,7 +2362,7 @@ function renderShop2() {
     if (!l.length) {
       const next = ids.filter(id => !S.owned.has(id) && !ITEMS[id].reward && ITEMS[id].price > S.coins).sort((a, b) => ITEMS[a].price - ITEMS[b].price)[0];
       body = `<div class="empty-cat"><b>${cat === 'kupim' ? '🪙' : '🎒'}</b>${cat === 'kupim'
-        ? `Za zdaj ti cekinov ne zadošča za nič novega.${next ? `<br>Najbližje: <b>${ITEMS[next].name}</b>, še ${ITEMS[next].price - S.coins} ${cek(ITEMS[next].price - S.coins)}.` : ''}<br>Cekine prinesejo sličice v albumu in uroki v akademiji.`
+        ? `Za zdaj nimaš dovolj cekinov za nič novega.${next ? `<br>Najbližje: <b>${ITEMS[next].name}</b>, še ${ITEMS[next].price - S.coins} ${cek(ITEMS[next].price - S.coins)}.` : ''}<br>Cekine prinesejo sličice v albumu in uroki v akademiji.`
         : 'Tu bo tvoja oprema, ko kaj kupiš ali odkleneš.'}</div>`;
     } else {
       body = (cat === 'kupim' ? `<p class="shop-note">To lahko kupiš zdaj, od najcenejšega naprej. Tapni, da preizkusiš.</p>` : `<p class="shop-note">Vse, kar imaš. Tapni, da oblečeš ali zamenjaš.</p>`)
@@ -2367,10 +2372,10 @@ function renderShop2() {
     }
   } else {
     const c = cats.find(x => x[0] === cat), part = cat === 'palica';
-    body = (part ? `<p class="pal-intro">Palico sestaviš iz delov. Tapni del, da ga preizkusiš v roki. Kupljene dele lahko kadarkoli zamenjaš.</p>` : '')
+    body = (part ? `<p class="pal-intro">Palico sestaviš iz delov. Tapni del, da ga preizkusiš v roki. Kupljene dele lahko kadar koli zamenjaš.</p>` : '')
       + bySlot(c[3], ids.filter(id => inCat(c, id))).map(([sl, l]) => `<div class="${part ? 'pal-sub' : 'section-title'}">${slotTitle(sl)}</div>${shopGrid(l, part)}`).join('');
   }
-  $('view').innerHTML = `<div class="panel"><div class="shop-top"><div><h2>Oprema · ${cname(S.active)}</h2><p>Tapni predmet, da ga preizkusiš na liku. <span class="rar nagrada">nagrada</span> odklene polna stran albuma.</p></div></div>${goal}${bar}${body}</div>`;
+  $('view').innerHTML = `<div class="panel"><div class="shop-top"><div><h2>Oprema · ${cname(S.active)}</h2><p>Tapni predmet, da ga preizkusiš na liku. Predmete z oznako <span class="rar nagrada">nagrada</span> odklene polna stran albuma.</p></div></div>${goal}${bar}${body}</div>`;
 }
 
 function renderShop() {
@@ -2409,7 +2414,7 @@ function palBuilder(ids) {
   const row = (k, t) => { const l = ids.filter(id => ITEMS[id].slot === 'palica-' + k).sort((a, b) => ITEMS[a].price - ITEMS[b].price);
     return l.length ? `<div class="pal-sub">${t}</div><div class="igrid pal">${l.map(card).join('')}</div>` : ''; };
   return `<div class="section-title">🪄 Sestavi svojo palico</div>
-    <p class="pal-intro">Palico sestaviš iz delov. Tapni del, da ga preizkusiš v roki. Kupljene dele lahko kadarkoli zamenjaš.</p>`
+    <p class="pal-intro">Palico sestaviš iz delov. Tapni del, da ga preizkusiš v roki. Kupljene dele lahko kadar koli zamenjaš.</p>`
     + row('v', 'Vrh') + row('b', 'Barva vrha') + row('r', 'Ročaj') + row('o', 'Okras') + row('u', 'Urok · ob pravilnem odgovoru iz palice odletijo');
 }
 
@@ -2422,7 +2427,7 @@ function renderAkademija() {
     <small>${l ? `Tvoja luč: <b>${A.rank(l[0])}</b> · ` : ''}${vse} od 24 zvezdic</small></div></div>
     <p>Števila se pokažejo eno za drugim (+ in −). Računaj sproti v glavi in vpiši rezultat. Vsaka stopnja ima tri hitrosti in tri zvezdice.
     Prva zvezdica na stopnji prižge njeno <b>luč ob tvojem liku</b>.</p>
-    <p class="shop-note">Danes: ${a.today_ok} ${a.today_ok === 1 ? 'uspel urok' : 'uspelih urokov'}${left ? ` · cekine lahko zaslužiš še ${left}-krat` : ' · cekini za danes so vsi zasluženi'}.
+    <p class="shop-note">Danes: ${a.today_ok} ${oblika(a.today_ok, 'uspel urok', 'uspela uroka', 'uspeli uroki', 'uspelih urokov')}${left ? ` · cekine lahko zaslužiš še ${left}-krat` : ' · cekini za danes so vsi zasluženi'}.
     Skupaj v akademiji: <b>${a.total} ${cek(a.total)}</b>.</p>
     <div class="btns"><button class="btn btn-main" data-aka="go">✨ Pojdi v akademijo</button></div>
     <div class="section-title">Luči</div><div class="checks">${A.IME.map((n, i) => `<div class="check" style="grid-template-columns:46px minmax(0,1fr);${l && l[0] === i + 1 ? 'outline:2px solid var(--accent)' : a.zv[i] ? '' : 'opacity:.55'}">${a.zv[i] ? `<span style="flex:0 0 46px;height:46px">${Svetloba.znacka(i + 1, a.zv[i], 46)}</span>` : '<span style="flex:0 0 46px;font-size:1.4rem;text-align:center">🔒</span>'}<div><b>${i + 1}. ${n}</b><br><small style="color:var(--muted)">${a.zv[i] ? `${a.zv[i]} od 3 zvezdic` : i < a.level ? 'odprto' : 'zaprto'}</small></div></div>`).join('')}</div></div>`;
@@ -2447,17 +2452,17 @@ function renderVojska() {
     else {
       const fl = Math.floor(m), t95 = Math.ceil(.95 * m), t85 = Math.ceil(.85 * m), t70 = Math.ceil(.7 * m);
       const rng = (a, b) => a >= b ? `${a}` : `${a}–${b}`;
-      body = `<p>Tvoja mera: <b>${Math.round(m)} točk</b> (povprečje 3 najboljših v zadnjih 30 dneh).</p>
+      body = `<p>Tvoja mera: <b>${Math.round(m)} ${tockW(Math.round(m))}</b> (povprečje 3 najboljših v zadnjih 30 dneh).</p>
         <div class="vo-pay"><span class="top">več kot ${fl} točk</span><span class="top">15+ ${cek(15)}</span>
         <span>${rng(t95, fl)} točk</span><span>10</span><span>${rng(t85, t95 - 1)} točk</span><span>6</span>
         <span>${rng(t70, t85 - 1)} točk</span><span>3</span><span>manj kot ${t70}</span><span>0</span></div>`;
     }
     return `<div class="vo-card"><h3>${title}</h3>${body}<a class="btn btn-main" href="${href}" target="_top">Igraj ${play}</a></div>`;
   };
-  const log = (v.recent || []).map(x => `<div><span>${x.kind === 'bit' ? '⚔️ Bitka' : '⏱️ Tekmovanje'} · ${x.score} točk${x.measure == null ? ' · nabor' : ` · mera ${Math.round(Number(x.measure))}`}</span>${x.coins ? `<b>+${x.coins}</b>` : '<b class="z">0</b>'}</div>`).join('');
+  const log = (v.recent || []).map(x => `<div><span>${x.kind === 'bit' ? '⚔️ Bitka' : '⏱️ Tekmovanje'} · ${x.score} ${tockW(x.score)}${x.measure == null ? ' · nabor' : ` · mera ${Math.round(Number(x.measure))}`}</span>${x.coins ? `<b>+${x.coins}</b>` : '<b class="z">0</b>'}</div>`).join('');
   $('view').innerHTML = `<div class="panel">
     <div class="vo-head">${chevrons(r.i)}<div><h2>${r.name}</h2><small>${r.next ? `še ${r.need} ${cek(r.need)} službe do čina ${r.next}` : 'Najvišji čin!'}</small><div class="bar"><i style="width:${r.frac * 100}%"></i></div></div></div>
-    <div class="info" style="margin-top:12px">Danes plačane igre: <b>${v.today} / ${v.cap}</b>. Nad mero dobiš 15 ${cek(15)} in še 1 za vsako točko čez (največ 25). Ko podreš mero, se ti mera dvigne.</div>
+    <div class="info" style="margin-top:12px">Danes plačane igre: <b>${v.today} / ${v.cap}</b>. Nad mero dobiš 15 ${cek(15)} in še 1 za vsako točko čez (največ 25). Ko presežeš mero, se ti mera dvigne.</div>
     <div class="vo-grid">${card('tek', 'Tekmovanje', 'tekmovanje', './?mode=tekmovanje')}${card('bit', 'Bitka', 'bitko', './?mode=bitka')}</div>
     ${log ? `<div class="section-title">Zadnje igre</div><div class="vo-log">${log}</div>` : ''}
     <div class="section-title">Čini</div><div class="checks">${names.map((nm, i) => `<div class="check" style="${i === r.i ? 'outline:2px solid var(--accent)' : ''}"><span>${chevrons(i).replace('class="chev"', 'width="26" height="26"')}</span><div><b>${nm}</b>${i === r.i ? ' · <b style="color:var(--accent)">ti</b>' : ''}<br><small style="color:var(--muted)">${VOJ_AT[i]} ${cek(VOJ_AT[i])} službe</small></div></div>`).join('')}</div>
@@ -2547,7 +2552,7 @@ function stickerDetail(s) {
   if (s.t) {
     const [n, a, f, c] = s.prog || [0, 0, 0, 0];
     const rows = [[c >= MIN_COVER, `Različnih računov: <b>${c} / 10</b> (vsi)`, c / MIN_COVER], [n >= MIN_N, `Odgovori: <b>${n}</b> (vsaj ${MIN_N})`, n / MIN_N], [n > 0 && a >= MIN_ACC, `Pravilni: <b>${Math.floor(a)} %</b> (vsaj ${MIN_ACC} %)`, a / MIN_ACC], [n > 0 && f >= MIN_FAST, `Hitri (pod 3 s): <b>${Math.floor(f)} %</b> (vsaj ${MIN_FAST} %)`, f / MIN_FAST]];
-    const tip = n === 0 ? 'Začni na tipkovnici — kviz za sličice ne šteje.' : c < MIN_COVER ? `Manjka še ${MIN_COVER - c} ${MIN_COVER - c === 1 ? 'račun' : MIN_COVER - c === 2 ? 'računa' : MIN_COVER - c < 5 ? 'računi' : 'računov'} — vadi celo poštevanko, ne samo lahkih.` : n < MIN_N ? `Še ${MIN_N - n} ${MIN_N - n === 1 ? 'odgovor' : MIN_N - n === 2 ? 'odgovora' : MIN_N - n < 5 ? 'odgovori' : 'odgovorov'} — potem šteje.` : a < MIN_ACC ? 'Skoraj! Še malo bolj natančno.' : 'Pravilno že znaš — zdaj še hitreje.';
+    const tip = n === 0 ? 'Začni na tipkovnici — kviz za sličice ne šteje.' : c < MIN_COVER ? `${manjka(MIN_COVER - c)} še ${MIN_COVER - c} ${MIN_COVER - c === 1 ? 'račun' : MIN_COVER - c === 2 ? 'računa' : MIN_COVER - c < 5 ? 'računi' : 'računov'} — vadi celo poštevanko, ne samo lahkih.` : n < MIN_N ? `Še ${MIN_N - n} ${MIN_N - n === 1 ? 'odgovor' : MIN_N - n === 2 ? 'odgovora' : MIN_N - n < 5 ? 'odgovori' : 'odgovorov'} — potem šteje.` : a < MIN_ACC ? 'Skoraj! Še malo bolj natančno.' : 'Pravilno že znaš — zdaj še hitreje.';
     return openModal(`<div class="art">${emptyArt(s.label.replace(' ', ''), progOf(s))}</div><h3>${s.label} — še vadiš</h3>
       <div class="checks">${rows.map(([ok, t, p]) => `<div class="check"><span class="ic ${ok ? 'y' : 'n'}">${ok ? '✓' : ''}</span><div>${t}<div class="bar"><i style="width:${Math.min(100, p * 100)}%"></i></div></div></div>`).join('')}</div>
       <div class="tip">${tip} Sličica prinese +${COIN_PER} ${cek(COIN_PER)}.</div><div class="btns"><a class="btn btn-main" href="${practiceHref(s.t, s.op)}" target="_top">Vadi ${s.label} zdaj</a><button class="btn btn-soft" data-do="close">Zapri</button></div>`);
@@ -2593,7 +2598,7 @@ async function stick(id) {
 function pageReward(p, id) {
   confetti();
   openModal(`<div class="art bgd reveal" style="width:200px;height:200px">${itemPic(id, EQ())}</div><h3>Stran ${p.name} je polna!</h3><p>Odklenjeno: <b>${ITEMS[id].name}</b>. Tega ni mogoče kupiti — samo zaslužiti.</p>
-    <div class="btns"><button class="btn btn-ok" data-do="wearNow" data-id="${id}">Obleci zdaj</button><button class="btn btn-soft" data-do="close">Kasneje</button></div>`);
+    <div class="btns"><button class="btn btn-ok" data-do="wearNow" data-id="${id}">Obleci zdaj</button><button class="btn btn-soft" data-do="close">Pozneje</button></div>`);
 }
 function askBuy() {
   const it = ITEMS[S.trying];
@@ -2705,8 +2710,8 @@ function novostiOnce() {
   let b = null; try { b = parent.BitkaHis && parent.BitkaHis.state(); } catch (e) {}
   const fd = x => { const d = new Date(x + 'T12:00:00'); return `${d.getDate()}. ${d.getMonth() + 1}.`; };
   const k = (ico, t, txt, v, c) => `<button class="nov" data-do="novGo" data-v="${v}"${c ? ` data-c="${c}"` : ''}><span class="ni">${ico}</span><b>${t}</b><small>${txt}</small></button>`;
-  openModal(`<h3>✨ Kaj je novega v sezoni čarovnikov</h3><p>Tapni, kar te zanima. Vse najdeš tudi kasneje.</p><div class="nov-grid">
-    ${AKA() ? k('🔮', 'Čarovniška akademija', 'Računaj v glavi, zbiraj zvezdice in prižgi čarovno luč ob svojem liku.', 'aka') : ''}
+  openModal(`<h3>✨ Kaj je novega v sezoni čarovnikov</h3><p>Tapni, kar te zanima. Vse najdeš tudi pozneje.</p><div class="nov-grid">
+    ${AKA() ? k('🔮', 'Čarovniška akademija', 'Računaj v glavi, zbiraj zvezdice in prižgi čarobno luč ob svojem liku.', 'aka') : ''}
     ${k('⚔️', 'Bitka hiš', b && !b.open && b.starts ? `Od ${fd(b.starts)} vsak pravilen račun v Tekmovanju prinese točko tvoji hiši.` : 'Vsak pravilen račun v Tekmovanju prinese točko tvoji hiši. Zmagovalci obarvajo Brihto!', 'hisa')}
     ${k('🪄', 'Sestavi svojo palico', 'Izberi vrh, barvo, ročaj, okras in urok, ki odleti ob pravilnem odgovoru.', 'trgovina', 'palica')}
     ${k('🧹', 'Metle in oprema', 'Halje, klobuki in metle v barvah tvoje hiše. V Opremi tapni »Lahko kupim«.', 'trgovina', 'kupim')}
@@ -2779,7 +2784,7 @@ function hsThink() {
     setTimeout(wait, 250);
   })();
 }
-const mates = h => { const n = Math.max(0, ((HOUSE_COUNTS || {})[h] || 1) - 1); return n === 0 ? 'Si prvi v svojem razredu.' : `V tvojem razredu ${n === 1 ? 'je že 1 sošolec' : n === 2 ? 'sta že 2 sošolca' : n < 5 ? `so že ${n} sošolci` : `je že ${n} sošolcev`} iz te hiše.`; };
+const mates = h => { const n = Math.max(0, ((HOUSE_COUNTS || {})[h] || 1) - 1); return n === 0 ? `Si ${g('prvi', 'prva')} v svojem razredu.` : `V tvojem razredu ${n === 1 ? 'je že 1 sošolec' : n === 2 ? 'sta že 2 sošolca' : n < 5 ? `so že ${n} sošolci` : `je že ${n} sošolcev`} iz te hiše.`; };
 function hsReveal() {
   const x = HOUSES[HS.res];
   HOUSE = HS.res;
@@ -2790,8 +2795,8 @@ function hsReveal() {
     <div class="art bgd reveal">${hero(S.look, ITEMS['dom-' + HS.res] ? { ...EQ(), ozadje: 'dom-' + HS.res } : EQ())}</div>
     <p class="hs-govor">${x.govor} <button class="hs-say" data-do="hsSay" data-h="${HS.res}" title="Poslušaj še enkrat" aria-label="Poslušaj še enkrat">🔊</button></p>
     <p><b>${x.odlike.join(' · ')}</b><br>${mates(HS.res)}</p>
-    <p>Vse tvoje čarovniško blago (halja, klobuk, plašč, šal, trakovi na metli) je zdaj v barvah ${x.gen}, tudi to, kar boš še kupil${g('', 'a')}. Hiša velja vso zimo.</p>
-    ${ITEMS['dom-' + HS.res] ? `<p>🎁 Za darilo dobiš ozadje <b>${ITEMS['dom-' + HS.res].name}</b>. Najdeš ga v Trgovini med svetovi.</p>` : ''}
+    <p>Vse tvoje čarovniško blago (halja, klobuk, plašč, šal, trakovi na metli) je zdaj v barvah ${x.gen}, tudi to, kar boš še kupil${g('', 'a')}. Hiša velja vso sezono.</p>
+    ${ITEMS['dom-' + HS.res] ? `<p>🎁 Za darilo dobiš ozadje <b>${ITEMS['dom-' + HS.res].name}</b>. Najdeš ga v Opremi med svetovi.</p>` : ''}
     <button class="btn btn-main" data-do="hsDone">Super!</button>`, true);
   confetti();
   hsSpeak(HS.res);
@@ -2837,7 +2842,7 @@ function askFormOnce() {
   // izbiral je že na drugi napravi ali v drugem brskalniku
   if (S.srv.avatar && S.srv.avatar.form_chosen) return markFormChosen();
   const ch = S.seasonChar;
-  openModal(`<h3>Kdo boš to ${(S.srv.season.name || '').toLowerCase() === 'jesen' ? 'jesen' : 'sezono'}?</h3><p>Izberi ime svojega lika. Spremeniš ga lahko kadarkoli v "Moj videz".</p>
+  openModal(`<h3>Kdo boš to ${(S.srv.season.name || '').toLowerCase() === 'jesen' ? 'jesen' : 'sezono'}?</h3><p>Izberi ime svojega lika. Spremeniš ga lahko kadar koli v »Moj videz«.</p>
     <div class="choose">${['m', 'f'].map((v, i) => `<div class="opt"><div class="pic">${hero(S.look, EQ())}</div><b>${CHARS[ch].names[i]}</b><button class="btn ${i ? 'btn-purple' : 'btn-main'}" data-do="form" data-val="${v}">Sem ${CHARS[ch].names[i].toLowerCase()}</button></div>`).join('')}</div>`, true);
 }
 
@@ -2855,11 +2860,11 @@ function vojskaIntroOnce() {
     <div class="checks">
       <div class="check"><span>⚔️</span><div>Odslej ti <b>vsako tekmovanje in vsaka bitka</b> prinese cekine.</div></div>
       <div class="check"><span>📏</span><div>Koliko, je odvisno od <b>tvoje mere</b> — povprečja tvojih 3 najboljših iger v zadnjih 30 dneh. Tekmuješ s seboj, ne z drugimi.</div></div>
-      <div class="check"><span>🪙</span><div>${pay.map(([t, n]) => `${t}: <b>${n}</b>`).join(' · ')} cekinov. Ko podreš mero, se ti dvigne.</div></div>
+      <div class="check"><span>🪙</span><div>${pay.map(([t, n]) => `${t}: <b>${n}</b>`).join(' · ')} cekinov. Ko presežeš mero, se ti dvigne.</div></div>
       <div class="check"><span>📅</span><div>Na dan se plača <b>${v.cap} iger</b>.</div></div>
       <div class="check"><span>🎖️</span><div>S cekini službe napreduješ: od rekruta do poveljnika.</div></div>
     </div>
-    <div class="btns"><button class="btn btn-main" data-do="voGo">Pojdi v službo</button><button class="btn btn-soft" data-do="voLater">Kasneje</button></div>`);
+    <div class="btns"><button class="btn btn-main" data-do="voGo">Pojdi v službo</button><button class="btn btn-soft" data-do="voLater">Pozneje</button></div>`);
 }
 const voSeen = () => { try { localStorage.setItem(voKey(), '1'); } catch (e) {} };
 

@@ -1095,7 +1095,7 @@ function renderKeypadQ() {
     <div class="quiz-advance-bar-wrap" id="kAdvWrap" style="display:none">
       <div class="quiz-advance-bar" id="kAdvBar"></div>
     </div>
-    <div class="keyboard-hint">💡 lahko tipkaš tudi na pravi tipkovnici · Enter potrdi · Backspace briše</div>`;
+    <div class="keyboard-hint">💡 Lahko tipkaš tudi na pravi tipkovnici · Enter potrdi · Backspace briše</div>`;
   questionShownTs = Date.now();
   area.querySelectorAll('.keypad-btn').forEach(btn => {
     btn.addEventListener('click', () => handleKeypadInput(btn.dataset.d));
@@ -1960,7 +1960,7 @@ function renderAuthView(view) {
       <input id="trPass2" class="auth-input" type="password" autocomplete="new-password" />
       <label class="auth-label">Šolska koda</label>
       <input id="trCode" class="auth-input" autocomplete="off" autocapitalize="none"
-             placeholder="dobiš jo pri Ninotu" />
+             placeholder="dobiš jo pri Ninu" />
       <button class="overlay-btn overlay-btn-next" id="trBtn">Ustvari račun ✓</button>
       <div class="auth-msg" id="trMsg"></div>
       <button class="auth-switch" id="trToLogin">← Nazaj na prijavo</button>
@@ -2121,7 +2121,7 @@ function renderAuthView(view) {
             <div class="reg-done-pin">${animals}</div>
           </div>
           <div class="auth-note">📌 <strong>Prepiši si ime in živali</strong> v zvezek,
-            preden klikneš Naprej. Rabil_a ju boš za prijavo.</div>
+            preden klikneš Naprej. Potreboval_a ju boš za prijavo.</div>
           <button class="overlay-btn overlay-btn-next" id="regDoneBtn">Naprej ➡️</button>`;
         box.querySelector('#regDoneBtn').addEventListener('click', () => {
           removeOverlay();
@@ -2163,7 +2163,7 @@ function openStudentPinChange() {
       <div class="overlay-divider"></div>
       <div class="reset-student pin-who">${esc(profile.emoji || '🦉')} <strong>${esc(profile.username)}</strong></div>
       ${step === 'new' ? `<div class="auth-note">💡 Izberi <strong>različne</strong> živali,
-        da ga sošolci ne uganejo. In si ga zapiši!</div>` : ''}
+        da ga sošolci ne uganejo. Zapiši si ga!</div>` : ''}
       <label class="auth-label">${STEPS[step].label}</label>
       <div id="cpPicker"></div>
       <button class="overlay-btn overlay-btn-next" id="cpNext">${STEPS[step].btn}</button>

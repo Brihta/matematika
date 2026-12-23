@@ -154,11 +154,11 @@
     const what = r.kind === 'bit' ? 'bitko' : 'tekmovanje';
     let head, sub = '';
     if (r.capped) { head = 'danes je plačanih že 10 iger'; sub = 'Jutri spet! Igra se vseeno šteje v tvojo mero.'; }
-    else if (r.nabor) { head = `+${r.coins} ${coin(r.coins)} za ${what}`; sub = r.nabor_left ? `Nabor: še ${r.nabor_left} ${r.nabor_left === 1 ? 'igra' : 'igri'}, nato dobiš svojo mero.` : 'Nabor končan — zdaj imaš svojo mero!'; }
+    else if (r.nabor) { head = `+${r.coins} ${coin(r.coins)} za ${what}`; sub = r.nabor_left ? `Nabor: še ${r.nabor_left} ${r.nabor_left === 1 ? 'igra' : r.nabor_left === 2 ? 'igri' : 'igre'}, nato dobiš svojo mero.` : 'Nabor končan — zdaj imaš svojo mero!'; }
     else {
       const m = Number(r.measure), pct = Math.round(r.score / m * 100);
       head = r.score > m ? `nad mero! +${r.coins} ${coin(r.coins)}` : r.coins ? `+${r.coins} ${coin(r.coins)}` : 'tokrat brez plačila';
-      sub = `${r.score} točk · ${pct} % tvoje mere (${Math.round(m)})`;
+      sub = `${r.score} ${(m => m === 1 ? 'točka' : m === 2 ? 'točki' : m === 3 || m === 4 ? 'točke' : 'točk')(r.score % 100)} · ${pct} % tvoje mere (${Math.round(m)})`;
     }
     if (w && w.vojRank && r.coins) {
       const before = w.vojRank(r.total - r.coins), after = w.vojRank(r.total);
@@ -241,7 +241,7 @@
     if (w === 'wait') return;
     if (w === 'skip') { notices.shift(); seen(n.code); return; }
     $('alNoteBox').innerHTML = def.html(n.data || {})
-      + (def.go ? `<button type="button" id="alNoteGo">${def.go.label}</button><br><button type="button" class="later" id="alNoteOk">Kasneje</button>`
+      + (def.go ? `<button type="button" id="alNoteGo">${def.go.label}</button><br><button type="button" class="later" id="alNoteOk">Pozneje</button>`
                 : '<button type="button" id="alNoteOk">V redu</button>');
     if (document.activeElement) document.activeElement.blur();   // tipke naj ne tečejo v vajo za oknom
     note.classList.add('on');

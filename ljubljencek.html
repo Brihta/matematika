@@ -229,7 +229,7 @@ function render() {
           <div class="growth-marks">${A.STAGES.map(x => `<span class="${count >= x.from ? 'on' : ''}">${x.from ? x.from : '🐣'}</span>`).join('')}</div>
           <div class="growth-txt">${count} / ${A.MILESTONES} mejnikov${next
             ? `<small>Še ${next.from - count} do stopnje »${next.name}«</small>`
-            : '<small>Končna oblika! Bravo, vse računi do 20 znaš na pamet.</small>'}</div>
+            : '<small>Končna oblika! Bravo, vse račune do 20 znaš na pamet.</small>'}</div>
         </div>` : `<div class="growth">
           <div class="growth-bar"><div class="growth-fill" style="width:${Math.min(100, ef.correct / ef.hatch_at * 100)}%"></div></div>
           <div class="growth-marks at">${[1, 2, 3].map(i => `<span class="${ef.cracks >= i ? 'on' : ''}" style="left:${i * ef.crack_every / ef.hatch_at * 100}%">${i * ef.crack_every}</span>`).join('')}<span style="left:100%">${ef.hatch_at} ${W.icon}</span></div>
@@ -393,7 +393,7 @@ function renderCarry() {
 function renderPick() {
   $('app').innerHTML = `
     <h1>🐾 Izberi svojega ljubljenčka<small>Sezona ${esc(S.season.name)} · ${(() => { const L = seasonSpecies(), j = L.filter(x => A.hatches(x.id)).map(x => x.name.toLowerCase()), k = L.filter(x => !A.hatches(x.id)).map(x => x.name.toLowerCase()), and = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' in ' + a[a.length - 1] : a[0];
-      return `${and(j)} se ${j.length > 1 ? 'izvalijo' : 'izvali'} iz jajca, ${and(k)} ${k.length > 2 ? 'spijo' : k.length > 1 ? 'spita' : 'spi'} v košarici`; })()}</small></h1>
+      return `${and(j)} se ${j.length > 2 ? 'izvalijo' : j.length > 1 ? 'izvalita' : 'izvali'} iz jajca, ${and(k)} ${k.length > 2 ? 'spijo' : k.length > 1 ? 'spita' : 'spi'} v košarici`; })()}</small></h1>
     <div class="card pick" style="margin-top:16px">
       <div class="row">${seasonSpecies().map(x => `<button class="species-btn" data-new="${x.id}">
         ${A.draw({ species: x.id, body: START[x.id] }, 'jajce')}${x.name}</button>`).join('')}</div>

@@ -77,7 +77,7 @@
   tiles.insertAdjacentElement('beforebegin', box);
 
   const $ = id => document.getElementById(id);
-  const dniW = n => n === 1 ? 'dan' : n === 2 ? 'dneva' : n === 3 || n === 4 ? 'dnevi' : 'dni';
+  const dniW = n => { const m = n % 100; return m === 1 ? 'dan' : m === 2 ? 'dneva' : m === 3 || m === 4 ? 'dnevi' : 'dni'; };
   const urW = n => { const m = n % 100; return m === 1 ? 'ura' : m === 2 ? 'uri' : m === 3 || m === 4 ? 'ure' : 'ur'; };
   let zadnji = '';
   function tick() {
