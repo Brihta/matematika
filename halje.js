@@ -416,21 +416,24 @@
     return s;
   }
 
-  /* Klobuk temnega gozda (k halji h-temna): visok, zguban, konica pade v levo; valovit krajec, srebrn trak z luno. */
+  /* Klobuk temnega gozda (k halji h-temna; 2. različica, Nino, 23. 12. 2026: prva je bila preveč okrogla): vitek koničast
+     stožec z ostro zapognjeno konico, širok krajec s koničastima koncema, svetel trak, odsevi kot v lesorezu. */
   function klobukTemni() {
-    const C = '#24242d', D = '#15151c', S1 = '#aeb5c6', S2 = '#dfe5f2', G = '#58c8ff', g = '#6d7385';
-    return part('M88 126 C92 104 146 100 180 104 L332 104 C368 98 420 100 424 122 C424 138 396 136 374 138 C340 150 300 144 256 147 C212 144 172 152 140 139 C116 144 86 142 88 126 Z', D,
-        { w: 5, hi: 'M100 122 C110 112 134 109 156 110 L152 114 C130 114 114 118 104 126 Z' })
-      + line('M98 130 C118 138 138 132 150 135 C190 145 220 139 256 141 C292 139 326 144 366 133 C388 133 408 133 415 126', 2, S1)
-      + part('M148 118 C162 96 182 82 194 66 C190 54 178 48 164 49 C150 50 140 58 128 72 C126 48 150 32 184 27 C230 19 276 24 304 48 C330 70 348 94 364 118 Z', C,
-        { shadow: 'M272 8 C314 50 334 86 344 122 L400 122 L400 8 Z', hi: 'M206 38 C226 32 248 32 264 38 L258 43 C240 38 224 39 210 44 Z',
-          inner: line('M194 66 C212 63 226 57 234 48 M194 66 C212 73 230 72 244 65 M176 48 C188 46 198 41 203 34', 2, g) + line('M308 54 C298 68 298 84 308 98 M288 40 C280 50 278 58 280 66', 2, g)
-            + M.luna(262, 74, 25, S2) + M.zvezda(222, 86, 11, S2) + M.zvezda(312, 80, 9, S2) + vitica(334, 92, .5, -1, S1) + vitica(186, 90, .5, 1, S1) })
-      + part('M156 97 Q256 116 354 97 L359 117 Q256 137 151 117 Z', '#3a3c49', { w: 4 })
-      + line('M160 102 Q256 121 351 102', 1.8, S1) + line('M156 113 Q256 132 354 113', 1.8, S1)
-      + [184, 212, 300, 328].map(x => { const y = 116 - ((x - 256) / 100) ** 2 * 9; return `<path d="M${x} ${y - 5.5} L${x + 4} ${y} L${x} ${y + 5.5} L${x - 4} ${y} Z" fill="${S2}"/>`; }).join('')
-      + `<circle cx="256" cy="117" r="14" fill="${S1}" stroke="${OL}" stroke-width="3"/><circle class="gp" cx="256" cy="117" r="17" fill="${G}" opacity=".25"/><path d="M256 107 L264 117 L256 127 L248 117 Z" fill="${G}" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M253 116 L256 111 L257 116 Z" fill="#fff" opacity=".85"/>`
-      + `<g class="tw">${sparkle(128, 84, 7, '#bfeaff')}</g><g class="tw" style="animation-delay:.9s">${sparkle(352, 50, 6, '#bfeaff')}</g>`;
+    const C = '#24242d', D = '#17171e', S1 = '#aeb5c6', S2 = '#dfe5f2', G = '#58c8ff', rez = ds => ds.map(d => `<path d="${d}" fill="${S1}"/>`).join('');
+    return part('M80 134 C98 112 142 102 178 104 L336 104 C372 96 412 94 438 104 C424 128 378 142 332 145 C282 151 226 151 180 147 C140 147 104 146 80 134 Z', C, { w: 5 })
+      + `<path d="M94 133 C116 143 146 143 182 143 C228 147 282 147 330 141 C372 138 408 126 426 109 C398 126 362 131 326 133 C280 138 230 138 186 135 C150 135 118 137 94 133 Z" fill="${S1}"/>`
+      + `<path d="M180 106 C206 122 306 122 334 106 C352 120 330 130 256 132 C182 130 160 120 180 106 Z" fill="${D}"/>`
+      + rez(['M104 125 C122 113 144 109 164 109 C146 114 126 119 104 125 Z', 'M414 105 C396 102 376 103 354 108 C374 109 396 109 414 105 Z', 'M128 129 C142 122 154 119 168 118 C158 123 146 128 128 129 Z', 'M392 116 C378 113 366 114 350 117 C364 120 378 120 392 116 Z'])
+      + part('M166 117 C190 104 205 80 214 57 C211 47 200 43 187 45 C169 47 156 56 140 74 C140 45 164 27 196 22 C228 17 256 18 270 30 C279 38 279 44 288 50 C294 62 301 74 309 86 C319 101 331 110 346 117 Q256 138 166 117 Z', C,
+        { w: 5, shadow: 'M262 14 C284 50 300 90 306 126 L370 126 L370 14 Z',
+          inner: rez(['M160 52 C172 38 188 31 208 29 C192 35 176 42 160 52 Z', 'M214 32 C228 27 244 28 256 34 C242 33 228 33 214 32 Z', 'M216 58 C226 54 236 46 242 38 C240 50 230 58 216 62 Z', 'M214 68 C226 68 240 64 250 57 C242 69 228 74 212 74 Z',
+              'M205 84 C212 82 218 78 222 74 C218 84 210 90 200 92 Z', 'M288 52 C278 58 272 66 270 78 C276 68 282 62 291 58 Z', 'M298 70 C290 74 286 80 285 88 C290 82 295 79 302 77 Z', 'M262 36 C258 46 258 56 262 66 C264 56 266 46 270 40 Z'])
+            + M.zvezda(246, 78, 10, S2) })
+      + part('M196 86 Q256 102 311 87 C318 98 328 107 340 114 Q256 134 172 114 C182 107 190 97 196 86 Z', '#cfd5e2', { w: 4, shadow: 'M282 80 L350 80 L350 130 L270 130 Z',
+          inner: line('M190 94 Q256 111 317 95', 2, '#7f879b') + line('M181 105 Q256 123 330 105', 2, '#7f879b') })
+      + `<circle class="gp" cx="256" cy="110" r="21" fill="${G}" opacity=".25"/>` + part('M256 93 L269 110 L256 127 L243 110 Z', D, { w: 3 })
+      + `<path d="M256 99 L264 110 L256 121 L248 110 Z" fill="${G}"/><path d="M256 99 L264 110 L256 110 Z" fill="#d8f4ff"/>`
+      + `<g class="tw">${sparkle(126, 88, 7, '#bfeaff')}</g><g class="tw" style="animation-delay:.9s">${sparkle(344, 56, 7, '#bfeaff')}</g>` + sparkle(150, 34, 4, '#bfeaff');
   }
   /* Palica temnega gozda (Nino, 23. 12. 2026: »naj bo impozantna«): debela zvita korenina, na vrhu rogovje vej, ki objema
      velik moder kristal. Vse je risano okoli osi x = 326 in skupaj nagnjeno za 13° okoli pesti (gripRot 13), da rogovje ne sega čez obraz. */

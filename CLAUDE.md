@@ -40,6 +40,9 @@ na vse te strani, zato bodi previden.
   (`gamifikacija/zagon-sql/17-nove-halje.sql`, test `test-halje.mjs`). Ogled: `gamifikacija/ogled-novih-halj.html` (`?big=h-merlin`).
 - **Halja, klobuk in palica temnega gozda** (`h-temna` 500, `klobuk-temni` 220, `palica-temna` 480; Nino, 23. 12. 2026: »dark, more for boys«): risbi v `halje.js` (`plascZob`, rob
   `vitice`, `klobukTemni`, `palicaTemna`), klobuk in palica vpisana v lik.html. Baza `zagon-sql/21-temna-magija.sql`, test `test-temna.mjs`.
+- **Brade** (`BRADE` v lik.html; Nino, 23. 12. 2026: »a whole new category for beards«): svoja izbira v Jaz, k vsaki frizuri, barva = barva las. Shranjeno v
+  `student_avatar.beard` (prazno = privzeto: Viking polna, drugi brez). Nova brada ne rabi SQL-a. Baza: `zagon-sql/22-brade.sql` (test `test-brade.mjs`);
+  po ponovnem zagonu `supabase_album.sql` ali `supabase_dvorana.sql` je treba 22 zagnati še enkrat.
 - `svetovi.js`: **čarovniški svetovi za nakup** (Nino, 23. 12. 2026: »fun and enjoyable«): Gobji gozd 140, Kuhinja napojev 200, Leteča knjižnica 280,
   Lebdeči otoki 360; samo za čarovnika, nežno gibanje (`.plava`, `.iskra`, `.fl`). Cene se MORAJO ujemati z bazo
   (`gamifikacija/zagon-sql/20-carovniski-svetovi.sql`, test `test-svetovi.mjs`). Viteški svetovi (`viteski: true` v `ITEMS`: Bojišče, Zmajeva gora,

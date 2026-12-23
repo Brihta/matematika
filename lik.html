@@ -347,6 +347,11 @@ html { touch-action: manipulation; }
   .toast.on { transform: translate(-50%, 0); }
 
   /* Urejena trgovina in manj zavihkov (2. sezona, 16. 12. 2026): kategorije namesto enega dolgega traku. */
+  .br-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-bottom: 6px; }
+  .br-tile { border: 2px solid var(--line); background: var(--card); color: var(--ink); border-radius: 14px; padding: 6px 4px 8px; cursor: pointer; font: inherit; text-align: center; }
+  .br-tile svg { display: block; width: 100%; height: 104px; pointer-events: none; }
+  .br-tile b { display: block; font-size: .78rem; line-height: 1.15; margin-top: 4px; }
+  .br-tile.on { border-color: var(--accent); background: var(--accent-soft, #e3effb); }
   .cats { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 0 10px; margin-bottom: 4px; }
   .cats::-webkit-scrollbar { display: none; }
   .cat { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px; border: 2px solid var(--line); background: var(--card); color: var(--ink);
@@ -548,7 +553,7 @@ function head(o, fringe, noEars) {
 /* ── Pričeske (prerisane 4. 12. 2026 po ChatGPT-jevi zasnovi, gamifikacija/priceske-zasnova-chatgpt.webp) ──
    B = obris las za glavo, F = spodnji rob šiške (od leve proti desni; zgoraj se zapre sam),
    hi = odsev, L = prameni na šiški, BL = prameni na zadnjih laseh, mid = kitke/čop (po obleki,
-   pred glavo), front = posebna šiška (irokeza), beard = brada. Barva las je po izbiri (o.hair). */
+   pred glavo), front = posebna šiška (irokeza). Barva las je po izbiri (o.hair). Brade so posebej (BRADE). */
 const HAIR_SH = 'M296 -40 L440 -40 L440 340 L296 340 Z';        // senca na desni polovici las
 const EARS = 'M166 142 C150 138 146 172 160 184 C166 190 174 186 176 180 Z M346 142 C362 138 366 172 352 184 C346 190 338 186 336 180 Z';
 const strands = (o, ds, w = 3) => (ds || []).map(d => line(d, w, shade(o.hair))).join('');
@@ -624,9 +629,17 @@ const HAIR = {
     F: 'M146 176 L160 168 C166 164 170 162 176 164 C176 150 180 140 184 128 C190 112 200 100 214 86 C218 94 218 102 214 114 C232 110 246 100 254 86 C262 96 266 108 264 122 C278 120 290 112 298 100 C312 112 318 132 314 150 C324 148 330 142 338 132 C340 146 344 158 352 170 L366 176',
     hi: 'M210 66 Q238 52 264 52 Q238 62 224 80 Z',
     L: ['M254 86 Q252 70 256 50', 'M298 100 Q304 80 300 58', 'M214 86 Q210 72 220 56'],
-    BL: ['M168 200 C160 224 176 246 166 270', 'M344 200 C352 224 336 246 346 270'],
-    beard: o => beard(o) }
+    BL: ['M168 200 C160 224 176 246 166 270', 'M344 200 C352 224 336 246 346 270'] }
 };
+function longBeard(o) {
+  const d = shade(o.hair), h = light(o.hair), pr = (l, w, c) => l.map(x => line(x, w, c)).join('');
+  return part('M174 178 C168 206 172 232 184 254 C176 278 192 296 190 318 C188 342 204 352 208 370 C210 386 206 396 196 404 C212 406 226 400 234 390 C236 410 244 428 262 438 C257 424 259 412 266 404 C274 424 298 432 320 418 C305 416 297 406 300 394 C308 382 314 368 312 350 C326 334 318 314 324 294 C336 278 334 264 329 252 C341 232 344 206 338 178 C328 198 314 210 296 210 C288 222 272 230 256 230 C240 230 224 222 216 210 C198 210 184 198 174 178 Z', o.hair,
+      { w: 4.5, shadow: 'M276 180 C300 240 290 320 268 440 L350 440 L350 176 Z',
+        inner: pr(['M196 222 C196 256 214 270 206 304 C202 330 218 344 222 372', 'M218 238 C216 268 232 286 224 316 C220 342 236 354 234 378', 'M240 244 C238 276 252 296 244 328 C240 354 256 376 251 408', 'M266 246 C272 276 258 300 266 330 C274 356 268 380 282 402 C288 410 296 414 304 414', 'M290 238 C298 266 282 288 290 316 C296 340 284 356 284 376', 'M314 222 C320 250 302 270 308 300 C310 322 302 334 302 352'], 2.6, d)
+          + pr(['M186 214 C188 244 202 262 197 290', 'M208 250 C206 276 220 292 214 320', 'M230 256 C228 288 242 306 234 340', 'M254 262 C254 292 260 306 254 336'], 2.4, h) })
+    // dolgi brki, ki padajo čez brado
+    + [1, -1].map(f => { const X = x => 256 + (x - 256) * f; return part(`M${X(257)} 197 C${X(244)} 188 ${X(224)} 192 ${X(213)} 206 C${X(204)} 220 ${X(208)} 238 ${X(196)} 256 C${X(214)} 254 ${X(226)} 240 ${X(232)} 226 C${X(238)} 216 ${X(248)} 212 ${X(257)} 208 Z`, o.hair, { w: 3.5, inner: line(`M${X(246)} 200 C${X(228)} 202 ${X(220)} 216 ${X(214)} 236`, 2.2, d) }); }).join('');
+}
 function beard(o) {
   const d = shade(o.hair);
   return part('M176 184 C176 214 188 238 206 252 C214 272 230 292 256 300 C282 292 298 272 306 252 C324 238 336 214 336 184 C326 200 312 210 296 210 C288 222 272 230 256 230 C240 230 224 222 216 210 C200 210 186 200 176 184 Z', o.hair,
@@ -650,6 +663,36 @@ function braid(o, x0, y0, x1, y1) {
      + `<rect x="${ex - 11}" y="${ey - 6}" width="22" height="9" rx="4" fill="#e0574f" stroke="${OL}" stroke-width="3"/>`;
   return s;
 }
+/* ── Brade (Nino, 23. 12. 2026: »a whole new category for beards«) ── svoja izbira v meniju Jaz, gredo k vsaki frizuri, barva = barva las.
+   Shranjeno v student_avatar.beard (zagon-sql/22-brade.sql); baza sprejme vsako ime [a-z-], zato NOVA BRADA NE RABI SQL-a.
+   Nič shranjeno: Viking ima polno brado (kot vedno), drugi so brez. spodaj = riše se pred šiško. */
+const USTA = 'C328 198 314 210 296 210 C288 222 272 230 256 230 C240 230 224 222 216 210 C198 210 184 198';   // rob brade ob ustih, od desne proti levi
+const zrc = f => f + `<g transform="translate(512 0) scale(-1 1)">${f}</g>`;
+const brkiPolni = o => part('M256 196 C246 190 230 192 222 200 C214 208 212 218 214 226 C220 220 228 214 238 212 C246 210 252 208 256 206 C260 208 266 210 274 212 C284 214 292 220 298 226 C300 218 298 208 290 200 C282 192 266 190 256 196 Z', o.hair, { w: 3 });
+const SENCA_BR = 'M264 176 L344 176 L344 440 L264 440 Z';
+const obrocek = (x, y, a = 0, w = 24) => `<rect x="${x - w / 2}" y="${y - 5}" width="${w}" height="11" rx="4" transform="rotate(${a} ${x} ${y})" fill="#f4c542" stroke="${OL}" stroke-width="3"/><path d="M${x - w / 2 + 5} ${y - 1.5} L${x - 1} ${y - 1.5}" transform="rotate(${a} ${x} ${y})" stroke="#fff3c0" stroke-width="2" stroke-linecap="round"/>`;
+const BRADE = {
+  brez: { name: 'Brez brade' },
+  brki: { name: 'Zavihani brki', draw: o => zrc(part('M257 191 C246 183 228 187 215 195 C205 201 194 197 191 185 C181 198 191 214 207 213 C226 212 240 206 257 201 Z', o.hair, { w: 3.5, inner: line('M247 195 C232 194 222 203 208 206', 2, shade(o.hair)) })) },
+  kozja: { name: 'Kozja bradica', draw: o => zrc(part('M257 191 C246 186 233 189 224 198 C222 204 230 205 236 203 C244 200 250 200 257 200 Z', o.hair, { w: 3 }))
+    + part('M234 219 C242 227 270 227 278 219 C286 232 278 250 270 262 C266 274 262 284 254 296 C252 284 248 274 243 262 C234 250 226 232 234 219 Z', o.hair, { w: 3.5, shadow: SENCA_BR, inner: line('M246 230 C246 250 252 262 253 280', 2.2, shade(o.hair)) }) },
+  zalizci: { name: 'Zalizci', draw: o => zrc(part('M170 160 C167 196 176 222 194 240 L200 230 L210 240 L212 228 L222 232 C222 222 220 214 214 208 C202 204 194 192 190 176 C184 170 176 164 170 160 Z', o.hair, { w: 3.5, inner: line('M180 178 C180 200 188 216 198 226 M190 192 C194 206 202 214 210 220', 2.2, shade(o.hair)) })) },
+  kratka: { name: 'Kratka brada', draw: o => part(`M174 178 C172 214 188 238 214 250 C240 262 272 262 298 250 C324 238 340 214 338 178 ${USTA} 174 178 Z`, o.hair, { w: 4, shadow: SENCA_BR,
+      inner: ['M196 218 L202 230', 'M212 226 L216 240', 'M232 236 L234 250', 'M256 238 L256 254', 'M280 236 L278 250', 'M300 226 L296 240', 'M316 218 L310 230'].map(x => line(x, 2.2, shade(o.hair))).join('') }) + brkiPolni(o) },
+  polna: { name: 'Polna brada', spodaj: true, draw: o => beard(o) },
+  kodrasta: { name: 'Kodrasta brada', draw: o => { const P = Array.from({ length: 12 }, (_, i) => { const a = (-8 + 196 * i / 11) * Math.PI / 180; return [256 + 88 * Math.cos(a), 194 + 94 * Math.sin(a), a]; });
+      let d = 'M338 178 L' + P[0].slice(0, 2).map(n => n.toFixed(1)).join(' ');
+      for (let i = 1; i < P.length; i++) { const a = (P[i][2] + P[i - 1][2]) / 2; d += ` Q${(256 + 118 * Math.cos(a)).toFixed(1)} ${(194 + 126 * Math.sin(a)).toFixed(1)} ${P[i][0].toFixed(1)} ${P[i][1].toFixed(1)}`; }
+      d += ' L174 178 C184 198 198 210 216 210 C224 222 240 230 256 230 C272 230 288 222 296 210 C314 210 328 198 338 178 Z';
+      const k = [[196, 226], [218, 244], [244, 250], [270, 246], [296, 238], [316, 220], [206, 262], [232, 274], [260, 278], [286, 268], [306, 254]];
+      return part(d, o.hair, { w: 4, shadow: SENCA_BR, inner: k.map(([x, y], i) => line(`M${x - 7} ${y + 2} C${x - 8} ${y - 8} ${x + 6} ${y - 9} ${x + 7} ${y} C${x + 7} ${y + 6} ${x - 1} ${y + 6} ${x} ${y + 1}`, 2.4, shade(o.hair))).join('') }) + brkiPolni(o); } },
+  kita: { name: 'Spletena brada', draw: o => braid(o, 256, 292, 256, 388) + beard(o) + obrocek(256, 299) },
+  razcepljena: { name: 'Razcepljena brada', draw: o => part(`M174 178 C172 212 180 238 192 256 C192 290 204 326 214 362 C230 338 242 312 250 288 C254 281 258 281 262 288 C270 312 282 338 298 362 C308 326 320 290 320 256 C332 238 340 212 338 178 ${USTA} 174 178 Z`, o.hair, { w: 4, shadow: 'M256 176 L344 176 L344 380 L280 380 Z',
+      inner: ['M202 230 C204 262 210 292 214 330', 'M226 244 C228 270 224 296 218 322', 'M244 246 C246 260 246 270 242 284', 'M310 230 C308 262 302 292 298 330', 'M286 244 C284 270 288 296 294 322', 'M268 246 C266 260 266 270 270 284'].map(x => line(x, 2.4, shade(o.hair))).join('') })
+    + obrocek(213, 320, 8, 27) + obrocek(299, 320, -8, 27) + brkiPolni(o) },
+  dolga: { name: 'Dolga brada', draw: o => longBeard(o) }
+};
+const bradaId = o => BRADE[o.beard] ? o.beard : o.style === 'viking' ? 'polna' : 'brez';
 const hairStyle = o => HAIR[o.style] || HAIR.kratki;
 const hairBack = o => { const h = hairStyle(o);
   if (!h.B) return '';
@@ -663,7 +706,7 @@ const hairFront = o => { const h = hairStyle(o);
   if (!h.B) return '';
   const fd = h.F + ' L440 -60 L72 -60 Z', id = 'hf' + (++uid);
   return `<clipPath id="${id}f"><path d="${FACE}"/></clipPath><clipPath id="${id}b"><path d="${h.B}"/></clipPath>`
-    + `<mask id="${id}m"><rect x="-60" y="-60" width="632" height="632" fill="#fff"/><path d="${FACE} ${EARS}" fill="#000"/></mask>`
+    + `<mask id="${id}m"><rect x="-60" y="-60" width="632" height="632" fill="#fff"/><path d="${FACE} ${EARS} M198 228 H314 V332 H198 Z" fill="#000"/></mask>`   // pravokotnik: spodnji rob las ne sme risati črte čez prsi
     + `<g clip-path="url(#${id}f)"><path d="${fd}" transform="translate(2 8)" fill="${shade(o.skin)}" opacity=".45"/></g>`
     + `<clipPath id="${id}d"><path d="${fd}"/></clipPath>`
     + `<g clip-path="url(#${id}b)">${part(fd, o.hair, { shadow: HAIR_SH, hi: h.hi })}<g clip-path="url(#${id}d)">${strands(o, h.L)}</g></g>`
@@ -1836,8 +1879,13 @@ function heroIn(look, eq, viewBox = '0 0 512 512', noBg, pet = PET_COMP) {
   /* Pod kapuco (oblačilo, ki skrije lase in gre čez glavo) ušes ne rišemo — kapuca je zato lahko tesno ob obrazu. */
   if (!(hat && hat.hidesFace)) s += under(head(look, false, !!(out.over && out.hidesHair)));
   /* Brada je del frizure, a ostane tudi pod odprto čelado; skrije jo le zaprt šlem. */
-  if (!(hat && hat.hidesFace) && hairStyle(look).beard) s += hairStyle(look).beard(look);
+  const br = BRADE[bradaId(look)]; let brada = !(hat && hat.hidesFace) && br.draw ? br.draw(look) : '';
+  if (brada && out.over && out.hidesHair) {   // pod kapuco: brada je spravljena vanjo, viden je le del ob ustih
+    const kid = 'kb' + (++uid); brada = `<clipPath id="${kid}"><rect x="172" y="150" width="168" height="110"/></clipPath><g clip-path="url(#${kid})">${brada}</g>`;
+  }
+  if (br.spodaj) s += brada;
   if (!hide) s += under(hairFront(look));
+  if (!br.spodaj) s += brada;
   /* Oblačilo z delom čez glavo (kapuca): telo je narisano zgoraj, kapuca in
      ovratnik pa šele po glavi — in pred pokrivalom, da gre krona čez kapuco. */
   if (out.over) {
@@ -2063,7 +2111,7 @@ const datum = d => `${d.getDate()}. ${MESECI[d.getMonth()]}`;
 const S = {
   srv: null, error: null,
   view: 'album', page: 'post', trying: null,
-  look: { skin: '#f7d2b4', hair: '#5a3a24', eye: '#4a8a3c', style: 'kratki', form: 'm' },
+  look: { skin: '#f7d2b4', hair: '#5a3a24', eye: '#4a8a3c', style: 'kratki', form: 'm', beard: null },   // beard null = privzeto (bradaId)
   equip: {}, active: 'vitez', seasonChar: 'vitez', coins: 0, owned: new Set(),
   album: Object.assign(buildAlbum(), { season: 1 })
 };
@@ -2108,7 +2156,7 @@ function apply(st) {
     if (g && S.owned.has(g) && !seen) S.classWin = true; }   // album.js pokaže slavje (classReward)
   S.seasonChar = st.char || 'vitez';
   const a = st.avatar || {};
-  S.look = { skin: a.skin || S.look.skin, hair: a.hair || S.look.hair, eye: a.eye || S.look.eye, style: a.style || S.look.style, form: a.form || S.look.form };
+  S.look = { skin: a.skin || S.look.skin, hair: a.hair || S.look.hair, eye: a.eye || S.look.eye, style: a.style || S.look.style, form: a.form || S.look.form, beard: a.beard || S.look.beard };
   S.equip = a.equip || {};
   /* Predmet, ki je zamenjal režo (kapuca: glava → oblačila), se sleče iz stare reže. */
   Object.values(S.equip).forEach(eq => Object.keys(eq || {}).forEach(sl => { const it = ITEMS[eq[sl]]; if (!it || it.slot !== sl) delete eq[sl]; }));
@@ -2487,6 +2535,7 @@ function renderLook() {
   const nm = CHARS[S.active].names;
   $('view').innerHTML = `<div class="panel looks"><h3>Moj lik je</h3><div class="sw-row">${['m', 'f'].map((v, i) => `<button class="chip ${S.look.form === v ? 'on' : ''}" data-look="form" data-val="${v}">${nm[i]}</button>`).join('')}</div><h3>Koža</h3><div class="sw-row">${sw('skin')}</div><h3>Barva las</h3><div class="sw-row">${sw('hair')}</div>
     <h3>Frizura</h3><div class="sw-row">${Object.keys(HAIR).map(v => `<button class="chip ${S.look.style === v ? 'on' : ''}" data-look="style" data-val="${v}">${HAIR[v].name}</button>`).join('')}</div>
+    <h3>Brada</h3><div class="br-row">${Object.keys(BRADE).map(v => `<button class="br-tile ${bradaId(S.look) === v ? 'on' : ''}" data-look="beard" data-val="${v}">${hero({ ...S.look, beard: v }, {}, '106 44 300 400', true, null)}<b>${BRADE[v].name}</b></button>`).join('')}</div>
     <h3>Oči</h3><div class="sw-row">${sw('eye')}</div><p class="shop-note" style="margin-top:14px">✓ Videz je brezplačen in velja za vse tvoje like.</p></div>`;
 }
 

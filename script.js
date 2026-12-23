@@ -4206,6 +4206,7 @@ function hallFigure(w, r) {
     try {
       const look = { ...w.S.look };
       ['form', 'skin', 'hair', 'eye', 'style'].forEach(k => { if (a[k]) look[k] = a[k]; });
+      look.beard = a.beard || null;   // brada tega otroka, ne moja
       /* Ljubljenček, ki ga je učenec izbral za spremljevalca — kot v Moj svet. */
       const pet = a.pet && a.pet.stage !== 'jajce' ? a.pet : null;
       return w.hero(look, { ...(a.equip || {}), __luc: window.Akademija ? Akademija.lucOd(r.username) : null }, '0 0 512 512', false, pet);
