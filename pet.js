@@ -137,10 +137,9 @@
     label: 'Ljubljenček', theme: 'light', available: () => !!active(),
     onShow() {
       if (!frame) {
-        frame = document.createElement('iframe');
-        frame.src = 'ljubljencek.html';
-        frame.title = 'Moj ljubljenček';
-        Svet.pane('pet').appendChild(frame);
+        const f = frame = document.createElement('iframe');
+        f.title = 'Moj ljubljenček';
+        likUrl('', 'ljubljencek.html').then(url => { if (frame !== f) return; f.src = url; Svet.pane('pet').appendChild(f); });   // vedno zadnja objavljena različica (script.js)
       } else {
         try { frame.contentWindow.petReload(); } catch (e) {}
       }

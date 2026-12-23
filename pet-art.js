@@ -265,7 +265,9 @@
         legs: false,
         headD: 'M44 86 C44 66 52 54 62 48 C62 32 70 22 82 22 C93 22 99 30 100 40 C101 30 107 22 118 22 C130 22 138 32 138 48 C148 54 156 66 156 86 C156 106 134 116 100 116 C66 116 44 106 44 86 Z',
         face: `<circle cx="95" cy="76" r="1.8" fill="${OL}"/><circle cx="105" cy="76" r="1.8" fill="${OL}"/>` + line('M76 90 Q100 104 124 90', 2.8),
-        eyeX: [82, 118], eyeY: 42, eyeR: 8.5, cheekY: 92, cheekX: [64, 136], hatY: -16
+        eyeX: [82, 118], eyeY: 42, eyeR: 8.5, cheekY: 92, cheekX: [64, 136], hatY: -16,
+        // pod kapo, čelado ali klobukom izbokline z očmi pogledajo čez rob
+        bumps: [82, 118].map(x => `<circle cx="${x}" cy="42" r="17" fill="${c}" stroke="${OL}" stroke-width="4"/>`).join('')
       };
     },
     /* Podganček: okrogla velika ušesa, rožnat nosek, brki, dva zobka, dolg rožnat rep. */
@@ -463,8 +465,10 @@
     // pod čelado, kapo in baretko ima sova okroglo glavo (čopki bi štrleli skozi)
     const headS = shape(noEars && pet.species === 'sova' ? HEAD : sp.headD || HEAD, c, patternFill(pet.pattern, c, 100, 66, 34, true) + (sp.headIn || ''), 4.4);
     const cheeks = eyeX.map((x, i) => `<ellipse cx="${sp.cheekX ? sp.cheekX[i] : x + (i ? 12 : -12)}" cy="${sp.cheekY || eyeY + 12}" rx="8.5" ry="5" fill="#f7a1b2" opacity=".85"/>`).join('');
-    const headAll = (noEars ? '' : sp.ears || '') + headS + cheeks + sp.face + eyes(pet.eyes, eyeX[0], eyeX[1], eyeY, eyeR)
-      + accFace(eq.obraz, eyeY, 8, eyeX) + (sp.hatY ? `<g transform="translate(0 ${sp.hatY})">${accHead(eq.glava)}</g>` : accHead(eq.glava));
+    const hat = sp.hatY ? `<g transform="translate(0 ${sp.hatY})">${accHead(eq.glava)}</g>` : accHead(eq.glava);
+    const eyesS = eyes(pet.eyes, eyeX[0], eyeX[1], eyeY, eyeR), over = noEars && sp.bumps;
+    const headAll = (noEars ? '' : sp.ears || '') + headS + cheeks + sp.face + (over ? hat + sp.bumps : '') + eyesS
+      + accFace(eq.obraz, eyeY, 8, eyeX) + (over ? '' : hat);
     // glavo povečamo okoli vratu (100, 110)
     const k = head || 1;
     return (sp.back || '') + body + legs + (sp.over || '') + accNeck(eq.vrat)
@@ -648,6 +652,16 @@
                      odrasel: '32 4 136 136', koncna: '32 0 136 136' };
   const faceBox = stage => FACE_BOX[stage] || FACE_BOX.odrasel;
 
+  /* Visok klobuk ali rog bi segel čez zgornji rob platna: tako žival narišemo malo manjšo (tla ostanejo na y 186).
+     HAT_TOP = zgornji rob predmeta na navadni glavi; žabica ga nosi 16 višje. */
+  const HAT_TOP = { carklobuk: -13, cilinder: 0, celada: 12, baretka: 6, kapa: 14 };
+  function fit(pet) {
+    const h = (pet.equip || {}).glava, hides = ACC[h] && ACC[h].hidesEars;
+    const top = Math.min(h in HAT_TOP ? HAT_TOP[h] - (pet.species === 'zaba' ? 16 : 0) : 0, pet.species === 'samorog' && !hides ? -5 : 0);
+    const risba = creature(pet, 1);
+    return top >= 0 ? risba : `<g transform="translate(100 186) scale(${(183 / (186 - top)).toFixed(3)}) translate(-100 -186)">${risba}</g>`;
+  }
+
   /* Glavna risba. stage: jajce | mladicek | mlad | odrasel | koncna
      o.cracks: pri jajcu razpoke / prebujanje v košarici (0–3). */
   function draw(pet, stage, o = {}) {
@@ -665,7 +679,7 @@
     else if (stage === 'mlad') s += `<g transform="translate(100 188) scale(.82) translate(-100 -186)">${creature(pet, 1.1)}</g>`;
     else {
       if (stage === 'koncna') s = `<circle cx="100" cy="110" r="88" fill="#dde236" opacity=".22"/><circle cx="100" cy="110" r="70" fill="#dde236" opacity=".18"/>` + s;
-      s += creature(pet, 1);
+      s += fit(pet);
       if (stage === 'koncna') s += (pet.equip && pet.equip.glava || pet.species === 'samorog' ? '' : crown())
         + sparkle(30, 60, 9) + sparkle(172, 48, 7) + sparkle(168, 140, 8) + sparkle(28, 150, 6);
     }

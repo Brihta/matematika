@@ -264,6 +264,7 @@ alter table student_pets add column if not exists equip jsonb not null default '
 -- more biti spremljevalec (vrstica ostane, zato je to mogoče povrniti).
 alter table student_pets add column if not exists since date;
 alter table student_pets add column if not exists released_at timestamptz;
+alter table student_pets add column if not exists looks jsonb not null default '{}';   -- videzi zamenjanih vrst (pet_swap)
 -- 19. 10. 2026: ježka je zamenjala mucka (pet-art.js riše stare ježke kot mucke)
 update student_pets set species = 'macka' where species = 'jez';
 
@@ -406,6 +407,9 @@ begin
     'pet', (select json_build_object('species', species, 'name', name, 'body', body, 'belly', belly,
                                      'eyes', eyes, 'pattern', pattern, 'equip', equip)
               from student_pets where student_id = p_student and season = s.id),
+    -- prosta menjava ljubljenčkov (od 2. sezone): shranjeni videzi drugih vrst, pet_swap
+    'swap', coalesce(s.id, 0) >= 2,
+    'looks', coalesce((select looks from student_pets where student_id = p_student and season = s.id), '{}'::jsonb),
     'treats', json_build_object(
        'balance', _pet_balance(p_student),
        'today', coalesce((select treats from _pet_treats_by_day(p_student) where day = v_to), 0),
@@ -514,6 +518,51 @@ begin
      where student_id = p_student and season = v_season;
     delete from pet_companion where student_id = p_student and season = v_season;
   end if;
+  return pet_state(p_student);
+end; $$;
+
+-- Prosta menjava (Nino, 23. 12. 2026): od 2. sezone ima izvaljen ljubljenček na voljo vse vrste sezone.
+-- Rast, priboljški in kupljeno so otrokovi, zato ostanejo. Vsaka vrsta si v looks zapomni ime, barve in opremo.
+-- Začetna barva vrste mora biti enaka kot START v ljubljencek.html.
+create or replace function public._pet_start_body(p_species text)
+returns text language sql immutable as $$
+  select case when p_species in ('zmaj', 'zaba') then 'gozd'
+              when p_species in ('lisica', 'mocerad') then 'med'
+              when p_species in ('sova', 'samorog') then 'nebo'
+              else 'oblak' end;
+$$;
+
+create or replace function public.pet_swap(p_student uuid, p_species text)
+returns json language plpgsql security definer set search_path = public as $$
+declare s seasons; r student_pets; v_from date; n jsonb;
+begin
+  if not exists (select 1 from students where id = p_student) then return null; end if;
+  if not _pet_visible(p_student) then return json_build_object('error', 'ZAPRTO'); end if;
+  s := _album_season_for(p_student);
+  if s.id is null then return json_build_object('error', 'NI_SEZONE'); end if;
+  if s.id < 2 then return json_build_object('error', 'IZVALJEN'); end if;       -- 1. sezona: vrsta ostane
+  if p_species is null or not (p_species = any(_pet_species(s.id))) then return json_build_object('error', 'VRSTA'); end if;
+  perform pg_advisory_xact_lock(hashtext('pet:' || p_student::text));
+  select * into r from student_pets where student_id = p_student and season = s.id;
+  if not found then return json_build_object('error', 'NI_LJUBLJENCKA'); end if;
+  if r.species = p_species then return pet_state(p_student); end if;
+  v_from := coalesce(r.since, s.starts);
+  if not _pet_hatched(_pet_effort(p_student, v_from, _album_today()), _pet_count(p_student, v_from, _album_today())) then
+    return json_build_object('error', 'JAJCE');                                  -- jajce: vrsto zamenja pet_save
+  end if;
+  n := coalesce(r.looks -> p_species, '{}'::jsonb);
+  update student_pets
+     set looks = (r.looks - p_species) || jsonb_build_object(r.species, jsonb_build_object(
+                   'name', r.name, 'body', r.body, 'belly', r.belly, 'eyes', r.eyes, 'pattern', r.pattern, 'equip', r.equip)),
+         species = p_species,
+         name    = coalesce(n ->> 'name', ''),
+         body    = coalesce(n ->> 'body', _pet_start_body(p_species)),
+         belly   = coalesce(n ->> 'belly', 'krema'),
+         eyes    = coalesce(n ->> 'eyes', 'rjave'),
+         pattern = coalesce(n ->> 'pattern', 'brez'),
+         equip   = coalesce(n -> 'equip', '{}'::jsonb),
+         updated_at = now()
+   where student_id = p_student and season = s.id;
   return pet_state(p_student);
 end; $$;
 
@@ -683,8 +732,8 @@ begin
     delete from do20_facts where student_id = v_from;
 
     -- ljubljenčki: če ima ciljni račun v sezoni že svojega, ostane njegov
-    insert into student_pets (student_id, season, species, name, body, belly, eyes, pattern, equip, since, released_at, created_at, updated_at)
-    select v_into, season, species, name, body, belly, eyes, pattern, equip, since, released_at, created_at, updated_at
+    insert into student_pets (student_id, season, species, name, body, belly, eyes, pattern, equip, looks, since, released_at, created_at, updated_at)
+    select v_into, season, species, name, body, belly, eyes, pattern, equip, looks, since, released_at, created_at, updated_at
       from student_pets where student_id = v_from
     on conflict (student_id, season) do nothing;
     delete from student_pets where student_id = v_from;

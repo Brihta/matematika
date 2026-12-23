@@ -72,6 +72,9 @@ na vse te strani, zato bodi previden.
   poleg starih štirih; vrste sezone odloča `_pet_species`, oprema 2. sezone (klobuček, tiara, plašček, amulet …) ima `pet_shop.season = 2`
   in se kupi šele v 2. sezoni (`gamifikacija/zagon-sql/18-carovniski-ljubljencki.sql`, test `test-ljubljencki-2.mjs`, ogled `gamifikacija/ogled-ljubljenckov.html`).
 - `nagajivec.js`, `supabase_nagajivec.sql`: »Odženi nagajivce!« (skupinski boj pri Do 20).
+  **Prosta menjava** (Nino, 23. 12. 2026): od 2. sezone (`pet_state.swap`) otrok izvaljenega ljubljenčka kadar koli zamenja za drugo vrsto
+  (`pet_swap`, `gamifikacija/zagon-sql/25-menjava-ljubljenckov.sql`, `test-menjava-ljubljenckov.mjs`). Rast, priboljški in kupljeno so otrokovi;
+  vsaka vrsta si v `student_pets.looks` zapomni ime, barve in opremo. V 1. sezoni vrsta ostane. Visoka pokrivala pomanjšajo žival (`fit` v `pet-art.js`).
 - `svet.js`: »Moj svet«, en gumb v zgornji vrstici z zavihkoma Moj lik in Ljubljenček.
 - `zima.js`: zimska podoba (Nino, 9. 12. 2026). Doda `<html class="zima">` od 4. 1. do 28. 2. 2027 (datuma `OD`/`DO`),
   predogled pred tem z `?zima=1` (do zaprtja zavihka), `?zima=0` ga izklopi. Preizkuševalec s predogledom 2. sezone (album_testers.season = 2, pik5)

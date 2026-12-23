@@ -70,6 +70,7 @@ h2 { font-size: .74rem; font-weight: 800; letter-spacing: .08em; text-transform:
 .species-btn svg { width: 86px; height: 86px; display: block; margin: 0 auto; }
 .species-btn:hover:not(:disabled) { border-color: var(--leaf); transform: translateY(-2px); }
 .species-btn.on { border-color: var(--leaf-2); background: #f4f8e3; box-shadow: 0 4px 14px var(--glow); }
+.species-btn .ime { display: block; font-weight: 700; font-size: .74rem; color: var(--muted); }
 .species-btn:disabled { cursor: default; opacity: .45; }
 .pick .species-btn { flex: 1 1 160px; padding: 12px 8px 14px; font-size: 1rem; }
 .pick .species-btn svg { width: 150px; height: 150px; }
@@ -141,8 +142,8 @@ h2 { font-size: .74rem; font-weight: 800; letter-spacing: .08em; text-transform:
 <body>
 <div class="wrap" id="app"><div class="empty">Nalagam …</div></div>
 <div class="toast" id="toast"></div>
-<script src="pet-art.js"></script>
-<script src="boss-art.js"></script>
+<script src="pet-art.js?v=2"></script>
+<script src="boss-art.js?v=1"></script>
 <script>
 const A = PetArt;
 const api = () => { try { return parent.petApi; } catch (e) { return null; } };
@@ -154,6 +155,9 @@ const OPS = { p: '+', m: '−' };
 const START = { zmaj: 'gozd', lisica: 'med', sova: 'nebo', macka: 'oblak', netopir: 'oblak', zaba: 'gozd', podgana: 'oblak', mocerad: 'med', samorog: 'nebo' };
 /* Vrste te sezone (baza: _pet_species). Obdržan ljubljenček ostane izbran, tudi če ga v seznamu ni. Brez seznama: vrste 1. sezone. */
 const seasonSpecies = keep => A.SPECIES.filter(x => (S.species && S.species.length ? S.species.includes(x.id) : !x.season) || x.id === keep);
+
+/* Prosta menjava (Nino, 23. 12. 2026; od 2. sezone, baza: pet_state.swap): videz ljubljenčka, kot ga je otrok nazadnje pustil. */
+const lookOf = id => id === draft.species ? draft : { name: '', belly: 'krema', eyes: 'rjave', pattern: 'brez', equip: {}, body: START[id], ...((S.looks || {})[id] || {}), species: id };
 
 let S = null;          // pet_state iz baze
 let draft = null;      // videz na zaslonu (pred odgovorom baze)
@@ -181,7 +185,7 @@ async function load() {
 window.petReload = load;
 
 function setState(st) {
-  const grew = lastStage && st.stage !== lastStage;
+  const grew = (lastStage && st.stage !== lastStage) || (S && S.pet && st.pet && st.swap && S.pet.species !== st.pet.species);
   S = st; draft = st.pet ? Object.assign({}, st.pet) : null;
   lastStage = st.stage;
   render();
@@ -244,9 +248,10 @@ function render() {
           <input class="name-in" id="nameIn" maxlength="14" placeholder="Kako mu bo ime?" value="${esc(draft.name)}">
           <div class="msg" id="nameMsg"></div>
           <h2 style="margin-top:12px">Vrsta</h2>
-          <div class="row">${seasonSpecies(draft.species).map(x => `<button class="species-btn${x.id === draft.species ? ' on' : ''}" data-sp="${x.id}" ${hatched && x.id !== draft.species ? 'disabled' : ''}>
-              ${A.draw({ ...draft, species: x.id }, hatched ? 'odrasel' : 'jajce')}${x.name}</button>`).join('')}</div>
-          <div class="note">${hatched ? `Ljubljenček ${W.waitPast}, zato vrsta ostane ista vso sezono.` : 'Dokler spi, lahko vrsto še zamenjaš.'}</div>
+          <div class="row">${seasonSpecies(draft.species).map(x => `<button class="species-btn${x.id === draft.species ? ' on' : ''}" data-sp="${x.id}" ${hatched && !S.swap && x.id !== draft.species ? 'disabled' : ''}>
+              ${A.draw(hatched && S.swap ? lookOf(x.id) : { ...draft, species: x.id }, hatched ? 'odrasel' : 'jajce')}${x.name}${hatched && S.swap && lookOf(x.id).name ? `<small class="ime">${esc(lookOf(x.id).name)}</small>` : ''}</button>`).join('')}</div>
+          <div class="note">${hatched ? S.swap ? 'Vsi ljubljenčki so tvoji. Klikni drugega in ga zamenjaj, kadar koli želiš. Vsak si zapomni svoje ime, barve in opremo, vse kupljeno pa lahko nosijo vsi.'
+            : `Ljubljenček ${W.waitPast}, zato vrsta ostane ista vso sezono.` : 'Dokler spi, lahko vrsto še zamenjaš.'}</div>
         </div>
         <div class="card section">
           <h2>Barva</h2>
@@ -375,7 +380,7 @@ function renderCarry() {
       <div style="font:800 1.2rem system-ui,sans-serif;color:var(--forest)">${name}</div>
       <div class="note">${esc(A.stageName(c.stage, c.species) || '')}</div>
       <div class="row" style="margin-top:14px">
-        <button class="species-btn on" data-carry="1">💚 Obdrži ljubljenčka<br><small style="font-weight:600">Ostane s tabo in raste naprej. Vse, kar sta že dosegla, ostane.</small></button>
+        <button class="species-btn on" data-carry="1">💚 Obdrži ljubljenčka<br><small style="font-weight:600">Ostane s tabo in raste naprej. Vse, kar sta že dosegla, ostane. Pozneje ga lahko kadar koli zamenjaš za drugega.</small></button>
         <button class="species-btn" data-carry="0" id="carryGo">🌲 Spusti v divjino<br><small style="font-weight:600">Izbereš novo jajce ali košarico. Ta ljubljenček izgine iz tvoje zbirke.</small></button>
       </div>
     </div>`;
@@ -408,6 +413,11 @@ function renderPick() {
 function wire() {
   document.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('click', () => {
     if (b.disabled || b.dataset.sp === draft.species) return;
+    if (S.hatched && S.swap) {
+      const id = b.dataset.sp, nm = lookOf(id).name || A.SPECIES.find(x => x.id === id).name;
+      act('pet_swap', { p_species: id }, `Zdaj je s tabo ${nm}! 🐾`);
+      return;
+    }
     save({ ...draft, species: b.dataset.sp });
   }));
   document.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => {
