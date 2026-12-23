@@ -59,6 +59,9 @@
     folds: c => line('M212 392 L206 436', 2.6, shade(c)) + line('M300 392 L306 436', 2.6, shade(shade(c))) + line('M196 398 L191 430', 2.2, shade(c)) + line('M316 398 L321 430', 2.2, shade(shade(c))),
     pod: (c, inner = '') => part('M202 330 L310 330 L324 452 Q308 461 294 454 Q280 462 266 455 Q252 462 238 455 Q222 462 208 454 Q198 458 188 452 Z', c,
       { shadow: 'M264 326 L340 326 L340 470 L276 470 Z', inner: line('M240 372 L230 452', 2.4, shade(c)) + line('M272 372 L282 452', 2.4, shade(shade(c))) + line('M256 356 L256 458', 2.6, shade(shade(c))) + inner }),
+    /* hlače, zatlačene v škornje (namesto spodnje obleke) */
+    hlace: c => [1, -1].map(f => { const X = mir(f); return part(`M${X(200)} 330 L${X(257)} 330 L${X(255)} 392 Q${X(250)} 430 ${X(247)} 456 L${X(204)} 456 Q${X(192)} 440 ${X(195)} 412 Z`, c,
+      { w: 4, shadow: f > 0 ? 'M238 326 L262 326 L262 462 L230 462 Z' : 'M284 326 L330 326 L330 462 L290 462 Z', inner: line(`M${X(204)} 446 Q${X(222)} 438 ${X(240)} 444`, 2.4, shade(c)) + line(`M${X(248)} 398 Q${X(236)} 404 ${X(228)} 414`, 2.4, shade(c)) }); }).join(''),
     /* ozek pas blaga, ki visi izpod pasu */
     trak: (c, T, w = 14) => part(`M${256 - w * .8} 340 L${256 + w * .8} 340 L${256 + w} 436 L256 448 L${256 - w} 436 Z`, c, { w: 3, shadow: 'M258 336 L290 336 L290 452 L258 452 Z', inner: line(`M${256 - w * .8} 340 L${256 - w} 436 L256 448 L${256 + w} 436 L${256 + w * .8} 340`, 7, T) }),
     /* visoki usnjeni škornji z zavihkom, jermenom in rahlo privihano konico */
@@ -97,6 +100,10 @@
                  `<circle cx="${x}" cy="${y + k * .2}" r="${k * .5}" fill="none" stroke="${c}" stroke-width="${w}"/>` + `<path d="M${x - k * .6} ${y - k * .9} Q${x} ${y - k * .1} ${x + k * .6} ${y - k * .9}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`];
       return g[i % 3]; },
     snezinka: (x, y, r, c = '#ffffff') => { const k = r * .7, w = Math.max(1.3, r * .1); return [0, 60, 120, 180, 240, 300].map(a => `<path d="M${x} ${y} L${x} ${(y - k).toFixed(1)} M${(x - k * .28).toFixed(1)} ${(y - k * .9).toFixed(1)} L${x} ${(y - k * .58).toFixed(1)} L${(x + k * .28).toFixed(1)} ${(y - k * .9).toFixed(1)}" transform="rotate(${a} ${x} ${y})" fill="none" stroke="${c}" stroke-width="${w.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`).join(''); },
+    /* panterjeva glava (Halja Rdečega panterja): okrogla ušesa, poševne oči, močan gobec */
+    panter: (x, y, r, c) => `<g transform="translate(${x} ${y}) scale(${(r / 20).toFixed(3)})"><path d="M-15 -8 C-20 -16 -16 -22 -10 -19 Q-7 -17 -5 -14 Q0 -16 5 -14 Q7 -17 10 -19 C16 -22 20 -16 15 -8 Q18 1 12 8 Q8 18 0 18 Q-8 18 -12 8 Q-18 1 -15 -8 Z" fill="${c}" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>`
+      + `<path d="M-8 9 Q-6 3 0 3 Q6 3 8 9 Q6 16 0 16 Q-6 16 -8 9 Z" fill="${light(c)}"/><path d="M-12 -5 L-3 0 Q-7 4 -11 0 Z M12 -5 L3 0 Q7 4 11 0 Z" fill="#ffe27a" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/><path d="M-3.5 5 L3.5 5 L0 9 Z" fill="${OL}"/><path d="M0 9 L0 11.5 M-5 13 Q-2 14 0 11.5 Q2 14 5 13" fill="none" stroke="${OL}" stroke-width="1.6" stroke-linecap="round"/></g>`,
+    kremplji: (x, y, r, c, i = 0) => [-1, 0, 1].map(k => { const f = i % 2 ? -1 : 1, X = x + k * r * .56, h = r * (k ? .78 : 1), d = r * .24 * f; return `<path d="M${P2(X + d, y - h)} Q${P2(X + r * .34, y)} ${P2(X - d, y + h)} Q${P2(X - r * .2, y)} ${P2(X + d, y - h)} Z" fill="${c}" stroke="${shade(shade(c))}" stroke-width="1"/>`; }).join(''),
     kovanec: (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${(r * .3).toFixed(1)}" fill="${c}" stroke="${OL}" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="${(r * .12).toFixed(1)}" fill="${shade(c)}"/>`
   };
   const SPOTS = {
@@ -107,6 +114,8 @@
   SPOTS.bela = [[213, 434, 1], [299, 434, 1], [226, 392, .5], [286, 392, .5], [186, 444, .5], [326, 444, .5]];
   SPOTS.temna_m = [[204, 418, .95], [308, 418, .95]];
   SPOTS.bela_m = [[204, 416, .9], [308, 416, .9]];
+  SPOTS.panter = [[196, 424, .8], [318, 424, .8]];
+  SPOTS.panter_m = [[202, 418, .72], [310, 418, .72]];
   const pattern = (h, F) => !h.vzorec ? '' : SPOTS[h.mesta ? h.mesta + (F ? '' : '_m') : F ? 'f' : 'm'].map(([x, y, k], i) => {
     const kind = h.vzorec[i % h.vzorec.length];
     return M[kind](x, y, 22 * k, h.vez || h.T, i);
@@ -221,6 +230,9 @@
         if (h.krzno) s += fluffBand([[X(144), 378], [X(162), 380], [X(181), 382], [X(199), 384], [X(218), 386]].sort((a, b) => a[0] - b[0]), 13, h.krzno);
         else s += part(`M${X(146)} 374 L${X(217)} 382 L${X(217)} 395 L${X(144)} 387 Z`, LIN, { w: 3.5, clip: true, inner: h.T ? line(`M${X(146)} 378 L${X(217)} 386`, 2.5, h.T) : '' });
       }
+      if (h.nadlaket) s += part(F ? `M${X(172)} 318 L${X(221)} 322 L${X(221)} 337 L${X(165)} 332 Z` : `M${X(161)} 318 L${X(214)} 323 L${X(215)} 338 L${X(157)} 333 Z`, h.nadlaket, { w: 3.5, clip: true, inner: line(`M${X(154)} 326 L${X(222)} 331`, 2.2, h.T) });
+      if (h.brezrokavnik) { const e = `M${X(160)} 300 Q${X(186)} 314 ${X(219)} 306`;
+        s += part(`M${X(222)} 250 C${X(190)} 248 ${X(168)} 264 ${X(160)} 300 Q${X(186)} 314 ${X(219)} 306 Z`, h.C, { w: 4, shadow: f > 0 ? null : 'M300 240 L360 240 L360 320 L318 320 Q316 280 300 240 Z', hi: f > 0 ? 'M194 262 L202 265 C192 274 184 284 178 298 L170 295 C176 281 184 270 194 262 Z' : null, clip: true, inner: line(e, 14) + line(e, 9, h.T) }); }
       /* napihnjen rokav na rami z razporki (renesansa) */
       if (h.puh) {
         const d = `M${X(214)} 250 C${X(186)} 246 ${X(162)} 262 ${X(164)} 290 C${X(166)} 310 ${X(190)} 318 ${X(222)} 308 Z`;
@@ -256,11 +268,15 @@
           : `<path d="M256 378 L268 394 L256 412 L244 394 Z" fill="${h.G || '#4fd1c5'}" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><path d="M252 388 L256 384 L259 390 Z" fill="#fff" opacity=".8"/>`);
     }
     if (h.pas === 'usnje') {   // širok usnjen pas z zaponko
-      const LE = h.usnje || '#6b4226';
-      return part('M196 326 Q256 338 316 326 L321 352 Q256 364 191 352 Z', LE, { w: 4, shadow: 'M190 345 Q256 357 322 345 L322 368 L190 368 Z',
+      const LE = h.usnje || '#6b4226', J = 'M209 262 Q250 296 306 332';
+      const torbica = part('M213 356 L240 357 L239 390 Q226 397 214 390 Z', '#9a6a3c', { w: 3.5, shadow: 'M228 350 L246 350 L246 400 L228 400 Z' })
+        + part('M211 354 L242 355 L241 367 Q226 374 212 367 Z', '#8a5a30', { w: 3 }) + `<circle cx="226" cy="367" r="3.5" fill="${Mt}" stroke="${OL}" stroke-width="2"/>`;
+      const knjiga = (x, y, a, c) => `<g transform="translate(${x} ${y}) rotate(${a})">` + line('M-8 -24 L-8 -8 M8 -24 L8 -8', 5) + line('M-8 -24 L-8 -8 M8 -24 L8 -8', 2.6, LE)
+        + part('M-15 -14 L15 -14 L15 20 L-15 20 Z', c, { w: 3.5, shadow: 'M5 -18 L20 -18 L20 24 L5 24 Z', inner: line('M-15 15 L15 15', 5, '#f2e6c8') + line('M-15 12 L15 12', 1.4) }) + part('M3 -2 L18 -2 L18 6 L3 6 Z', LE, { w: 2.4 }) + `<circle cx="7" cy="2" r="2.2" fill="${Mt}"/></g>`;
+      return (h.jermen ? line(J, 17) + line(J, 12, LE) + `<path d="${J}" fill="none" stroke="${light(LE)}" stroke-width="1.6" stroke-dasharray="4 4" transform="translate(-1.5 3)"/>`
+            + `<circle cx="256" cy="297" r="19" fill="${Mt}" stroke="${OL}" stroke-width="3.5"/><circle cx="256" cy="297" r="15" fill="${shade(Mt)}"/>` + M[h.jermen](256, 297, 14.5, h.C) : '') + part('M196 326 Q256 338 316 326 L321 352 Q256 364 191 352 Z', LE, { w: 4, shadow: 'M190 345 Q256 357 322 345 L322 368 L190 368 Z',
             inner: `<path d="M197 331 Q256 343 315 331 M193 347 Q256 359 319 347" fill="none" stroke="${light(LE)}" stroke-width="1.6" stroke-dasharray="4 4"/>` })
-        + part('M213 356 L240 357 L239 390 Q226 397 214 390 Z', '#9a6a3c', { w: 3.5, shadow: 'M228 350 L246 350 L246 400 L228 400 Z' })
-        + part('M211 354 L242 355 L241 367 Q226 374 212 367 Z', '#8a5a30', { w: 3 }) + `<circle cx="226" cy="367" r="3.5" fill="${Mt}" stroke="${OL}" stroke-width="2"/>`
+        + (h.knjigi ? knjiga(232, 384, 9, h.knjigi[1]) + knjiga(217, 377, -5, h.knjigi[0]) : torbica)
         + `<rect x="239" y="327" width="34" height="30" rx="7" fill="${Mt}" stroke="${OL}" stroke-width="3.5"/><rect x="245" y="333" width="22" height="18" rx="4" fill="${light(Mt)}" stroke="${shade(Mt)}" stroke-width="1.5"/>`
         + (h.znak ? M[h.znak](256, 342, 16, shade(Mt)) : '');
     }
@@ -446,6 +462,11 @@
       plascVal: ['#ffffff', '#dde6f3', '#c6d1e3'], ovratnik: ['pahljaca', '#ffffff', '#dfe8f5'], vzorec: ['snezinka'], mesta: 'bela', hladna: true,
       ogrinjalo: 'krzno', krzno: '#ffffff', zaponka: 'zvezda', spredaj: 'razporek', trak: '#c9d5e8', pas: 'veriga', obesek: 'dragulj', visi: true, podloga: '#e8eef8',
       hem: 'val', tanek: true, obutev: '#e4eaf4' },
+    'h-panter': { ime: 'Halja Rdečega panterja', acc: 'Haljo Rdečega panterja', cena: 480, red: 'epski',
+      opis: 'Za pogumne čarovnike, ki so hitri in tihi kot panter. Na pasu nosijo dve knjigi urokov, na prsih pa jih varuje panterjev znak.',
+      C: '#a8242e', DK: '#33202a', U: '#4a2c30', T: '#d9a94a', vez: '#f0c25a', G: '#ff5a4a', kovina: '#e8c86a', kapuca: '#7c1822', kapucaIn: '#2c1218',
+      rokav: '#eee4d4', podloga: '#6b4226', nadlaket: '#2f6690', brezrokavnik: true, vzorec: ['kremplji', 'kremplji'], mesta: 'panter', spredaj: 'razporek', vrat: true, hlace: '#8a6242', trak: '#a8242e',
+      pas: 'usnje', usnje: '#5e3a24', knjigi: ['#2b7a80', '#8e2a30'], jermen: 'panter', znak: 'zvezda', hem: 'ravno', tanek: true, obutev: '#4a2e20' },
     'h-feniks': { ime: 'Feniksova halja', acc: 'Feniksovo haljo', red: 'nagrada', nagrada: 'pog',
       opis: 'Nagrada za pogum: kot feniks, ki vedno znova vzleti. Plameni ob robu in zlata peresa.',
       C: '#e0572a', DK: '#a8321a', U: '#ffc24a', T: '#ffd25a', vez: '#ffd25a', G: '#ff6a3a', kovina: '#ffd25a', ogr: '#a8321a',
@@ -462,11 +483,11 @@
   function telesceM(id, h) {
     const w = SIRINA[h.spredaj] || 14, od = h.spredaj === 'odprto', T = h.T, U = id === 'h-bela' ? '#dfe7f3' : h.U || light(h.C), e = MOZ.rob(w);
     let s = MOZ.skornji(USNJE[id] || h.obutev || '#5a3a2a', h.kovina || '#d9b45a', id === 'h-bela' ? h.krzno : null);
-    s += MOZ.pod(U);
+    s += h.hlace ? MOZ.hlace(h.hlace) : MOZ.pod(U);
     if (h.spredaj === 'trak') s += MOZ.trak(h.DK, T);
     if (od) s += part('M226 246 Q256 258 286 246 L300 340 L212 340 Z', U, { w: 0 }) + line('M256 260 L256 330', 2.2, shade(shade(U)))
       + [276, 296, 316].map(y => `<circle cx="256" cy="${y}" r="3.6" fill="${h.gumbi || T}" stroke="${OL}" stroke-width="1.6"/>`).join('') + (h.spodaj ? M[h.spodaj](256, 432, 16, h.vez || T, 1) : '');
-    s += part(od ? MOZ.odprto(w) : MOZ.telo(w), h.C, { shadow: MOZ.shadow, hi: MOZ.hi, inner: MOZ.folds(h.C) + (h.rob === 'meglica' ? '' : pattern(h, false)) + rob(h, false) + (od ? '' : spredaj({ ...h, spredaj: h.spredaj === 'trak' ? 'trak' : '' }, false))
+    s += part(od ? MOZ.odprto(w) : MOZ.telo(w), h.C, { shadow: MOZ.shadow, hi: MOZ.hi, inner: MOZ.folds(h.C) + (h.rob === 'meglica' ? '' : pattern(h, false)) + rob(h, false) + (od ? '' : spredaj({ ...h, spredaj: h.spredaj === 'trak' || h.vrat ? 'trak' : '' }, false))
       + (T && !od ? (h.tanek ? line(e, 12) + line(e, 8, T) : line(e, 17) + line(e, 12, T)) : '')
       + (h.zaplata ? `<g transform="rotate(-8 306 416)"><rect x="295" y="406" width="22" height="19" rx="3" fill="${h.U}" stroke="${OL}" stroke-width="2.5"/><rect x="298" y="409" width="16" height="13" rx="2" fill="none" stroke="${shade(h.U)}" stroke-width="1.6" stroke-dasharray="3 3"/></g>` : '') });
     if (od && h.krzno) s += MOZ.krzno(w, h.krzno) + [1, -1].map(f => fluffBand(Array.from({ length: 8 }, (_, i) => { const t = i / 7; return [mir(f)(238 - (w - 18) * t), 254 + 190 * t]; }), 13, h.krzno)).join('');

@@ -45,6 +45,8 @@ na vse te strani, zato bodi previden.
   (`gamifikacija/zagon-sql/17-nove-halje.sql`, test `test-halje.mjs`). Ogled: `gamifikacija/ogled-novih-halj.html` (`?big=h-merlin`).
 - **Halja, klobuk in palica temnega gozda** (`h-temna` 500, `klobuk-temni` 220, `palica-temna` 480; Nino, 23. 12. 2026: »dark, more for boys«): risbi v `halje.js` (`plascZob`, rob
   `vitice`, `klobukTemni`, `palicaTemna`), klobuk in palica vpisana v lik.html. Baza `zagon-sql/21-temna-magija.sql`, test `test-temna.mjs`.
+- **Halja Rdečega panterja** (`h-panter` 480; ime je Ninovo, 23. 12. 2026): bojevniški kroj za `m` s hlačami (`hlace`) namesto spodnje obleke, brezrokavnik (`brezrokavnik`), svetli
+  rokavi, jermen čez prsi z glavo panterja (`jermen`, `M.panter`), knjigi na pasu (`knjigi`), sledi krempljev (`M.kremplji`). SQL: `zagon-sql/24-rdeci-panter.sql`, test `test-panter.mjs`.
 - **Komplet belega gozda** (`h-bela` 500, `klobuk-beli` 220, `palica-bela` 480, svet `s-beli` 320; Nino, 23. 12. 2026: »everything white«): `halje.js` (`plascVal`, `klobukBeli`,
   `palicaBela`) in `svetovi.js` (`beli`). Bela oblačila rišemo s `hladno(...)` (modrikaste sence, sicer so rjavkaste). Baza `zagon-sql/23-beli-gozd.sql`, test `test-beli.mjs`.
 - **Barva brade** (`BARVE_BRADE`, `student_avatar.beard_color`, prazno = kot lasje): vrstica »Barva brade« v Moj videz, ko lik ima brado; do 4. 1. 2027 skrita kot brade. Baza: isti 23. korak.
