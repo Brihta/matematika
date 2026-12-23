@@ -2308,7 +2308,7 @@ function classReward() {
 /* ════ Urejena trgovina in zavihki (2. sezona; Nino, 16. 12. 2026: »veliko stvari je mogoče kupiti, a je precej
    nepregledno; veliko je tudi zavihkov«). Samo v 2. sezoni: do 4. 1. jo vidi le preizkuševalec (pik5), 1. sezona je nespremenjena.
    - Zavihki: Album · Oprema · Akademija · Služba · Jaz (Jaz = Moj videz, Moji liki, Moja hiša; hiša je tudi v glavi).
-   - Oprema po kategorijah (čipi): Oblačila, V rokah, Moja palica, Metle, Svetovi; posebej »Lahko kupim« in »Moje«.
+   - Oprema po kategorijah (čipi): Oblačila, V rokah, Moja palica, Metle, Svetovi; posebej »Kaj lahko kupim« in »Kupljeno«.
    - 🎯 Cilj: otrok izbere predmet, za katerega varčuje (samo na tej napravi, localStorage); na odru piše, koliko še manjka. ════ */
 const NOVO = () => seasonId() >= 2;
 const JAZ = ['videz', 'liki', 'hisa'];
@@ -2357,7 +2357,7 @@ function renderShop2() {
   S.cat = cat;
   const chip = (k, ico, name, extra, sp) => `<button class="cat ${sp ? 'sp' : ''} ${cat === k ? 'on' : ''}" data-cat="${k}"><span class="ci">${ico}</span>${name}${extra !== '' ? ` <small>${extra}</small>` : ''}</button>`;
   const bar = `<nav class="cats" aria-label="Vrste opreme">${cats.map(c => { const l = ids.filter(id => inCat(c, id)); return chip(c[0], c[1], c[2], `${l.filter(id => S.owned.has(id)).length}/${l.length}`); }).join('')}
-    <span class="sep"></span>${chip('kupim', '🪙', 'Lahko kupim', kup.length, 1)}${chip('moje', '✓', 'Moje', moje.length, 1)}</nav>`;
+    <span class="sep"></span>${chip('kupim', '🪙', 'Kaj lahko kupim', kup.length, 1)}${chip('moje', '✓', 'Kupljeno', moje.length, 1)}</nav>`;
   /* cilj varčevanja */
   const g = getGoal(), gi = g && ids.includes(g) ? ITEMS[g] : null;
   const goal = gi ? `<div class="goal ${gi.price <= S.coins ? 'ready' : ''}"><div class="pic">${itemPic(g, EQ())}</div>
@@ -2724,7 +2724,7 @@ function novostiOnce() {
     ${AKA() ? k('🔮', 'Čarovniška akademija', 'Računaj v glavi, zbiraj zvezdice in prižgi čarobno luč ob svojem liku.', 'aka') : ''}
     ${k('⚔️', 'Bitka hiš', b && !b.open && b.starts ? `Od ${fd(b.starts)} vsak pravilen račun v Tekmovanju prinese točko tvoji hiši.` : 'Vsak pravilen račun v Tekmovanju prinese točko tvoji hiši. Zmagovalci obarvajo Brihto!', 'hisa')}
     ${k('🪄', 'Sestavi svojo palico', 'Izberi vrh, barvo, ročaj, okras in urok, ki odleti ob pravilnem odgovoru.', 'trgovina', 'palica')}
-    ${k('🧹', 'Metle in oprema', 'Halje, klobuki in metle v barvah tvoje hiše. V Opremi tapni »Lahko kupim«.', 'trgovina', 'kupim')}
+    ${k('🧹', 'Metle in oprema', 'Halje, klobuki in metle v barvah tvoje hiše. V Opremi tapni »Kaj lahko kupim«.', 'trgovina', 'kupim')}
     ${k('🎯', 'Varčuj za cilj', 'Pri predmetu, ki je še predrag, tapni »Varčujem za to«. Brihta ti pove, koliko še manjka.', 'trgovina', 'roke')}
     ${k('📒', 'Nov album', 'Nove sličice za poštevanke, tekmovanje, bitko, zvestobo in pogum.', 'album')}
     </div><div class="btns"><button class="btn btn-main" data-do="novOk">Začnimo!</button></div>`, true);
