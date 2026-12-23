@@ -122,7 +122,9 @@ html { touch-action: manipulation; }
   @keyframes iskra { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-46px); opacity: 0; } }
   .vrti { animation: vrti 7s linear infinite; transform-box: fill-box; transform-origin: center; }
   @keyframes vrti { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .tw, .gp, .fl, .zap, .iskra, .vrti { animation: none; } }
+  .plava { animation: plava 5s ease-in-out infinite; }   /* svetovi.js: knjige, sveče in otoki počasi lebdijo */
+  @keyframes plava { 50% { transform: translateY(-7px); } }
+  @media (prefers-reduced-motion: reduce) { .tw, .gp, .fl, .zap, .iskra, .vrti, .plava { animation: none; } }
   .rank b { display: block; }
   .rank small { color: var(--muted); font-size: .82rem; }
   .rank .bar { margin-top: 4px; }
@@ -435,6 +437,7 @@ html { touch-action: manipulation; }
 <script src="domovi.js"></script>
 <script src="palice.js"></script>
 <script src="halje.js"></script>
+<script src="svetovi.js"></script>
 <script src="svetloba.js"></script>
 <script>
 /* ════════════════ RISANJE ════════════════ */
@@ -1740,11 +1743,12 @@ const ITEMS = {
   /* Mačka, Lisička in Zmajček so bili tu do 20. 10. 2026. Spremljevalce
      zdaj dobiš pri Do 20 (ljubljenček); kupcem so bili cekini vrnjeni
      (supabase_spremljevalci.sql). Sovica ostane kot nagrada albuma. */
+  /* viteski: viteški svetovi (Nino, 23. 12. 2026). Čarovnik jih v 2. sezoni ne vidi več v Opremi, razen če jih že ima (skritZdaj). */
   travnik:      { slot: 'ozadje', char: null, season: 1, name: 'Travnik', rarity: 'navaden', price: 0, draw: () => bg('travnik') },
   zahod:        { slot: 'ozadje', char: null, season: 1, name: 'Sončni zahod', rarity: 'nagrada', reward: [1, 'pog'], draw: () => bg('zahod') },
-  grad:         { slot: 'ozadje', char: null, season: 1, name: 'Grad', rarity: 'nagrada', reward: [1, 'razred'], draw: () => bg('grad') },
-  bojisce:      { slot: 'ozadje', char: null, season: 1, name: 'Bojišče', rarity: 'redek', price: 150, draw: () => bg('bojisce') },
-  'zmajeva-gora': { slot: 'ozadje', char: null, season: 1, name: 'Zmajeva gora', acc: 'Zmajevo goro', rarity: 'epski', price: 300, draw: () => bg('zmaj') },
+  grad:         { slot: 'ozadje', char: null, season: 1, viteski: true, name: 'Grad', rarity: 'nagrada', reward: [1, 'razred'], draw: () => bg('grad') },
+  bojisce:      { slot: 'ozadje', char: null, season: 1, viteski: true, name: 'Bojišče', rarity: 'redek', price: 150, draw: () => bg('bojisce') },
+  'zmajeva-gora': { slot: 'ozadje', char: null, season: 1, viteski: true, name: 'Zmajeva gora', acc: 'Zmajevo goro', rarity: 'epski', price: 300, draw: () => bg('zmaj') },
   sneg:         { slot: 'ozadje', char: null, season: 2, name: 'Zimska dežela', acc: 'Zimsko deželo', rarity: 'redek', price: 120, draw: () => bg('sneg') },
   'severni-sij': { slot: 'ozadje', char: null, season: 2, name: 'Severni sij', rarity: 'nagrada', reward: [2, 'zve'], draw: () => bg('sij') },
   'ledena-palaca': { slot: 'ozadje', char: null, season: 2, name: 'Ledena palača', acc: 'Ledeno palačo', rarity: 'nagrada', reward: [2, 'pog'], draw: () => bg('palaca') },
@@ -1770,6 +1774,8 @@ if (window.Palica) {
 /* Halje za nakup (Nino, 19. 12. 2026; risbe in cene v halje.js, baza zagon-sql 17): svoje barve, ne barve hiše. */
 if (window.Halje) Object.entries(Halje.HALJE).forEach(([id, d]) => { ITEMS[id] = { slot: 'obleka', char: 'carovnik', season: 2, name: d.ime, acc: d.acc, rarity: d.red,
   ...(d.nagrada ? { reward: [2, d.nagrada] } : { price: d.cena }), robe: true, long: true, float: true, draw: () => Halje.draw(id) }; });
+/* Čarovniški svetovi za nakup (Nino, 23. 12. 2026; risbe in cene v svetovi.js, baza zagon-sql 20). */
+if (window.Svetovi) Object.entries(Svetovi).forEach(([id, d]) => { ITEMS[id] = { slot: 'ozadje', char: 'carovnik', season: 2, name: d.ime, acc: d.acc, rarity: d.red, price: d.cena, draw: d.draw }; });
 const palDel = (eq, k, def) => { const it = eq && ITEMS[eq['palica-' + k]]; return it && it.del ? it.del[1] : def; };
 const palCfg = eq => ({ r: palDel(eq, 'r', 'les'), v: palDel(eq, 'v', 'kristal'), b: palDel(eq, 'b', 0), o: palDel(eq, 'o', 'nic') });
 /* Urok, ki ga palica sproži ob pravilnem odgovoru (samo, če lik drži svojo palico). album.js in akademija.js ga berejo prek mojUrok(). */
@@ -2304,11 +2310,12 @@ const goalKey = () => 'brihta_cilj_' + ((api() && api().profile() && api().profi
 function getGoal() {
   if (S.goal === undefined) { try { S.goal = localStorage.getItem(goalKey()) || null; } catch (e) { S.goal = null; } }
   const it = S.goal && ITEMS[S.goal];
-  if (S.goal && (!it || S.owned.has(S.goal) || it.reward || (it.char && it.char !== S.active))) { if (!it || S.owned.has(S.goal)) setGoal(null); return null; }
+  if (S.goal && (!it || S.owned.has(S.goal) || it.reward || (it.char && it.char !== S.active) || skritZdaj(S.goal))) { if (!it || S.owned.has(S.goal)) setGoal(null); return null; }
   return S.goal;
 }
 function setGoal(id) { S.goal = id || null; try { if (id) localStorage.setItem(goalKey(), id); else localStorage.removeItem(goalKey()); } catch (e) {} }
-const shopIds = () => Object.keys(ITEMS).filter(id => { const it = ITEMS[id]; return it.season <= seasonId() && (!it.char || it.char === S.active) && (!it.house || it.house === HOUSE || S.owned.has(id)); });
+const skritZdaj = id => !!ITEMS[id].viteski && NOVO() && S.active === 'carovnik' && !S.owned.has(id);
+const shopIds = () => Object.keys(ITEMS).filter(id => { const it = ITEMS[id]; return it.season <= seasonId() && (!it.char || it.char === S.active) && (!it.house || it.house === HOUSE || S.owned.has(id)) && !skritZdaj(id); });
 const shopCost = id => ITEMS[id].reward ? Infinity : ITEMS[id].price || 0;
 function shopCard(id) {
   const it = ITEMS[id], own = S.owned.has(id), part = isPart(id);
