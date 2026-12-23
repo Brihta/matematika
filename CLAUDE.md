@@ -26,7 +26,10 @@ na vse te strani, zato bodi previden.
   segajo do sredine meč, spodaj so visoki usnjeni škornji s privihano konico. Plasti (`MOZ` in `telesceM` v `halje.js`, privzete halje
   prek `Halje.MOZ`): plašč, škornji, spodnja obleka, raven odpet plašček s koničastima vogaloma. NE do tal, NE razširjeno krilo in NE
   valovit rob: obojega je Nino zavrnil (»looks like a woman's dress«). `hem` v seznamu HALJE velja samo za Čarovnico (nespremenjena).
-  Ko spremeniš `halje.js` ali `svetovi.js`, povečaj `?v=` pri obeh v `lik.html` (sicer brskalnik do 10 minut meša staro in novo).
+  Pred objavo vedno preveri vse zavihke kot navaden učenec 1. sezone (nobena risba 2. sezone se ne sme klicati); lik prihodnje sezone je v »Moji liki« samo senca.
+  **Različice (da po objavi nihče ne vidi stare strani; Nino, 23. 12. 2026):** `likUrl()` v `script.js` ob prijavi vpraša za oznako objavljene
+  `lik.html` in odpre točno to. Zato: ko spremeniš datoteko, ki jo `lik.html` naloži s `?v=`, ji povečaj številko (`zima`, `pet-art`,
+  `svetloba` tudi v `index.html`, ista številka). To preveri `gamifikacija/test-razlicice.mjs`.
   Reža `metla` (od 13. 12. 2026 lik metlo DRŽI pokonci v levi roki, šop ob tleh; Nino: »na tleh izgleda smešno«. Desna roka ostane za palico. Lik zaradi metle ne lebdi; na kartici trgovine je metla sama): `items.slot` jo dovoli od koraka
   **Sestavi svojo palico** (od 13. 12. 2026, Nino): risbe in cene delov v `palice.js` (ročaj, vrh, barva vrha, okras;
   izvirne risbe, sij miren, brez utripanja). Deli so navadni predmeti 2. sezone v režah `palica-r/v/b/o` (id `pr-`, `pv-`,

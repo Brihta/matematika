@@ -4187,17 +4187,31 @@ async function showPersonalBest() {
 
 /* Like riše lik.html (hero) — ista risba kot v albumu, z ozadjem in opremo,
    kot jo je učenec sam izbral. Stran se naloži enkrat, skrita, brez baze. */
+/* Naslov strani lika z oznako objavljene različice (Nino, 23. 12. 2026: »ne najdem halje«): brskalnik si lik.html zapomni
+   10 minut, zato bi učenec po objavi še videl staro trgovino. Strežnik vprašamo le za glavo (HEAD); nova objava = nov naslov,
+   ista objava = shranjena stran. Brez odgovora v 2,5 s (slab internet) se naloži kot prej. */
+async function likUrl(q = '') {
+  let v = '';
+  try {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 2500);
+    const r = await fetch('lik.html', { method: 'HEAD', cache: 'no-store', signal: c.signal });
+    clearTimeout(t);
+    if (r.ok) v = (r.headers.get('etag') || r.headers.get('last-modified') || '').replace(/^W\/|[^\w]/g, '');
+  } catch (e) { /* brez interneta ali prepočasi */ }
+  const p = [q, v && 'v=' + v].filter(Boolean).join('&');
+  return 'lik.html' + (p ? '?' + p : '');
+}
 let hallArtist = null;
 function hallDrawer() {
-  if (!hallArtist) hallArtist = new Promise(resolve => {
+  if (!hallArtist) hallArtist = likUrl('samo-risanje').then(url => new Promise(resolve => {
     const f = document.createElement('iframe');
-    f.src = 'lik.html?samo-risanje';
+    f.src = url;
     f.title = 'Risanje likov'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
     f.style.cssText = 'position:absolute;width:0;height:0;border:0;visibility:hidden';
     f.onload = () => { try { resolve(f.contentWindow.hero ? f.contentWindow : null); } catch (e) { resolve(null); } };
     f.onerror = () => resolve(null);
     document.body.appendChild(f);
-  });
+  }));
   return hallArtist;
 }
 function hallFigure(w, r) {

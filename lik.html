@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Brihta-MAT">
 <title>Brihta – moj lik</title>
-<script src="zima.js"></script>
+<script src="zima.js?v=1"></script>
 <!--
   Moj lik: album sličic, oprema (trgovina), videz in liki.
   Odpre se v oknu čez aplikacijo (album.js) in z bazo govori prek aplikacije:
@@ -437,14 +437,14 @@ html { touch-action: manipulation; }
 <div class="modal" id="modal"><div class="box" id="box"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="pet-art.js"></script>
-<script src="grbi.js"></script>
-<script src="domovi.js"></script>
-<script src="palice.js"></script>
+<script src="pet-art.js?v=1"></script>
+<script src="grbi.js?v=1"></script>
+<script src="domovi.js?v=1"></script>
+<script src="palice.js?v=1"></script>
 <!-- ?v= povečaj ob vsaki spremembi datoteke, da brskalnik ne zmeša stare risbe z novo stranjo -->
 <script src="halje.js?v=4"></script>
 <script src="svetovi.js?v=2"></script>
-<script src="svetloba.js"></script>
+<script src="svetloba.js?v=1"></script>
 <script>
 /* ════════════════ RISANJE ════════════════ */
 const OL = '#3a2a3a';
@@ -2552,7 +2552,9 @@ function renderChars() {
   const mine = (S.srv && S.srv.chars) || [];
   const cards = Object.entries(CHARS).map(([k, c]) => {
     const have = mine.includes(k), on = S.active === k;
-    const preview = asChar(k, () => hero(S.look, have ? (S.equip[k] || {}) : { ...c.starter }));
+    /* Lik prihodnje sezone je do njenega začetka samo temna senca (.ch.future) navadnega lika, da obris ne izda nove opreme (Nino, 23. 12. 2026). */
+    const skrit = !have && c.season > seasonId();
+    const preview = skrit ? hero(S.look, { obleka: 'oproda' }) : asChar(k, () => hero(S.look, have ? (S.equip[k] || {}) : { ...c.starter }));
     if (!have) return `<div class="ch future"><div class="pic">${preview}</div><b>${cname(k)}</b><small>Sezona ${c.season}: ${(SEASONS[c.season] || {}).name || ''}</small><button class="btn btn-soft" disabled>Pride v sezoni ${c.season}</button></div>`;
     return `<div class="ch ${on ? 'on' : ''}"><div class="pic">${preview}</div><b>${cname(k)}</b><small>${on ? 'Aktiven lik' : rankInfo(k).name}</small>
       ${on ? '<button class="btn btn-ok" disabled>Igraš s tem likom</button>' : `<button class="btn btn-main" data-switch="${k}">Preklopi</button>`}</div>`;

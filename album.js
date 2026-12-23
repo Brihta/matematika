@@ -86,10 +86,9 @@
      lika med vadbo, ob nalaganju pa baza preveri nove sličice. */
   function ensureFrame() {
     if (frame || !isPupil()) return;
-    frame = document.createElement('iframe');
-    frame.src = 'lik.html';
-    frame.title = 'Moj lik';
-    Svet.pane('lik').appendChild(frame);
+    const f = frame = document.createElement('iframe');
+    f.title = 'Moj lik';
+    likUrl().then(url => { if (frame !== f) return; f.src = url; Svet.pane('lik').appendChild(f); });   // vedno zadnja objavljena različica (script.js); vmes odjavljen = nič
   }
   function dropFrame() {
     if (frame) frame.remove();
