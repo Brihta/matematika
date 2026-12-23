@@ -224,5 +224,85 @@
     return r.draw() + v.draw(col(cfg.b)) + o.draw();
   }
 
-  window.Palica = { draw, ROCAJI, VRHOVI, OKRASI, BARVE, UROKI, urokSlika, puh, VRH, X };
+  /* ── PALIČICE (Nino, 23. 12. 2026: »little wands … not big sticks for walking … different sizes and shapes and colors«):
+     kratke čarovniške paličice, ki jih lik drži v pesti in z njimi kaže navzgor in ven. Izvirne risbe, ne filmske.
+     Vsaka je narisana navpično na osi x = 326 (pest na y 374, konica zgoraj) in vsa skupaj, s konico in sijem vred,
+     zavrtena za `kot`; gripRot v lik.html je isti kot. Cene se MORAJO ujemati z gamifikacija/zagon-sql/26-palicice.sql. */
+  const PX = 326, PY = 374, f1 = n => n.toFixed(1);
+  /* Zožen les od y0 (spodaj) do y1 (zgoraj), širok w0 → w1; os(t) odmik osi, deb(t) dodatna debelina. */
+  function lesen(y0, y1, w0, w1, fill, o = {}) {
+    const n = 28, L = [], R = [], S = [], os = o.os || (() => 0), deb = o.deb || (() => 0);
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, y = f1(y0 + (y1 - y0) * t), w = (w0 + (w1 - w0) * t) / 2 + deb(t), x = PX + os(t);
+      L.push(`${f1(x - w)} ${y}`); R.unshift(`${f1(x + w)} ${y}`); S.push(`${f1(x + w * .15)} ${y}`);
+    }
+    return part(`M${L.join(' L')} L${R.join(' L')} Z`, fill, { w: 3.6, shadow: `M${S.join(' L')} L${PX + 40} ${y1} L${PX + 40} ${y0} Z`, inner: o.inner });
+  }
+  const obrocek = (y, w, h, c) => part(`M${PX - w} ${y} Q${PX} ${y + 4} ${PX + w} ${y} L${PX + w} ${y + h} Q${PX} ${y + h + 4} ${PX - w} ${y + h} Z`, c, { w: 2.8, shadow: `M${PX + 2} ${y - 4} L${PX + w + 4} ${y - 4} L${PX + w + 4} ${y + h + 8} L${PX + 2} ${y + h + 8} Z` });
+  /* Miren sij in iskrice okoli konice (x, y). */
+  const konicaSij = (x, y, c, c2 = '#ffffff', r = 26) => `<circle class="gp" cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity=".28"/><circle class="gp" cx="${x}" cy="${y}" r="${r * .5}" fill="${c}" opacity=".55" style="animation-delay:.5s"/>`
+    + sparkle(x, y, 13, c2) + `<g class="tw">${sparkle(x + 24, y - 14, 6, c)}</g><g class="tw" style="animation-delay:.8s">${sparkle(x - 22, y - 18, 5, c)}</g><g class="tw" style="animation-delay:1.5s">${sparkle(x + 5, y - 32, 4.5, c)}</g>`;
+  const PALCKE = {
+    /* kratka in čokata: svetel hrast, na koncu želod, nad pestjo hrastova lista */
+    'palcka-hrast': { ime: 'Hrastova paličica', acc: 'Hrastovo paličico', red: 'navaden', cena: 90, kot: 30, risba: () => {
+      const list = f => part(`M${PX + f * 4} 344 C${PX + f * 9} 346 ${PX + f * 14} 342 ${PX + f * 15} 336 C${PX + f * 22} 336 ${PX + f * 25} 329 ${PX + f * 21} 325 C${PX + f * 25} 319 ${PX + f * 21} 313 ${PX + f * 15} 315 C${PX + f * 10} 316 ${PX + f * 4} 330 ${PX + f * 4} 344 Z`, f < 0 ? '#7cc35d' : '#5fae48', { w: 2.6, inner: line(`M${PX + f * 5} 342 Q${PX + f * 9} 330 ${PX + f * 18} 321`, 1.6, '#3f8a35'), clip: true });
+      return konicaSij(PX, 250, '#ffd76a', '#fffbe0', 24)
+        + lesen(408, 256, 19, 10, '#b9824f', { inner: line('M322 330 L323 272 M329 340 L328 296 M325 318 Q321 310 325 302', 2, '#8a5a30') })
+        + list(-1) + list(1)
+        + part(`M314 412 C313 430 320 440 326 444 C332 440 339 430 338 412 Z`, '#d9a35f', { w: 3.2, shadow: 'M328 408 L344 408 L344 446 L328 446 Z' })
+        + part(`M310 402 Q326 394 342 402 L340 414 Q326 420 312 414 Z`, '#7a4e2a', { w: 3.2, inner: line('M316 400 L322 416 M326 398 L332 416 M336 400 L330 408 M322 398 L316 412', 1.6, '#55341a'), clip: true });
+    } },
+    /* dolga in tanka: svetla vrba, rahlo valovita, ročaj ovit z zeleno vrvico */
+    'palcka-vrba': { ime: 'Vrbova paličica', acc: 'Vrbovo paličico', red: 'navaden', cena: 120, kot: 24, risba: () => {
+      const os = t => Math.sin(t * Math.PI * 2.1) * 4.5 * (1 - t * .25), x1 = PX + os(1);
+      return konicaSij(x1, 186, '#a6f08a', '#f6ffe9')
+        + lesen(424, 192, 14, 6, '#f0dcae', { os, inner: line('M325 300 Q328 270 324 240 M330 336 Q333 322 331 308', 1.8, '#c9a968') })
+        + lesen(424, 330, 17, 14, '#6fae5a', { os: t => os(t * .405), inner: [418, 408, 398, 350, 341, 332].map(y => line(`M312 ${y + 5} L342 ${y - 4}`, 2.4, '#3f7a38')).join('') })
+        + `<circle cx="${PX}" cy="430" r="8" fill="#f0dcae" stroke="${OL}" stroke-width="3"/>`
+        + part(`M325 264 C335 263 343 254 342 244 C332 245 325 253 325 264 Z`, '#8fd06f', { w: 2.4, inner: line('M326 263 Q331 254 338 248', 1.4, '#4f9440'), clip: true });
+    } },
+    /* grčasta in zlomljena kot trn: temna, s trni in vijoličnim sijem */
+    'palcka-trn': { ime: 'Trnova paličica', acc: 'Trnovo paličico', red: 'redek', cena: 180, kot: 32, risba: () => {
+      const P = [[0, 0], [.3, 0], [.45, 5], [.62, -5], [.8, 4], [1, 0]];
+      const os = t => { for (let i = 1; i < P.length; i++) if (t <= P[i][0]) { const [a, x] = P[i - 1], [b, y] = P[i]; return x + (y - x) * (t - a) / (b - a); } return 0; };
+      const trn = (x, y, f) => part(`M${x} ${y + 7} L${x + f * 14} ${y - 7} L${x} ${y - 5} Z`, '#4a3f5c', { w: 2.6 });
+      return konicaSij(PX, 220, '#b47cff', '#f3e8ff', 28)
+        + trn(PX + 7, 322, 1) + trn(PX - 7, 296, -1) + trn(PX + 5, 268, 1)
+        + lesen(414, 226, 18, 7, '#4a3f5c', { os, deb: t => [.45, .62, .8].reduce((s, k) => s + 2.6 * Math.exp(-(((t - k) / .035) ** 2)), 0), inner: line('M322 334 L329 318 M324 300 L320 288 M329 262 L326 246', 2, '#7d6b9c') })
+        + obrocek(342, 11, 7, '#a9b2c4') + obrocek(400, 12, 7, '#a9b2c4')
+        + part(`M${PX} 408 L${PX + 11} 420 L${PX} 438 L${PX - 11} 420 Z`, '#9a5cf0', { w: 3, shadow: `M${PX} 404 L${PX + 14} 404 L${PX + 14} 442 L${PX} 442 Z` }) + `<circle cx="${PX - 4}" cy="417" r="2.2" fill="#fff"/>`;
+    } },
+    /* rdeča, ročaj z luskami, zlat krempelj drži žareč kamen, konica kot žerjavica */
+    'palcka-zmaj': { ime: 'Zmajeva paličica', acc: 'Zmajevo paličico', red: 'redek', cena: 240, kot: 34, risba: () => {
+      const luske = [404, 394, 384, 352, 343, 334].map((y, i) => [-9, 0, 9].map(d => `<path d="M${PX + d + (i % 2 ? 4.5 : 0) - 5} ${y} q5 9 10 0" fill="none" stroke="#7a1f22" stroke-width="2"/>`).join('')).join('');
+      return konicaSij(PX, 214, '#ff9a3c', '#fff3c4', 28)
+        + lesen(334, 220, 13, 7, '#c23a34', { inner: `<path d="M318 330 ${[0, 1, 2, 3, 4].map(i => `L334 ${320 - i * 22} L319 ${309 - i * 22}`).join(' ')}" fill="none" stroke="#f4c542" stroke-width="2.6"/>` })
+        + lesen(410, 328, 22, 18, '#d8483f', { inner: luske })
+        + obrocek(322, 12, 8, G)
+        + `<circle cx="${PX}" cy="424" r="12" fill="#ffb13d" stroke="${OL}" stroke-width="3"/><circle cx="${PX - 4}" cy="420" r="3" fill="#fff" opacity=".9"/>`
+        + [-1, 0, 1].map(f => part(`M${PX + f * 9 - 4} 408 L${PX + f * 9 + 4} 408 Q${PX + f * 13 + 1} 422 ${PX + f * 7} 434 Q${PX + f * 9 - 3} 420 ${PX + f * 9 - 4} 408 Z`, G, { w: 2.4 })).join('')
+        + obrocek(402, 13, 7, G);
+    } },
+    /* zavita kot samorogov rog: turkizna, biser v školjki */
+    'palcka-morje': { ime: 'Morska paličica', acc: 'Morsko paličico', red: 'redek', cena: 240, kot: 26, risba: () => {
+      const vijak = Array.from({ length: 9 }, (_, i) => `M${PX - 12} ${336 - i * 15} Q${PX} ${338 - i * 15} ${PX + 12} ${324 - i * 15}`).join(' ');
+      return konicaSij(PX, 198, '#7fe6ff', '#ffffff')
+        + part(`M${PX - 9} 346 Q${PX - 8} 270 ${PX} 200 Q${PX + 8} 270 ${PX + 9} 346 Z`, '#8fe3dc', { w: 3.6, shadow: `M${PX + 1} 196 L${PX + 14} 196 L${PX + 14} 350 L${PX + 2} 350 Z`, inner: line(vijak, 2.6, '#3aa5a8') })
+        + lesen(408, 344, 17, 15, '#2f8fa6', { inner: line('M316 404 Q326 396 336 404 M316 350 Q326 342 336 350', 2.2, '#bff3ee') })
+        + part(`M${PX} 352 C${PX - 10} 354 ${PX - 20} 344 ${PX - 19} 332 Q${PX - 14} 326 ${PX - 9} 331 Q${PX - 5} 322 ${PX} 328 Q${PX + 5} 322 ${PX + 9} 331 Q${PX + 14} 326 ${PX + 19} 332 C${PX + 20} 344 ${PX + 10} 354 ${PX} 352 Z`, '#ffb7a6', { w: 3, shadow: `M${PX + 6} 320 L${PX + 24} 320 L${PX + 24} 358 L${PX + 4} 358 Z`, inner: line(`M${PX} 350 L${PX - 12} 332 M${PX} 350 L${PX} 330 M${PX} 350 L${PX + 12} 332`, 1.8, '#d97a6c') })
+        + `<circle cx="${PX}" cy="420" r="12" fill="#fdf6ff" stroke="${OL}" stroke-width="3"/><path d="M${PX + 3} 410 A10.5 10.5 0 0 1 ${PX - 6} 429 A13 13 0 0 0 ${PX + 3} 410 Z" fill="#d8cdee"/><circle cx="${PX - 4}" cy="416" r="3" fill="#fff"/>`;
+    } },
+    /* najdaljša in vitka: polnočno modra s srebrnim ozvezdjem, na konici majhen brušen kristal, na ročaju srebrna luna */
+    'palcka-zvezda': { ime: 'Zvezdna paličica', acc: 'Zvezdno paličico', red: 'epski', cena: 320, kot: 28, risba: () => {
+      const T = [[323, 316], [329, 295], [324, 274], [328, 253], [325, 234], [327, 216]];
+      return konicaSij(PX, 180, '#9fc4ff', '#ffffff', 30)
+        + lesen(408, 194, 15, 6, '#2f3a78', { inner: line('M' + T.map(p => p.join(' ')).join(' L'), 1.3, '#9fb4ec') + T.map(([x, y], i) => sparkle(x, y, i % 2 ? 4 : 5.5, '#ffffff')).join('') })
+        + part(`M${PX} 172 L${PX + 6} 183 L${PX + 4} 196 L${PX - 4} 196 L${PX - 6} 183 Z`, '#d9eaff', { w: 2.6, inner: line(`M${PX - 6} 183 L${PX + 6} 183 M${PX} 183 L${PX} 196`, 1.3, '#7fa4dc'), clip: true })
+        + obrocek(194, 5.5, 5, S) + obrocek(336, 10, 5, S) + obrocek(345, 11, 5, S) + obrocek(400, 11, 6, S)
+        + `<circle cx="${PX}" cy="421" r="13" fill="#3c4a94" stroke="${OL}" stroke-width="3"/><path d="M${PX + 3} 411.5 A10 10 0 1 0 ${PX + 8} 427 A8.5 8.5 0 0 1 ${PX + 3} 411.5 Z" fill="#ffe9a8"/>` + sparkle(PX + 5, 419, 4, '#ffffff');
+    } },
+  };
+  const palcka = id => `<g transform="rotate(${PALCKE[id].kot} ${PX} ${PY})">${PALCKE[id].risba()}</g>`;
+
+  window.Palica = { draw, ROCAJI, VRHOVI, OKRASI, BARVE, UROKI, urokSlika, puh, VRH, X, PALCKE, palcka };
 })();

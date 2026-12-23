@@ -46,6 +46,8 @@ na vse te strani, zato bodi previden.
   Navdih slavni čarovniki, risbe in imena izvirni (javna domena: Merlin, Morgana, Prospero, John Dee, Oz po knjigi; NE Gandalf, Voldemort,
   Strange, Jafar). En opis (`HALJE[id]`) se nariše v obeh krojih (Čarovnica zvonasto, Čarovnik ravno). Cene se MORAJO ujemati z bazo
   (`gamifikacija/zagon-sql/17-nove-halje.sql`, test `test-halje.mjs`). Ogled: `gamifikacija/ogled-novih-halj.html` (`?big=h-merlin`).
+- **Kratke paličice** (`palcka-hrast` 90, `-vrba` 120, `-trn` 180, `-zmaj` 240, `-morje` 240, `-zvezda` 320; Nino, 23. 12. 2026: »little wands … not big sticks for walking«): `palice.js` (`PALCKE`, `palcka`),
+  drži jih pest, kažejo navzgor in ven (`kot` = `gripRot`). Izvirne risbe, ne filmske. Baza `zagon-sql/26-palicice.sql`, test `test-palicice.mjs`.
 - **Halja, klobuk in palica temnega gozda** (`h-temna` 500, `klobuk-temni` 220, `palica-temna` 480; Nino, 23. 12. 2026: »dark, more for boys«): risbi v `halje.js` (`plascZob`, rob
   `vitice`, `klobukTemni`, `palicaTemna`), klobuk in palica vpisana v lik.html. Baza `zagon-sql/21-temna-magija.sql`, test `test-temna.mjs`.
 - **Halja Rdečega panterja** (`h-panter` 480; ime je Ninovo, 23. 12. 2026): bojevniški kroj za `m` s hlačami (`hlace`) namesto spodnje obleke, brezrokavnik (`brezrokavnik`), svetli

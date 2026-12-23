@@ -440,7 +440,7 @@ html { touch-action: manipulation; }
 <script src="pet-art.js?v=2"></script>
 <script src="grbi.js?v=1"></script>
 <script src="domovi.js?v=1"></script>
-<script src="palice.js?v=1"></script>
+<script src="palice.js?v=2"></script>
 <!-- ?v= povečaj ob vsaki spremembi datoteke, da brskalnik ne zmeša stare risbe z novo stranjo -->
 <script src="halje.js?v=4"></script>
 <script src="svetovi.js?v=2"></script>
@@ -1824,6 +1824,8 @@ if (window.Palica) {
     Object.entries(Palica[K]).forEach(([id, d]) => { if (d.cena != null) add(pre + '-' + id, 'palica-' + k, d, [k, id]); }));
   Palica.BARVE.forEach((b, i) => add('pb-' + b.id, 'palica-b', b, ['b', i]));
   Object.entries(Palica.UROKI).forEach(([id, d]) => add('pu-' + id, 'palica-u', d, ['u', id]));
+  /* Kratke paličice (Nino, 23. 12. 2026; risbe in cene v palice.js, baza zagon-sql 26). */
+  Object.entries(Palica.PALCKE).forEach(([id, d]) => { ITEMS[id] = { slot: 'v-roki', grip: 'v', gripRot: d.kot, char: 'carovnik', season: 2, name: d.ime, acc: d.acc, rarity: d.red, price: d.cena, crop: '236 134 292 292', draw: () => Palica.palcka(id) }; });
   ITEMS['palica-moja'] = { slot: 'v-roki', grip: 'v', custom: true, char: 'carovnik', season: 2, name: 'Moja palica', acc: 'Mojo palico', rarity: 'navaden', price: 0, crop: '196 -4 300 300', draw: () => '' };
 }
 /* Halje za nakup (Nino, 19. 12. 2026; risbe in cene v halje.js, baza zagon-sql 17): svoje barve, ne barve hiše. */
