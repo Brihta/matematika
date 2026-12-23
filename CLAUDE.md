@@ -44,6 +44,9 @@ na vse te strani, zato bodi previden.
   Grad) so čarovniku v 2. sezoni skriti, razen če jih že ima (`skritZdaj`).
 - **Izvoz besedil za lektoriranje** (Nino, 23. 12. 2026): `node --expose-internals gamifikacija/izvoz-besedil.cjs <mapa>` zapiše vsa besedila za učence
   oštevilčena v eno datoteko .txt; `gamifikacija/besedila-mesta.json` pove, v kateri datoteki in vrstici je katera številka (velja za kodo ob izvozu).
+- **Slog besedil** (Nino, 23. 12. 2026): pomišljaj je kratek (–, nikoli —); spol z /a (»pozabil/a«, nikoli _a); oblike ob številu skozi `oblika()` v lik.html
+  (1, 2, 3–4, 5+). »Sluzko je zasluzil« ni napaka (sluz). Rang čarovnice je »Velika modrijanka«. Videi še niso usklajeni.
+- **Predmet v levi roki** (knjiga, napoj): `prsti: [x, y, kot]` v ITEMS nariše dlan pod predmetom, sicer je videti, kot da lebdi.
 - **Palice**: konica (zvezda, kristal, krogla) je VEDNO v isti zavrteni skupini in na isti osi kot palica, nikoli posebej (Nino, 23. 12. 2026: »it looks sloppy«).
 - `pet.js`, `pet-art.js`, `ljubljencek.html`, `supabase_ljubljencek.sql`: ljubljenček (nagrada pri Do 20).
   Čarovniški ljubljenčki 2. sezone (Nino, 19. 12. 2026): Netopirček, Žabica, Podganček, Močeradek (ognjeni močerad s plamenčkom), Samorogica

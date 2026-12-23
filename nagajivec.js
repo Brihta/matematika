@@ -29,8 +29,8 @@
   const PUSH = 13, PUSH_MS = 2400;   // odboj na zadetek (enot prizora) in kako hitro zbledi
   const TWIST = {
     kujavka: 'Godrnjava Greta zastavlja uganke: »7 + ? = 10«. Rešena uganka je dvojni strel.',
-    bahac: 'Bahač ima ščit. Trije pravilni odgovori zapored ga razbijejo — potem vsak strel zadene.',
-    sluzko: 'Sluzko meče sluz na račun in na tipke. Obriši jo z dotikom ali preslednico — ali počakaj, da spolzi dol.'
+    bahac: 'Bahač ima ščit. Trije pravilni odgovori zapored ga razbijejo – potem vsak strel zadene.',
+    sluzko: 'Sluzko meče sluz na račun in na tipke. Obriši jo z dotikom ali preslednico – ali počakaj, da spolzi dol.'
   };
   const SHIELD_MS = 10000;           // Bahačev ščit je razbit toliko časa
   const SLIME_MS = [8000, 12000];    // Sluzko zasluzi tipko na 8–12 s
@@ -193,7 +193,7 @@
   const ERR = {
     login: 'Za boj z nagajivcem se prijavi.',
     closed: 'Igra še ni odprta. Kmalu! 👾',
-    no_pet: 'Najprej si izberi ljubljenčka — on bo streljal na nagajivca!',
+    no_pet: 'Najprej si izberi ljubljenčka – on bo streljal na nagajivca!',
     not_found: 'Boja s to kodo ni. Preveri kodo. 🔍',
     started: 'Ta boj se je že začel. Počakaj na naslednjega ali ustvari svojega.',
     full: `Boj je poln (${MAX} igralcev).`,
@@ -248,7 +248,7 @@
     const hero = `<div class="ng-hero">${BossArt.group()}</div>`;
     if (!profile || !window.bossAllowed) {
       a.innerHTML = `<div class="ng-card">${hero}<h2>Odženi nagajivce!</h2>
-        <p class="ng-rules">Ljubljenčki skupaj premagajo nagajivca — vsak pravilen račun je strel.</p>
+        <p class="ng-rules">Ljubljenčki skupaj premagajo nagajivca – vsak pravilen račun je strel.</p>
         <div class="ng-msg">${profile ? ERR.closed : ERR.login}</div></div>`;
       return;
     }
@@ -278,7 +278,7 @@
     const r = await supabaseRPC('boss_trophies', { p_student: profile.id });
     const el = $('ngTrophies'); if (!el || view !== 'start') return;
     if (!Array.isArray(r)) { el.closest('.ng-trophies').remove(); return; }
-    el.innerHTML = BossArt.trophies(r) + (r.length ? '' : '<div class="ng-hint" style="margin-top:6px">Še nobenega — premagaj prvega! 💪</div>');
+    el.innerHTML = BossArt.trophies(r) + (r.length ? '' : '<div class="ng-hint" style="margin-top:6px">Še nobenega – premagaj prvega! 💪</div>');
   }
   function petFix() {
     const el = $('ngPetFix'); if (!el || typeof Svet === 'undefined') return;
@@ -296,7 +296,7 @@
     if (el && Array.isArray(r)) {
       el.innerHTML = r.length ? r.map(b => `<div class="ng-open-row"><b>${esc(b.code)}</b>
           <span>${b.status && b.status !== 'lobby' ? '<em>boj poteka · </em>' : ''}${(b.players || []).map(esc).join(', ')}</span><button data-code="${esc(b.code)}">Pridruži se</button></div>`).join('')
-        : '<div class="ng-hint">Zdaj ni odprtega boja — ustvari svojega!</div>';
+        : '<div class="ng-hint">Zdaj ni odprtega boja – ustvari svojega!</div>';
       el.querySelectorAll('[data-code]').forEach(b => b.addEventListener('click', () => join(b.dataset.code)));
     }
     listT = setTimeout(() => refreshList(gen), POLL_LIST);
@@ -383,7 +383,7 @@
     view = 'lobby';
     area().innerHTML = `<div class="ng-card">
       <div class="ng-hint">Koda boja</div><div class="ng-code">${esc(st.code)}</div>
-      <div class="ng-hint">Povej jo prijateljem — vpišejo jo pod »Odženi nagajivce!«</div>
+      <div class="ng-hint">Povej jo prijateljem – vpišejo jo pod »Odženi nagajivce!«</div>
       <h3>Koga gremo premagat?</h3><div id="ngStageL"></div><div class="ng-bosses" id="ngBosses"></div><div class="ng-twist" id="ngTwist"></div>
       <h3>Tvoji računi</h3><div class="ng-levels" id="ngLevels"></div>
       <h3 id="ngTeamH">Ekipa</h3><div class="ng-team" id="ngTeam"></div>
@@ -405,7 +405,7 @@
     const sl = $('ngStageL'), ns = nextStage();
     if (sl) sl.innerHTML = st.v2 && ns > 1 ? `<span class="ng-stage">💢 Naslednji boj: ${ns}. stopnja</span>` : '';
     const tw = $('ngTwist');
-    if (tw) tw.textContent = st.v2 ? (mine ? TWIST[mine] : 'Vsak nagajivec ima svojo posebnost — izberi ga in jo spoznaj.') : '';
+    if (tw) tw.textContent = st.v2 ? (mine ? TWIST[mine] : 'Vsak nagajivec ima svojo posebnost – izberi ga in jo spoznaj.') : '';
     const lv = (m && m.levels) || ['d10'];
     $('ngLevels').innerHTML = Object.keys(LEVEL).map(k => `<button class="ng-lv${m && m.level === k ? ' on' : ''}" data-lv="${k}" ${lv.includes(k) ? '' : 'disabled'}>
         ${LEVEL[k]}${lv.includes(k) ? '' : ' 🔒'}</button>`).join('');
@@ -554,7 +554,7 @@
         </div>
         <div class="ng-dazed">😵‍💫 Omotičen … še trenutek</div>
       </div>
-      <div class="ng-net" id="ngNet" style="${offline ? '' : 'display:none'}">⚠️ Povezava je prekinjena — računaj naprej.</div>
+      <div class="ng-net" id="ngNet" style="${offline ? '' : 'display:none'}">⚠️ Povezava je prekinjena – računaj naprej.</div>
     </div>`;
     document.querySelectorAll('#ngGrid .keypad-btn').forEach(b => b.addEventListener('click', () => input(b.dataset.d)));
     showQ(); hud();
@@ -759,8 +759,8 @@
       <div class="ng-res-art">${BossArt.draw(b, win ? 'down' : 'win')}</div>
       <h2>${win ? '🎉 Zmaga!' : `Tokrat je zmagal${FEM[b] ? 'a' : ''} ${nm}`}</h2>
       <p class="ng-rules">${win ? `${nm} je premagan${FEM[b] ? 'a' : ''}! Skupaj ste zadeli ${t}-krat.`
-        : st.v2 ? `Zadeli ste ${t}-krat. ${nm} je imel${FEM[b] ? 'a' : ''} še ${left} zdravja — poskusite še enkrat!`
-        : `Zadeli ste ${t} od ${st.hp}. Manjkalo je še ${left} — poskusite še enkrat!`}</p>
+        : st.v2 ? `Zadeli ste ${t}-krat. ${nm} je imel${FEM[b] ? 'a' : ''} še ${left} zdravja – poskusite še enkrat!`
+        : `Zadeli ste ${t} od ${st.hp}. Manjkalo je še ${left} – poskusite še enkrat!`}</p>
       <div class="ng-team">${st.players.filter(p => !p.late).map(p => `<div class="ng-mate${p.id === st.me ? ' me' : ''}">${petSvg(p.pet)}${esc(p.name)}</div>`).join('')}</div>
       ${mine()}
       ${st.v2 ? `<div>${stageLine(win)}</div>` : ''}
@@ -832,12 +832,12 @@
       const m = /^(\d+) (\+|\S) (\d+) =$/.exec(card.question);
       if (m) {
         const a = m[1], op = m[2], b = m[3], res = card.answer;
-        return { question: `${a} ${op} ? = ${res}`, answer: b, base: card.question, power: 2, tag: '🧩 Gretina uganka — dvojni strel!' };
+        return { question: `${a} ${op} ? = ${res}`, answer: b, base: card.question, power: 2, tag: '🧩 Gretina uganka – dvojni strel!' };
       }
     }
     if (G.weak.length && i % 3 === 1) {
       const w = G.weak[Math.floor(Math.random() * G.weak.length)];
-      return Object.assign({}, w, { power: 2, tag: '🎯 Tvoj težji račun — dvojni strel!' });
+      return Object.assign({}, w, { power: 2, tag: '🎯 Tvoj težji račun – dvojni strel!' });
     }
     return card;
   }
@@ -899,12 +899,12 @@
     if (sl && !sl.key && t >= sl.at) {
       const k = String(Math.floor(Math.random() * 10));
       const b = document.querySelector(`#ngGrid .keypad-btn[data-d="${k}"]`);
-      if (b) { sl.key = k; b.classList.add('slimed'); tag('🫧 Sluzko je zasluzil tipko — tapni jo, da jo očistiš!'); }
+      if (b) { sl.key = k; b.classList.add('slimed'); tag('🫧 Sluzko je zasluzil tipko – tapni jo, da jo očistiš!'); }
       sl.at = t + SLIME_MS[0] + Math.random() * (SLIME_MS[1] - SLIME_MS[0]);
     }
     // na dvojne strele (nagrade) sluz ne pade
     if (sl && t >= sl.splat && !G.answered && !(G.cur && G.cur.power) && !document.querySelector('#ngQ .ng-splat')) {
-      if (splat()) tag('🫧 Sluzko je zasluzil račun — obriši ga z dotikom ali preslednico!');
+      if (splat()) tag('🫧 Sluzko je zasluzil račun – obriši ga z dotikom ali preslednico!');
       sl.splat = t + SPLAT_MS[0] + Math.random() * (SPLAT_MS[1] - SPLAT_MS[0]);
     }
   }

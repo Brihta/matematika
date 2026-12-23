@@ -154,7 +154,7 @@
     const what = r.kind === 'bit' ? 'bitko' : 'tekmovanje';
     let head, sub = '';
     if (r.capped) { head = 'danes je plačanih že 10 iger'; sub = 'Jutri spet! Igra se vseeno šteje v tvojo mero.'; }
-    else if (r.nabor) { head = `+${r.coins} ${coin(r.coins)} za ${what}`; sub = r.nabor_left ? `Nabor: še ${r.nabor_left} ${r.nabor_left === 1 ? 'igra' : r.nabor_left === 2 ? 'igri' : 'igre'}, nato dobiš svojo mero.` : 'Nabor končan — zdaj imaš svojo mero!'; }
+    else if (r.nabor) { head = `+${r.coins} ${coin(r.coins)} za ${what}`; sub = r.nabor_left ? `Nabor: še ${r.nabor_left} ${r.nabor_left === 1 ? 'igra' : r.nabor_left === 2 ? 'igri' : 'igre'}, nato dobiš svojo mero.` : 'Nabor končan – zdaj imaš svojo mero!'; }
     else {
       const m = Number(r.measure), pct = Math.round(r.score / m * 100);
       head = r.score > m ? `nad mero! +${r.coins} ${coin(r.coins)}` : r.coins ? `+${r.coins} ${coin(r.coins)}` : 'tokrat brez plačila';
@@ -189,7 +189,7 @@
         const what = (d.items || []).map(id => nm[id]).filter(Boolean).join(' in ');
         const n = d.coins || 0, coin = W() && W().cek ? W().cek(n) : 'cekinov';
         return `<div class="ico">🐾</div><h3>Spremljevalci so se preselili</h3>`
-          + `<p>V trgovini lika ni več spremljevalcev. Svojega spremljevalca si zdaj izbereš in vzgojiš pri vadbi <b>računov do 20</b> — to je tvoj ljubljenček, ki stoji ob tvojem liku.</p>`
+          + `<p>V trgovini lika ni več spremljevalcev. Svojega spremljevalca si zdaj izbereš in vzgojiš pri vadbi <b>računov do 20</b> – to je tvoj ljubljenček, ki stoji ob tvojem liku.</p>`
           + `<p>Zato smo ti vrnili <b>${n} ${coin}</b>${what ? ` za ${what}` : ''}.</p>`;
       }
     },
@@ -219,7 +219,7 @@
         return p.hasPet() ? 'skip' : 'show';
       },
       html: () => `<div class="ico">🐣</div><h3>Novo: ljubljenček!</h3>`
-        + `<p>Izberi si svojega ljubljenčka — <b>zmajčka, lisičko, sovico ali mucka</b>. Raste, ko računaš <b>do 20</b> hitro in brez napak, in lahko stoji ob tvojem liku.</p>`,
+        + `<p>Izberi si svojega ljubljenčka – <b>zmajčka, lisičko, sovico ali mucka</b>. Raste, ko računaš <b>do 20</b> hitro in brez napak, in lahko stoji ob tvojem liku.</p>`,
       go: { label: 'Izberi ljubljenčka', tab: 'pet' }
     }
   };

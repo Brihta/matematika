@@ -198,10 +198,10 @@ async function save(next, okMsg) {
   const r = await a.rpc('pet_save', { p_student: a.profile().id, p_species: next.species, p_name: next.name || '',
                                       p_body: next.body, p_belly: next.belly, p_eyes: next.eyes, p_pattern: next.pattern });
   saving = false;
-  if (!r || r.unreachable) { draft = prev; render(); toast('⚠️ Ni povezave — poskusi znova.'); return; }
+  if (!r || r.unreachable) { draft = prev; render(); toast('⚠️ Ni povezave – poskusi znova.'); return; }
   if (r.error) {
     draft = prev; render();
-    const m = { IME: 'Ime naj ima samo črke (do 14).', ZAKLENJENO: 'To se odklene z mejnikom.', IZVALJEN: 'Ljubljenček je že buden — vrsta ostane.', VRSTA: 'Te vrste ni.' }[r.error] || 'Ni šlo.';
+    const m = { IME: 'Ime naj ima samo črke (do 14).', ZAKLENJENO: 'To se odklene z mejnikom.', IZVALJEN: 'Ljubljenček je že buden – vrsta ostane.', VRSTA: 'Te vrste ni.' }[r.error] || 'Ni šlo.';
     if (r.error === 'IME') { const el = $('nameMsg'); if (el) el.textContent = m; } else toast(m);
     return;
   }
@@ -264,7 +264,7 @@ function render() {
           <div class="ms">${(S.milestones || []).map(milestone).join('')}</div>
           <div class="rule">Mejnik dosežeš, ko v skupini vsak račun vsaj enkrat rešiš pravilno, v zadnjih treh dneh vaje
             pa imaš vsaj 20 odgovorov, vsaj 85 % pravilnih in vsaj ${fastPct()} % hitrih (do 10: hitreje kot 5 s,
-            do 20 brez prehoda: 6 s, s prehodom: 7 s). Šteje samo <b>tipkovnica</b> — v kvizu lahko odgovor uganeš.
+            do 20 brez prehoda: 6 s, s prehodom: 7 s). Šteje samo <b>tipkovnica</b> – v kvizu lahko odgovor uganeš.
             Dosežen mejnik ostane.</div>
         </div>
         ${shopCard(stage)}
@@ -299,7 +299,7 @@ function shopCard(stage) {
         : `<button class="buy" data-buy="${x.id}" ${bal < x.price ? 'disabled' : ''}>🍎 ${x.price}</button>`;
       return `<div class="it${on ? ' on' : ''}">${pic}<div class="nm">${nm}</div>${btn}</div>`;
     }).join('')}</div>`).join('')}
-    <div class="note">${stage === 'jajce' ? 'Ljubljenček še spi in ne more nositi ničesar — predmete pa lahko že kupiš.' : 'Klikni še enkrat, da predmet snameš.'}</div></div>`;
+    <div class="note">${stage === 'jajce' ? 'Ljubljenček še spi in ne more nositi ničesar – predmete pa lahko že kupiš.' : 'Klikni še enkrat, da predmet snameš.'}</div></div>`;
 }
 /* Kdo gre z likom (vitez …): ta ljubljenček ali kateri iz prejšnjih sezon. */
 function companionCard(stage) {
@@ -322,9 +322,9 @@ async function act(fn, params, okMsg) {
   saving = true;
   const r = await a.rpc(fn, { p_student: a.profile().id, ...params });
   saving = false;
-  if (!r || r.unreachable) { toast('⚠️ Ni povezave — poskusi znova.'); return; }
+  if (!r || r.unreachable) { toast('⚠️ Ni povezave – poskusi znova.'); return; }
   if (r.error) {
-    toast({ PREMALO: 'Premalo priboljškov — vadi še malo!', ZE_IMAS: 'To že imaš.', JAJCE: 'Ljubljenček še spi — najprej se mora zbuditi.',
+    toast({ PREMALO: 'Premalo priboljškov – vadi še malo!', ZE_IMAS: 'To že imaš.', JAJCE: 'Ljubljenček še spi – najprej se mora zbuditi.',
             NI_LJUBLJENCKA: 'Najprej izberi ljubljenčka.' }[r.error] || 'Ni šlo.');
     return;
   }
@@ -335,7 +335,7 @@ async function act(fn, params, okMsg) {
 function swatches(kind, list, count) {
   return Object.entries(list).map(([k, v]) => {
     const ok = A.allowed(kind, k, count), on = draft[kind] === k;
-    return `<button class="sw${on ? ' on' : ''}${ok ? '' : ' locked'}" data-k="${kind}" data-v="${k}" title="${v.name}${ok ? '' : ' — mejnik ' + A.unlockAt(k)}"
+    return `<button class="sw${on ? ' on' : ''}${ok ? '' : ' locked'}" data-k="${kind}" data-v="${k}" title="${v.name}${ok ? '' : ' – mejnik ' + A.unlockAt(k)}"
       style="background:${v.c}">${ok ? '' : `<span class="lock">🔒${A.unlockAt(k)}</span>`}</button>`;
   }).join('');
 }
@@ -356,7 +356,7 @@ function milestone(m) {
     ? [bit(`računi <b>${m.facts_done}/${m.facts_total}</b>`, m.facts_done >= m.facts_total),
        bit(`odgovori <b>${m.answers}</b>/20`, m.answers >= 20),
        bit(`pravilno <b>${acc} %</b>`, acc >= 85),
-       bit(`hitro <b>${fast === null ? '—' : fast + ' %'}</b>`, fast !== null && fast >= fastPct())].join(' · ')
+       bit(`hitro <b>${fast === null ? '–' : fast + ' %'}</b>`, fast !== null && fast >= fastPct())].join(' · ')
     : `Še brez vaje · ${m.facts_total} računov`;
   return `<div class="m"><div class="m-ico">${OPS[m.op]}</div><div class="m-body"><div class="m-t">${name}</div><div class="m-s">${sub}</div></div>
     <button class="m-go" data-g="${m.g}" data-op="${m.op}">Vadi</button></div>`;

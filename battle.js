@@ -87,7 +87,7 @@ const BT_ERRORS = {
   not_found:  'Bitke s to kodo ni. Preveri kodo. 🔍',
   started:    'Ta bitka se je že začela. Počakaj na naslednjo ali ustvari svojo.',
   full:       `Bitka je polna (${BT_MAX_PLAYERS} igralcev).`,
-  name_taken: 'To ime je v bitki že zasedeno — izberi druge začetnice.',
+  name_taken: 'To ime je v bitki že zasedeno – izberi druge začetnice.',
   name:       'Vpiši svoje začetnice (3 črke).',
   busy:       'Strežnik je zaseden. Poskusi znova čez trenutek.',
   alone:      'Za bitko potrebuješ vsaj enega prijatelja.',
@@ -192,7 +192,7 @@ function btRenderStart(msg) {
       <div class="comp-trophy">⚔️</div>
       <h2>Bitka</h2>
       <p class="comp-rules">60 sekund · 2–${BT_MAX_PLAYERS} igralcev · ista vprašanja za vse</p>
-      ${isCompetitionOpen() ? '' : `<p class="bt-teacher-note">👨‍🏫 Učiteljski dostop — bitke so zate odprte ves čas.
+      ${isCompetitionOpen() ? '' : `<p class="bt-teacher-note">👨‍🏫 Učiteljski dostop – bitke so zate odprte ves čas.
          Otroci se lahko pridružijo med 7:00 in 19:00.</p>`}
       ${profile
         ? `<p class="bt-as">Igraš kot <strong>${esc(profile.emoji || '🦉')} ${esc(profile.username)}</strong></p>`
@@ -284,7 +284,7 @@ async function btRefreshOpenList(gen) {
       return `<div class="bt-open-row${full ? ' full' : ''}">
         <span class="bt-open-code">${esc(b.code)}</span>
         <span class="bt-open-who">
-          <span class="bt-open-host">👑 ${host ? `${esc(host.emoji)} ${esc(host.name)}` : '—'}</span>
+          <span class="bt-open-host">👑 ${host ? `${esc(host.emoji)} ${esc(host.name)}` : '–'}</span>
           <span class="bt-open-rest">${rest || 'čaka na igralce …'}</span>
         </span>
         <span class="bt-open-count">${b.players.length}/${BT_MAX_PLAYERS}</span>
@@ -313,7 +313,7 @@ function openBattleBoard() {
       <button class="medal-modal-close" id="btBoardClose" title="Zapri">✕</button>
       <div class="bt-board-head">
         <div class="bt-board-title">⚔️ Bitke</div>
-        <div class="bt-board-sub">Odpri <strong>⚔️ Bitka</strong> in vpiši kodo — ali tapni bitko na seznamu.</div>
+        <div class="bt-board-sub">Odpri <strong>⚔️ Bitka</strong> in vpiši kodo – ali tapni bitko na seznamu.</div>
       </div>
       <div class="bt-board-body" id="btBoardBody"><div class="comp-board-empty">Nalagam …</div></div>
     </div>`;
@@ -342,7 +342,7 @@ function openBattleBoard() {
           <span class="bt-bcard-code">${esc(b.code)}</span>
           <span class="bt-bcard-count">${full ? 'polna' : `${b.players.length} / ${BT_MAX_PLAYERS}`}</span>
         </div>
-        <div class="bt-bcard-host">👑 ${host ? `${esc(host.emoji)} ${esc(host.name)}` : '—'}</div>
+        <div class="bt-bcard-host">👑 ${host ? `${esc(host.emoji)} ${esc(host.name)}` : '–'}</div>
         <div class="bt-bcard-players">${btPlayerNames(b.players, b.host, 7) || 'čaka na igralce …'}</div>
       </div>`;
     };
@@ -440,7 +440,7 @@ async function btJoin() {
   if (!res || res === RPC_UNREACHABLE || res.error) {
     btBusy(false);
     btSetMsg(res && res.error === 'name_taken' && profile
-      ? 'V tej bitki že igraš — na drugi napravi ali zavihku.'
+      ? 'V tej bitki že igraš – na drugi napravi ali zavihku.'
       : btErrorText(res));
     return;
   }
@@ -552,7 +552,7 @@ function btRenderLobby() {
     <div class="comp-intro bt-card bt-lobby">
       <div class="bt-code-label">Koda bitke</div>
       <div class="bt-code">${esc(btState.code)}</div>
-      <div class="bt-code-hint">Povej jo prijateljem — vpišejo jo pod ⚔️ Bitka</div>
+      <div class="bt-code-hint">Povej jo prijateljem – vpišejo jo pod ⚔️ Bitka</div>
       <div class="bt-count" id="btCount"></div>
       <div class="bt-players" id="btPlayers"></div>
       <div class="bt-msg" id="btMsg"></div>
@@ -753,7 +753,7 @@ function btRenderQ() {
       <button class="keypad-btn" data-d="0">0</button>
       <button class="keypad-btn keypad-ok" data-d="ok">✓</button>
     </div>
-    <div class="bt-net" id="btNet" style="${btOffline ? '' : 'display:none'}">⚠️ Povezava je prekinjena — igraj naprej, rezultat se pošlje, ko se vrne.</div>`;
+    <div class="bt-net" id="btNet" style="${btOffline ? '' : 'display:none'}">⚠️ Povezava je prekinjena – igraj naprej, rezultat se pošlje, ko se vrne.</div>`;
   questionShownTs = Date.now();
   area.querySelectorAll('#btGrid .keypad-btn').forEach(btn => {
     btn.addEventListener('click', () => btInput(btn.dataset.d));

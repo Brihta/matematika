@@ -875,7 +875,7 @@ function updateScoreHUD(ok, no, streak) {
   document.getElementById('scoreCorrect').textContent = ok;
   document.getElementById('scoreWrong').textContent   = no;
   const total = ok + no, pct = total ? Math.round(ok/total*100) : null;
-  document.getElementById('scorePct').textContent = pct !== null ? pct + '%' : '—';
+  document.getElementById('scorePct').textContent = pct !== null ? pct + '%' : '–';
 
   const rank = ok > 0 ? getRank(ok) : RANKS[0];
   const next = getNextRank(ok);
@@ -948,7 +948,7 @@ function showMedalEarnedOverlay(rank, score, onContinue) {
       ${getMedalSVG(rank.name, 90)}
       <div class="overlay-score-big" style="color:${rank.glow}">${rank.name}</div>
       <div class="overlay-score-label">${score} pravilnih odgovorov</div>
-      <div class="overlay-subtitle">Bravo! Napredek se ohrani — kar nadaljuj. 💪</div>
+      <div class="overlay-subtitle">Bravo! Napredek se ohrani – kar nadaljuj. 💪</div>
       <button class="overlay-btn overlay-btn-next" id="medalContinueBtn">Naprej ➡️</button>
     </div>`;
   document.body.appendChild(div);
@@ -1315,7 +1315,7 @@ async function submitScore(name, score) {
    still treat it as "no data". */
 const RPC_UNREACHABLE = { unreachable: true };
 const OFFLINE_MSG = '⚠️ Strežnik trenutno ni dosegljiv. Preveri internetno povezavo '
-                  + 'in poskusi znova — geslo je najbrž pravilno.';
+                  + 'in poskusi znova – geslo je najbrž pravilno.';
 /* Rows from an RPC that may have failed — always safe to iterate. */
 function asRows(v) { return Array.isArray(v) ? v : []; }
 
@@ -1493,11 +1493,11 @@ function openRazredPrompt(onDone) {
       <div class="timed-overlay-box razred-box">
         <div class="overlay-title" style="color:#f0a500">🏫 V kateri razred hodiš?</div>
         <div class="overlay-divider"></div>
-        <div class="auth-msg">Novo šolsko leto se je začelo — izberi svoj razred.</div>
+        <div class="auth-msg">Novo šolsko leto se je začelo – izberi svoj razred.</div>
         <div class="razred-grid">
           ${RAZREDI.map(r => `<button class="razred-btn" data-r="${r}">${r}</button>`).join('')}
         </div>
-        <button class="razred-btn razred-obisk" data-r="${OBISK}">🏡 Nisem učenec/ka — sem samo na obisku
+        <button class="razred-btn razred-obisk" data-r="${OBISK}">🏡 Nisem učenec/ka – sem samo na obisku
           <span>(starš, prijatelj, drug sorodnik …)</span></button>
       </div>`;
     div.querySelectorAll('.razred-btn').forEach(b => {
@@ -1515,7 +1515,7 @@ function openRazredPrompt(onDone) {
         <div class="overlay-divider"></div>
         <div class="razred-confirm${obisk ? ' razred-confirm-obisk' : ''}">${obisk ? '🏡 Obiskovalec' : esc(r)}</div>
         <div class="auth-msg">${obisk
-          ? 'Potrdi, da nisi učenec/ka — Brihto igraš doma ali skupaj z otrokom.'
+          ? 'Potrdi, da nisi učenec/ka – Brihto igraš doma ali skupaj z otrokom.'
           : `Potrdi, da hodiš v razred <strong>${esc(r)}</strong>.`}</div>
         <button class="overlay-btn overlay-btn-next" id="razredOk">✓ Potrdi</button>
         <button class="auth-switch auth-close" id="razredBack">← Nazaj</button>
@@ -1846,13 +1846,13 @@ function renderAuthView(view) {
       <label class="auth-label">Uporabniško ime</label>
       <input id="authUser" class="auth-input" autocomplete="off"
              autocapitalize="none" placeholder="npr. nin4" />
-      <label class="auth-label">Geslo — poklikaj svoje 4 živali</label>
+      <label class="auth-label">Geslo – poklikaj svoje 4 živali</label>
       <div id="authPickerSlot"></div>
       <button class="overlay-btn overlay-btn-next" id="authLoginBtn">Prijava ✓</button>
       <div class="auth-msg" id="authMsg"></div>
       <div id="authHelpSlot"></div>
       <button class="auth-switch" id="authToTeacher">👨‍🏫 Prijava za učitelje</button>
-      <button class="auth-switch auth-secondary" id="authToRegister">Še nimam računa — ustvari novega</button>
+      <button class="auth-switch auth-secondary" id="authToRegister">Še nimam računa – ustvari novega</button>
       <button class="auth-switch auth-close" id="authClose">Zapri</button>`;
     const picker = buildAnimalPicker();
     box.querySelector('#authPickerSlot').appendChild(picker);
@@ -1885,10 +1885,10 @@ function renderAuthView(view) {
            account", which is how one child ended up with four. */
         const help = box.querySelector('#authHelpSlot');
         if (help && !help.innerHTML) {
-          help.innerHTML = '<div class="auth-help">🙋 Si pozabil_a geslo ali '
-            + 'uporabniško ime?<br><strong>Povej učiteljici</strong> — v nekaj '
+          help.innerHTML = '<div class="auth-help">🙋 Si pozabil/a geslo ali '
+            + 'uporabniško ime?<br><strong>Povej učiteljici</strong> – v nekaj '
             + 'sekundah ti ga ponastavi.<br>Ne delaj novega računa, ker boš '
-            + 'izgubil_a vse svoje točke.</div>';
+            + 'izgubil/a vse svoje točke.</div>';
         }
       }
     });
@@ -1926,7 +1926,7 @@ function renderAuthView(view) {
         msg.textContent = OFFLINE_MSG;
       } else if (ok === TEACHER_PENDING) {
         msg.innerHTML = '⏳ Račun je ustvarjen, a še ni potrjen.<br>'
-                      + 'Ko ga Nino odobri, se boš lahko prijavil_a.';
+                      + 'Ko ga Nino odobri, se boš lahko prijavil/a.';
       } else if (ok) {
         removeOverlay();
         // Accounts created in bulk start on a password Nino chose. Without a
@@ -2032,7 +2032,7 @@ function renderAuthView(view) {
         <label class="auth-label">Izberi svoj emoji</label>
         <div class="emoji-grid" id="regEmojiGrid"></div>`,
       pin: `
-        <label class="auth-label">Geslo — izberi 4 živali</label>
+        <label class="auth-label">Geslo – izberi 4 živali</label>
         <div class="auth-note">💡 Izberi <strong>različne</strong> živali
           in si zapomni vrstni red.</div>
         <div id="regPickerSlot"></div>`,
@@ -2121,7 +2121,7 @@ function renderAuthView(view) {
             <div class="reg-done-pin">${animals}</div>
           </div>
           <div class="auth-note">📌 <strong>Prepiši si ime in živali</strong> v zvezek,
-            preden klikneš Naprej. Potreboval_a ju boš za prijavo.</div>
+            preden klikneš Naprej. Potreboval/a ju boš za prijavo.</div>
           <button class="overlay-btn overlay-btn-next" id="regDoneBtn">Naprej ➡️</button>`;
         box.querySelector('#regDoneBtn').addEventListener('click', () => {
           removeOverlay();
@@ -2206,7 +2206,7 @@ function openStudentPinChange() {
           <div class="overlay-divider"></div>
           <label class="auth-label">Tvoje novo geslo:</label>
           <div class="reset-animals">${animals}</div>
-          <div class="auth-note">📌 Zapiši si ga ali ga dobro zapomni —
+          <div class="auth-note">📌 Zapiši si ga ali ga dobro zapomni –
             od zdaj se prijavljaš z njim.</div>
           <button class="overlay-btn overlay-btn-next" id="cpDone">V redu ✓</button>`;
         box.querySelector('#cpDone').addEventListener('click', openStatsOverlay);
@@ -2343,9 +2343,9 @@ async function openStatsOverlay() {
     if (worst !== null && worstPct < 85) {
       tip.textContent = `💡 Največ napak: poštevanka ${worst}. Tam še vadi!`;
     } else if (slow !== null) {
-      tip.textContent = `⚡ Poštevanka ${slow} je pravilna — zdaj pa še hitreje, pod ${FAST_SECONDS} sekunde!`;
+      tip.textContent = `⚡ Poštevanka ${slow} je pravilna – zdaj pa še hitreje, pod ${FAST_SECONDS} sekunde!`;
     } else if (worst !== null) {
-      tip.textContent = '🎉 Odlično — vse poštevanke dobro obvladaš!';
+      tip.textContent = '🎉 Odlično – vse poštevanke dobro obvladaš!';
     } else {
       tip.textContent = 'Igraj nekaj računov, da se pokaže napredek.';
     }
@@ -2429,7 +2429,7 @@ async function openTeacherDashboard() {
           <button class="td-tool td-tool-warn" id="tdDupBadge" style="display:none"
                   title="Enako ime v razredu"></button>
           <button class="td-tool" id="tdNames"
-                  title="Imena so skrita — klikni, da jih pokažeš">${TD_ICON.eyeOff}</button>
+                  title="Imena so skrita – klikni, da jih pokažeš">${TD_ICON.eyeOff}</button>
           <button class="td-tool td-tool-label" id="tdPrint" title="Natisni pregled ure (A4)">${
             TD_ICON.print}<span>Natisni</span></button>
           <div class="td-more">
@@ -2712,10 +2712,10 @@ async function openTeacherDashboard() {
      preračunati v glavi, rdeča "54 %" pa takoj izda otroka, ki zgolj klika. */
   function ansCell(r) {
     return `<span class="tl-num tl-ans" title="${r.answers} odgovorov, ${r.correct} pravilnih">${
-      r.answers || '—'}</span>`;
+      r.answers || '–'}</span>`;
   }
   function pctCell(r) {
-    if (!r.answers) return '<span class="tl-num tl-pct m-none">—</span>';
+    if (!r.answers) return '<span class="tl-num tl-pct m-none">–</span>';
     return `<span class="tl-num tl-pct ${cellClass(r.correct, r.wrong)}"`
       + ` title="${r.correct} pravilnih od ${r.answers}">${r.pct} %</span>`;
   }
@@ -2800,7 +2800,7 @@ async function openTeacherDashboard() {
       const idle = r.answers === 0;
       const weakTxt = r.weak
         ? `${r.weak.split('_')[0]} ${OP_SIGN[r.weak.split('_')[1]]}`
-        : '—';
+        : '–';
       return `<div class="tl-row${idle ? ' tl-idle' : ''}">
         <span class="tl-name" data-username="${esc(r.s.username)}"
               title="Klikni za ime, razred ali novo geslo">
@@ -2875,7 +2875,7 @@ async function openTeacherDashboard() {
           !curRazred && g.rz ? ` (${esc(g.rz)})` : ''} ${g.n}×`).join(', ')
       : `${dups.length} ${[, 'ime se ponovi', 'imeni se ponovita', 'imena se ponovijo',
           'imena se ponovijo'][dups.length] || 'imen se ponovi'}`
-        + ` — pokaži imena za podrobnosti`;
+        + ` – pokaži imena za podrobnosti`;
     el.innerHTML = `<b>Enako ime v razredu:</b> ${what}.`
       + `<span class="td-dupwarn-how">Klikni ime: <b>dva otroka</b> → dodaj začetnico priimka `
       + `(Eva K.) · <b>en otrok, več računov</b> → 🔗 Združi.</span>`;
@@ -3393,7 +3393,7 @@ async function openTeacherDashboard() {
           <thead><tr><th class="ps-rownum"></th><th>Ime</th><th>Uporabniško ime</th></tr></thead>
           <tbody>${list.map((s, i) => `<tr>
             <td class="ps-rownum">${i + 1}</td>
-            <td>${esc(ime(s)) || '<span class="ps-uname">— ime ni vpisano —</span>'}</td>
+            <td>${esc(ime(s)) || '<span class="ps-uname">– ime ni vpisano –</span>'}</td>
             <td class="ps-login">${esc(s.username)}</td>
           </tr>`).join('')}</tbody>
         </table>
@@ -3460,8 +3460,8 @@ async function openTeacherDashboard() {
   namesBtn.addEventListener('click', () => {
     showNames = !showNames;
     namesBtn.innerHTML = showNames ? TD_ICON.eye : TD_ICON.eyeOff;
-    namesBtn.title = showNames ? 'Imena so vidna — klikni, da jih skriješ'
-                               : 'Imena so skrita — klikni, da jih pokažeš';
+    namesBtn.title = showNames ? 'Imena so vidna – klikni, da jih skriješ'
+                               : 'Imena so skrita – klikni, da jih pokažeš';
     namesBtn.classList.toggle('on', showNames);
     renderGrid();
   });
@@ -3605,7 +3605,7 @@ function openResetPin(student, targets, razred) {
 
       <label class="auth-label">Razred</label>
       <select id="razredSelect" class="td-razred-select td-merge-select">
-        ${razred ? '' : '<option value="">— ni izbran —</option>'}
+        ${razred ? '' : '<option value="">– ni izbran –</option>'}
         ${RAZREDI.concat(OBISK).map(r => `<option value="${r}"${r === razred ? ' selected' : ''}>${
           r === OBISK ? '🏡 Obiskovalec (ni učenec)' : r}</option>`).join('')}
       </select>
@@ -3613,7 +3613,7 @@ function openResetPin(student, targets, razred) {
       <div class="auth-msg" id="razredMsg"></div>
       <div class="overlay-divider"></div>
 
-      <label class="auth-label">Novo geslo — 4 živali</label>
+      <label class="auth-label">Novo geslo – 4 živali</label>
       <div id="resetPickerSlot"></div>
       <button class="overlay-btn overlay-btn-next" id="resetBtn">Ponastavi geslo ✓</button>
       <div class="auth-msg" id="resetMsg"></div>
@@ -3623,7 +3623,7 @@ function openResetPin(student, targets, razred) {
       <div class="td-merge-help">Prenesi njegovo vadbo v račun, ki ga otrok uporablja.
         Ta račun se potem izbriše.</div>
       <select id="mergeSelect" class="td-razred-select td-merge-select">
-        <option value="">— izberi račun —</option>
+        <option value="">– izberi račun –</option>
         ${(targets || []).map(t => `<option value="${esc(t.username)}">${
           t.same ? '★ ' : ''}${esc(t.label)} · ${t.total} odg.</option>`).join('')}
       </select>
@@ -3648,7 +3648,7 @@ function openResetPin(student, targets, razred) {
   };
   function accountError(res) {
     if (res === RPC_UNREACHABLE) return OFFLINE_MSG;
-    if (res === null) return '❌ V bazi še ni funkcije — zaženi supabase_zdruzi_izbrisi.sql.';
+    if (res === null) return '❌ V bazi še ni funkcije – zaženi supabase_zdruzi_izbrisi.sql.';
     if (typeof res === 'string' && res.startsWith('NAPAKA')) return '❌ ' + res;
     return ACCOUNT_ERR[res] || '❌ Napaka. Poskusi znova.';
   }
@@ -3680,7 +3680,7 @@ function openResetPin(student, targets, razred) {
     }
     msg.style.color = '';
     msg.textContent = res === null
-      ? '❌ V bazi še ni funkcije — zaženi supabase_premakni_razred.sql.'
+      ? '❌ V bazi še ni funkcije – zaženi supabase_premakni_razred.sql.'
       : res === 'SLAB_RAZRED'
         ? (nov === OBISK ? '❌ Zaženi supabase_obiskovalec.sql.' : '❌ Neveljaven razred.')
         : accountError(res);
@@ -3707,11 +3707,11 @@ function openResetPin(student, targets, razred) {
      otrokove vadbe. */
   div.querySelector('#deleteBtn').addEventListener('click', async () => {
     const msg = div.querySelector('#deleteMsg');
-    const typed = prompt(`Brisanje je dokončno — vadba se izgubi.\n`
+    const typed = prompt(`Brisanje je dokončno – vadba se izgubi.\n`
                        + `Za potrditev vpiši uporabniško ime: ${student.username}`);
     if (typed === null) return;
     if (typed.trim().toLowerCase() !== String(student.username).toLowerCase()) {
-      msg.textContent = 'Ime se ne ujema — nič ni izbrisano.'; return;
+      msg.textContent = 'Ime se ne ujema – nič ni izbrisano.'; return;
     }
     const btn = div.querySelector('#deleteBtn');
     btn.disabled = true; btn.textContent = 'Brišem …';
@@ -3763,7 +3763,7 @@ function openResetPin(student, targets, razred) {
         <div class="overlay-title" style="color:#4caf50">✅ Geslo ponastavljeno</div>
         <div class="overlay-divider"></div>
         <div class="reset-student">${esc(student.emoji || '🦉')} <strong>${esc(student.username)}</strong></div>
-        <label class="auth-label">Novo geslo — povej učencu:</label>
+        <label class="auth-label">Novo geslo – povej učencu:</label>
         <div class="reset-animals">${animals}</div>
         <button class="overlay-btn overlay-btn-next" id="resetDone">Nazaj na pregled</button>`;
       div.querySelector('#resetDone').addEventListener('click', () => openTeacherDashboard());
@@ -4160,7 +4160,7 @@ function recordNoteHTML() {
   if (cSchoolBest != null && cScore > cSchoolBest && cSchoolBest > 0) {
     ico = '👑'; head = 'Nov rekord šole!'; sub = `Prejšnji je bil ${cSchoolBest}. Tvoj lik je na vrhu dvorane slavnih.`;
   } else if (club && cPrevBest < club.min) {
-    ico = club.medal; head = `Zdaj si v ${club.name.replace('Klub', 'Klubu')}!`; sub = 'Tvoj lik je v dvorani slavnih — za vedno.';
+    ico = club.medal; head = `Zdaj si v ${club.name.replace('Klub', 'Klubu')}!`; sub = 'Tvoj lik je v dvorani slavnih – za vedno.';
   } else if (cPrevBest > 0 && cScore > cPrevBest) {
     ico = '⭐'; head = 'Nov osebni rekord!'; sub = `Prej ${cPrevBest}` + (nextClubText(cScore) ? ` · ${nextClubText(cScore)}` : '');
   } else if (cPrevBest > 0) {
@@ -4269,7 +4269,7 @@ async function openHallOfFame() {
           <b class="hall-score">${esc(r.score)}</b>
           <small>${esc(fmtDay(r.day))}</small>
         </div>`).join('')}</div>`
-        : `<div class="hall-empty">Še prazno — kdo bo prvi?</div>`}
+        : `<div class="hall-empty">Še prazno – kdo bo prvi?</div>`}
     </div>`;
   });
   body.innerHTML = html;
