@@ -118,7 +118,45 @@
     + [[112, 452, '#ff7ab0'], [150, 462, '#ffe97a'], [364, 460, '#7ac8ff'], [400, 452, '#ff7ab0'], [178, 452, '#fff'], [338, 450, '#fff']].map(([x, y, c]) => [0, 72, 144, 216, 288].map(a => `<circle cx="${(x + 5 * Math.cos(a * Math.PI / 180)).toFixed(1)}" cy="${(y + 5 * Math.sin(a * Math.PI / 180)).toFixed(1)}" r="3.8" fill="${c}"/>`).join('') + `<circle cx="${x}" cy="${y}" r="3" fill="#ffb03a"/>`).join('')
     + iskrica(170, 110, 9, '#fff', .5) + iskrica(352, 140, 7, '#fff', 1.5) + iskrica(162, 226, 7, '#ffe97a', 1) + iskrica(500, 170, 8, '#fff', .2);
 
+  /* ── 5. Beli gozd (k halji belega gozda; Nino, 23. 12. 2026) ── modrina v ozadju je namenoma temnejša, da se bela halja loči */
+  const breza = (x, w, nagib = 0) => { const r = rnd(x + 7); let s = `<path d="M${x - w} 440 L${x - w * .7 + nagib} -10 L${x + w * .7 + nagib} -10 L${x + w} 440 Z" fill="#f4f7fc" ${st(3.5)}/><path d="M${x + w * .25} 440 L${x + w * .2 + nagib} -10 L${x + w * .7 + nagib} -10 L${x + w} 440 Z" fill="#c3d0e6" opacity=".8"/>`;
+    for (let y = 14; y < 425; y += 24 + r() * 26) { const c = x + nagib * (1 - y / 440), lv = r() < .5; s += `<path d="M${(lv ? c - w * .8 : c + w * .8).toFixed(1)} ${y.toFixed(0)} q${lv ? w * .5 : -w * .5} 3 ${((lv ? 1 : -1) * w * (.6 + r() * .6)).toFixed(1)} 0" fill="none" stroke="#5b6480" stroke-width="${(2.5 + r() * 2.5).toFixed(1)}" stroke-linecap="round"/>`; }
+    return s; };
+  const jelka = (x, y, k, c1, c2) => at(x, y, k, `<path d="M0 -150 L30 -98 H18 L46 -50 H28 L58 0 H-58 L-28 -50 H-46 L-18 -98 H-30 Z" fill="${c1}"/><path d="M0 -150 L30 -98 H18 L46 -50 H28 L58 0 H16 L4 -50 L10 -98 Z" fill="${c2}" opacity=".6"/><path d="M0 -150 L30 -98 Q20 -104 12 -96 Q4 -106 -6 -96 Q-16 -106 -30 -98 Z M-46 -50 L-32 -74 Q-10 -62 6 -72 Q20 -62 32 -74 L46 -50 Q34 -58 22 -48 Q8 -60 -8 -48 Q-26 -60 -46 -50 Z" fill="#ffffff"/>`);
+  const jelen = `<g ${st(3.2)}><path d="M-20 -58 L-17 0 H-7 L-4 -52 Z M8 -56 L7 0 H17 L20 -54 Z" fill="#c3d0e6"/><path d="M-32 -62 L-34 0 H-23 L-15 -52 Z M20 -54 L23 0 H34 L33 -66 Z" fill="#ffffff"/>
+      <path d="M-30 -84 Q-40 -88 -42 -76 Q-36 -72 -30 -74 Z" fill="#ffffff"/><path d="M-32 -66 C-34 -92 -8 -92 8 -90 C14 -104 18 -120 24 -130 L40 -122 C38 -104 36 -82 30 -64 C22 -46 -28 -44 -32 -66 Z" fill="#ffffff"/>
+      <path d="M22 -130 Q12 -138 4 -132 Q10 -122 22 -124 Z" fill="#dfe8f6"/><path d="M20 -130 Q24 -144 38 -142 Q50 -136 60 -124 Q62 -114 52 -114 L38 -116 Q24 -118 20 -130 Z" fill="#ffffff"/></g>
+      <path d="M26 -142 C20 -160 8 -164 2 -180 M22 -156 C12 -156 4 -154 -4 -160 M14 -166 C14 -174 16 -180 20 -186 M36 -142 C40 -160 52 -164 56 -180 M40 -154 C50 -154 58 -152 64 -160 M47 -165 C46 -174 44 -180 40 -186" fill="none" stroke="${O}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M26 -142 C20 -160 8 -164 2 -180 M22 -156 C12 -156 4 -154 -4 -160 M14 -166 C14 -174 16 -180 20 -186 M36 -142 C40 -160 52 -164 56 -180 M40 -154 C50 -154 58 -152 64 -160 M47 -165 C46 -174 44 -180 40 -186" fill="none" stroke="#dfe9f8" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="41" cy="-130" r="3" fill="${O}"/><circle cx="58" cy="-120" r="2.8" fill="${O}"/><circle cx="44" cy="-122" r="3" fill="#ffc4d2" opacity=".9"/>`;
+  const sovica = `<path d="M-24 0 C-32 -40 -22 -62 0 -62 C22 -62 32 -40 24 0 Q0 10 -24 0 Z" fill="#ffffff" ${st(3.2)}/><path d="M8 -61 C24 -58 31 -38 24 0 Q16 4 10 5 Q22 -30 8 -61 Z" fill="#c3d0e6" opacity=".8"/><path d="M-25 -34 Q-34 -12 -22 2 Q-14 -14 -18 -32 Z M25 -34 Q34 -12 22 2 Q14 -14 18 -32 Z" fill="#e4ecf8" ${st(3)}/><circle cx="-9" cy="-42" r="8.5" fill="#ffd45e" ${st(2.6)}/><circle cx="9" cy="-42" r="8.5" fill="#ffd45e" ${st(2.6)}/><circle cx="-8" cy="-42" r="4.2" fill="${O}"/><circle cx="8" cy="-42" r="4.2" fill="${O}"/><circle cx="-6.6" cy="-43.6" r="1.4" fill="#fff"/><circle cx="9.4" cy="-43.6" r="1.4" fill="#fff"/><path d="M-4 -35 H4 L0 -28 Z" fill="#8f96a8" ${st(2)}/><path d="M-6 -18 l3 4 l3 -4 l3 4 l3 -4 M-6 -9 l3 4 l3 -4 l3 4 l3 -4" fill="none" stroke="#a9b8d2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const zajcek = `<path d="M-12 -38 C-22 -66 -16 -78 -9 -76 C-3 -74 -3 -56 -4 -42 Z M8 -40 C10 -68 20 -76 25 -70 C29 -63 20 -48 14 -36 Z" fill="#ffffff" ${st(3)}/><path d="M-11 -46 C-15 -60 -13 -68 -10 -68 C-7 -66 -7 -56 -8 -46 Z" fill="#ffc4d2"/><circle cx="-30" cy="-8" r="8" fill="#ffffff" ${st(3)}/><path d="M-30 0 C-36 -22 -18 -30 0 -28 C20 -30 32 -18 28 0 Q0 6 -30 0 Z" fill="#ffffff" ${st(3)}/><ellipse cx="2" cy="-30" rx="21" ry="17" fill="#ffffff" ${st(3)}/><circle cx="-5" cy="-32" r="3" fill="${O}"/><circle cx="11" cy="-32" r="3" fill="${O}"/><path d="M0 -26 H6 L3 -23 Z" fill="#ff9db4"/><circle cx="-10" cy="-25" r="3.2" fill="#ffc4d2"/><circle cx="16" cy="-25" r="3.2" fill="#ffc4d2"/>`;
+  const beli = () => nebo(['#4f79b8', '#7ba3d8', '#b4cff0', '#e6effb']) + zvezde(26, 170, 3)
+    // severni sij
+    + `<g class="gp"><path d="M-10 96 C90 30 170 130 270 66 C360 10 430 90 522 40 V92 C430 140 360 62 270 118 C170 182 90 84 -10 150 Z" fill="#d6fff2" opacity=".34"/><path d="M-10 140 C100 84 190 170 290 112 C380 66 450 130 522 92 V120 C450 160 380 98 290 146 C190 204 100 118 -10 176 Z" fill="#e6d8ff" opacity=".38"/></g>`
+    + `<circle cx="256" cy="96" r="80" fill="#ffffff" opacity=".16"/><circle cx="256" cy="96" r="56" fill="#ffffff" opacity=".5"/>`
+    + jelka(130, 372, .95, '#8fb0da', '#7295c6') + jelka(214, 368, .75, '#9dbbe0', '#7f9fcd') + jelka(306, 368, .8, '#9dbbe0', '#7f9fcd') + jelka(384, 372, .98, '#8fb0da', '#7295c6')
+    + `<path d="M0 372 Q120 340 256 366 T512 356 V512 H0 Z" fill="#c4d6ef"/>`
+    + breza(20, 21, 6) + breza(494, 23, -8) + breza(118, 9, -4)
+    // veja s sovico
+    + `<path d="M494 214 Q452 206 418 216" fill="none" stroke="${O}" stroke-width="15" stroke-linecap="round"/><path d="M494 214 Q452 206 418 216" fill="none" stroke="#f4f7fc" stroke-width="8.5" stroke-linecap="round"/><path d="M482 206 Q452 199 422 210" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>` + at(446, 206, .98, sovica)
+    // zasnežene krošnje
+    + `<path d="M-10 -10 H522 V26 Q500 52 470 34 Q440 58 408 30 Q380 46 352 22 Q320 34 292 14 Q256 26 220 14 Q190 34 160 22 Q130 48 102 30 Q70 58 40 36 Q14 54 -10 28 Z" fill="#ffffff" ${st(3)}/><path d="M-10 16 Q14 38 40 20 Q70 42 102 14 Q130 32 160 8 M352 8 Q380 30 408 14 Q440 42 470 18 Q500 36 522 12" fill="none" stroke="#c3d0e6" stroke-width="4" stroke-linecap="round"/>`
+    + [[60, 40, 34], [92, 40, 22], [428, 44, 28], [462, 44, 18], [148, 28, 18], [372, 32, 20]].map(([x, y, h]) => `<path d="M${x - 5} ${y - 6} L${x} ${y + h} L${x + 5} ${y - 6} Z" fill="#dff3ff" ${st(2.2)}/>`).join('')
+    // jelen
+    + `<circle class="gp" cx="68" cy="318" r="66" fill="#ffffff" opacity=".35"/>` + at(56, 414, .98, jelen)
+    + `<path d="M0 414 Q130 392 256 418 T512 404 V512 H0 Z" fill="#e9f1fb"/><path d="M0 414 Q130 392 256 418 T512 404" fill="none" stroke="#ffffff" stroke-width="5"/>`
+    + `<ellipse cx="256" cy="474" rx="176" ry="24" fill="#c9daf0"/>`
+    + at(458, 458, .95, zajcek)
+    // ledeni kristali
+    + [[34, 474, 1], [58, 482, .7], [16, 484, .65], [492, 484, .7]].map(([x, y, k]) => at(x, y, k, `<circle class="gp" cy="-20" r="24" fill="#bfeaff" opacity=".35"/><path d="M0 -48 L12 -28 L9 4 H-9 L-12 -28 Z" fill="#c9ecff" ${st()}/><path d="M0 -48 L12 -28 L9 4 H1 L2 -26 Z" fill="#8fc4ec" opacity=".8"/><path d="M-6 -26 L-4 -4" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`)).join('')
+    + `<path d="M0 490 Q150 474 300 490 T512 486 V512 H0 Z" fill="#ffffff"/>`
+    // sneg
+    + [[128, 130, 0, 4.5], [160, 220, .8, 3.5], [100, 220, 1.6, 4], [390, 170, .4, 4.5], [372, 280, 2.1, 3.5], [430, 270, 1.2, 4], [150, 330, 2.6, 4], [478, 330, 1.9, 4.5], [24, 200, 1.1, 4], [206, 60, 2.3, 3.5], [320, 70, .2, 3.5], [410, 400, .9, 4], [120, 420, 1.4, 3.5]].map(([x, y, d, r]) => `<g class="iskra" style="animation-delay:-${d}s"><circle cx="${x}" cy="${y}" r="${r}" fill="#ffffff"/></g>`).join('')
+    + iskrica(150, 70, 9, '#fff', .3) + iskrica(366, 110, 8, '#fff', 1.2) + iskrica(98, 300, 8, '#fff', 1.9);
+
   window.Svetovi = {
+    's-beli':      { ime: 'Beli gozd', cena: 320, red: 'epski', draw: beli },
     's-gozd':      { ime: 'Gobji gozd', cena: 140, red: 'redek', draw: gozd },
     's-napoji':    { ime: 'Kuhinja napojev', acc: 'Kuhinjo napojev', cena: 200, red: 'redek', draw: napoji },
     's-knjiznica': { ime: 'Leteča knjižnica', acc: 'Letečo knjižnico', cena: 280, red: 'epski', draw: knjiznica },

@@ -40,6 +40,9 @@ na vse te strani, zato bodi previden.
   (`gamifikacija/zagon-sql/17-nove-halje.sql`, test `test-halje.mjs`). Ogled: `gamifikacija/ogled-novih-halj.html` (`?big=h-merlin`).
 - **Halja, klobuk in palica temnega gozda** (`h-temna` 500, `klobuk-temni` 220, `palica-temna` 480; Nino, 23. 12. 2026: »dark, more for boys«): risbi v `halje.js` (`plascZob`, rob
   `vitice`, `klobukTemni`, `palicaTemna`), klobuk in palica vpisana v lik.html. Baza `zagon-sql/21-temna-magija.sql`, test `test-temna.mjs`.
+- **Komplet belega gozda** (`h-bela` 500, `klobuk-beli` 220, `palica-bela` 480, svet `s-beli` 320; Nino, 23. 12. 2026: »everything white«): `halje.js` (`plascVal`, `klobukBeli`,
+  `palicaBela`) in `svetovi.js` (`beli`). Bela oblačila rišemo s `hladno(...)` (modrikaste sence, sicer so rjavkaste). Baza `zagon-sql/23-beli-gozd.sql`, test `test-beli.mjs`.
+- **Barva brade** (`BARVE_BRADE`, `student_avatar.beard_color`, prazno = kot lasje): vrstica »Barva brade« v Jaz, ko lik ima brado; do 4. 1. 2027 skrita kot brade. Baza: isti 23. korak.
 - **Brade** (`BRADE` v lik.html; Nino, 23. 12. 2026: »a whole new category for beards«): svoja izbira v Jaz, k vsaki frizuri, barva = barva las. Shranjeno v
   `student_avatar.beard` (prazno = privzeto: Viking polna, drugi brez). Nova brada ne rabi SQL-a. Do 4. 1. 2027 skrite (`bradeOdprte`), vidi jih samo pik5.
   **Vsaka novost čarovniške sezone mora biti do začetka sezone skrita učencem** (Nino, 23. 12. 2026), tudi v meniju Jaz, ne le v trgovini. Baza: `zagon-sql/22-brade.sql` (test `test-brade.mjs`);

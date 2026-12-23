@@ -449,7 +449,10 @@ html { touch-action: manipulation; }
 const OL = '#3a2a3a';
 function hex(c) { c = c.replace('#', ''); return [0, 2, 4].map(i => parseInt(c.substr(i, 2), 16)); }
 function mix(a, b, t) { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
-const shade = c => mix(c, '#2a1430', .28), light = c => mix(c, '#ffffff', .38);
+let SENCA = ['#2a1430', .28];
+/* Bela oblačila (Nino, 23. 12. 2026): sence so hladno modre, ne rjavkaste. hladno(f) nariše f() s takimi sencami. */
+const hladno = (f, s = ['#33588f', .3]) => { const p = SENCA; SENCA = s; try { return f(); } finally { SENCA = p; } };
+const shade = c => mix(c, ...SENCA), light = c => mix(c, '#ffffff', .38);
 let uid = 0;
 function part(d, fill, o = {}) {
   const w = o.w || 5;
@@ -697,6 +700,10 @@ const BRADE = {
 const BRADE_OD = '2027-01-04';
 const bradeOdprte = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` >= BRADE_OD || seasonId() === 2; };
 const bradaId = o => BRADE[o.beard] && bradeOdprte() ? o.beard : o.style === 'viking' ? 'polna' : 'brez';
+/* Barva brade (Nino, 23. 12. 2026: »option to be dyed«): student_avatar.beard_color (zagon-sql 23); prazno ali 'lasje' = kot lasje. */
+const BARVE_BRADE = [['#2b1d2e', 'Črna'], ['#5a3a24', 'Rjava'], ['#c0392b', 'Rdeča'], ['#d9a441', 'Svetla'], ['#8a8f9a', 'Siva'], ['#cdd2da', 'Srebrna'], ['#f7f9fd', 'Bela'], ['#8e5bd1', 'Vijolična'], ['#f08cb8', 'Rožnata'], ['#7cc6ee', 'Modra'], ['#5fb878', 'Zelena']];
+const bradaBarva = o => /^#[0-9a-f]{6}$/i.test(o.beard_color || '') && bradeOdprte() ? o.beard_color : o.hair;
+const narisiBrado = (br, o) => { const c = bradaBarva(o), f = () => br.draw({ ...o, hair: c }); return c === '#cdd2da' ? hladno(f, ['#343b4e', .34]) : c === '#f7f9fd' ? hladno(f) : f(); };   // srebrna: sivi, bela: modrikasti odtenki
 const hairStyle = o => HAIR[o.style] || HAIR.kratki;
 const hairBack = o => { const h = hairStyle(o);
   if (!h.B) return '';
@@ -1833,6 +1840,9 @@ if (window.Halje) Object.entries(Halje.HALJE).forEach(([id, d]) => { ITEMS[id] =
   ...(d.nagrada ? { reward: [2, d.nagrada] } : { price: d.cena }), robe: true, long: true, float: true, draw: () => Halje.draw(id) }; });
 if (window.Halje) ITEMS['klobuk-temni'] = { slot: 'glava', char: 'carovnik', season: 2, name: 'Klobuk temnega gozda', rarity: 'epski', price: 220, crop: '96 -10 320 320', hairClip: 106, draw: () => Halje.klobukTemni() };   // k halji h-temna (zagon-sql 21)
 if (window.Halje) ITEMS['palica-temna'] = { slot: 'v-roki', char: 'carovnik', season: 2, name: 'Palica temnega gozda', acc: 'Palico temnega gozda', rarity: 'epski', price: 480, crop: '224 -6 260 260', grip: 'v', gripRot: 13, draw: () => Halje.palicaTemna() };
+/* k halji h-bela (zagon-sql 23) */
+if (window.Halje) ITEMS['klobuk-beli'] = { slot: 'glava', char: 'carovnik', season: 2, name: 'Klobuk belega gozda', rarity: 'epski', price: 220, crop: '96 -10 320 320', hairClip: 106, draw: () => hladno(Halje.klobukBeli) };
+if (window.Halje) ITEMS['palica-bela'] = { slot: 'v-roki', char: 'carovnik', season: 2, name: 'Palica belega gozda', acc: 'Palico belega gozda', rarity: 'epski', price: 480, crop: '224 -6 260 260', grip: 'v', gripRot: 13, draw: () => hladno(Halje.palicaBela) };
 /* Čarovniški svetovi za nakup (Nino, 23. 12. 2026; risbe in cene v svetovi.js, baza zagon-sql 20). */
 if (window.Svetovi) Object.entries(Svetovi).forEach(([id, d]) => { ITEMS[id] = { slot: 'ozadje', char: 'carovnik', season: 2, name: d.ime, acc: d.acc, rarity: d.red, price: d.cena, draw: d.draw }; });
 const palDel = (eq, k, def) => { const it = eq && ITEMS[eq['palica-' + k]]; return it && it.del ? it.del[1] : def; };
@@ -1883,7 +1893,7 @@ function heroIn(look, eq, viewBox = '0 0 512 512', noBg, pet = PET_COMP) {
   /* Pod kapuco (oblačilo, ki skrije lase in gre čez glavo) ušes ne rišemo — kapuca je zato lahko tesno ob obrazu. */
   if (!(hat && hat.hidesFace)) s += under(head(look, false, !!(out.over && out.hidesHair)));
   /* Brada je del frizure, a ostane tudi pod odprto čelado; skrije jo le zaprt šlem. */
-  const br = BRADE[bradaId(look)]; let brada = !(hat && hat.hidesFace) && br.draw ? br.draw(look) : '';
+  const br = BRADE[bradaId(look)]; let brada = !(hat && hat.hidesFace) && br.draw ? narisiBrado(br, look) : '';
   if (brada && out.over && out.hidesHair) {   // pod kapuco: brada je spravljena vanjo, viden je le del ob ustih
     const kid = 'kb' + (++uid); brada = `<clipPath id="${kid}"><rect x="172" y="150" width="168" height="110"/></clipPath><g clip-path="url(#${kid})">${brada}</g>`;
   }
@@ -2115,7 +2125,7 @@ const datum = d => `${d.getDate()}. ${MESECI[d.getMonth()]}`;
 const S = {
   srv: null, error: null,
   view: 'album', page: 'post', trying: null,
-  look: { skin: '#f7d2b4', hair: '#5a3a24', eye: '#4a8a3c', style: 'kratki', form: 'm', beard: null },   // beard null = privzeto (bradaId)
+  look: { skin: '#f7d2b4', hair: '#5a3a24', eye: '#4a8a3c', style: 'kratki', form: 'm', beard: null, beard_color: null },   // beard null = privzeto (bradaId), beard_color null = kot lasje
   equip: {}, active: 'vitez', seasonChar: 'vitez', coins: 0, owned: new Set(),
   album: Object.assign(buildAlbum(), { season: 1 })
 };
@@ -2160,7 +2170,7 @@ function apply(st) {
     if (g && S.owned.has(g) && !seen) S.classWin = true; }   // album.js pokaže slavje (classReward)
   S.seasonChar = st.char || 'vitez';
   const a = st.avatar || {};
-  S.look = { skin: a.skin || S.look.skin, hair: a.hair || S.look.hair, eye: a.eye || S.look.eye, style: a.style || S.look.style, form: a.form || S.look.form, beard: a.beard || S.look.beard };
+  S.look = { skin: a.skin || S.look.skin, hair: a.hair || S.look.hair, eye: a.eye || S.look.eye, style: a.style || S.look.style, form: a.form || S.look.form, beard: a.beard || S.look.beard, beard_color: a.beard_color || null };
   S.equip = a.equip || {};
   /* Predmet, ki je zamenjal režo (kapuca: glava → oblačila), se sleče iz stare reže. */
   Object.values(S.equip).forEach(eq => Object.keys(eq || {}).forEach(sl => { const it = ITEMS[eq[sl]]; if (!it || it.slot !== sl) delete eq[sl]; }));
@@ -2539,7 +2549,7 @@ function renderLook() {
   const nm = CHARS[S.active].names;
   $('view').innerHTML = `<div class="panel looks"><h3>Moj lik je</h3><div class="sw-row">${['m', 'f'].map((v, i) => `<button class="chip ${S.look.form === v ? 'on' : ''}" data-look="form" data-val="${v}">${nm[i]}</button>`).join('')}</div><h3>Koža</h3><div class="sw-row">${sw('skin')}</div><h3>Barva las</h3><div class="sw-row">${sw('hair')}</div>
     <h3>Frizura</h3><div class="sw-row">${Object.keys(HAIR).map(v => `<button class="chip ${S.look.style === v ? 'on' : ''}" data-look="style" data-val="${v}">${HAIR[v].name}</button>`).join('')}</div>
-${bradeOdprte() ? `<h3>Brada</h3><div class="br-row">${Object.keys(BRADE).map(v => `<button class="br-tile ${bradaId(S.look) === v ? 'on' : ''}" data-look="beard" data-val="${v}">${hero({ ...S.look, beard: v }, {}, '106 44 300 400', true, null)}<b>${BRADE[v].name}</b></button>`).join('')}</div>` : ''}
+${bradeOdprte() ? `<h3>Brada</h3><div class="br-row">${Object.keys(BRADE).map(v => `<button class="br-tile ${bradaId(S.look) === v ? 'on' : ''}" data-look="beard" data-val="${v}">${hero({ ...S.look, beard: v }, {}, '106 44 300 400', true, null)}<b>${BRADE[v].name}</b></button>`).join('')}</div>` + (bradaId(S.look) === 'brez' ? '' : `<h3>Barva brade</h3><div class="sw-row"><button class="chip ${bradaBarva(S.look) === S.look.hair && !/^#/.test(S.look.beard_color || '') ? 'on' : ''}" data-look="beard_color" data-val="lasje">Kot lasje</button>${BARVE_BRADE.map(([c, n]) => `<button class="sw ${S.look.beard_color === c ? 'on' : ''}" data-look="beard_color" data-val="${c}" style="background:${c}" title="${n}" aria-label="${n}"></button>`).join('')}</div>`) : ''}
     <h3>Oči</h3><div class="sw-row">${sw('eye')}</div><p class="shop-note" style="margin-top:14px">✓ Videz je brezplačen in velja za vse tvoje like.</p></div>`;
 }
 

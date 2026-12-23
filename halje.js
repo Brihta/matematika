@@ -64,7 +64,7 @@
                  `<path d="M${x} ${y - k} L${x + k * .9} ${y + k * .6} L${x - k * .9} ${y + k * .6} Z" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>` + line(`M${x - k * .5} ${y} L${x + k * .5} ${y}`, w, c),
                  `<circle cx="${x}" cy="${y + k * .2}" r="${k * .5}" fill="none" stroke="${c}" stroke-width="${w}"/>` + `<path d="M${x - k * .6} ${y - k * .9} Q${x} ${y - k * .1} ${x + k * .6} ${y - k * .9}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`];
       return g[i % 3]; },
-    snezinka: (x, y, r) => [0, 60, 120].map(a => `<path d="M${x} ${y - r * .6} L${x} ${y + r * .6}" transform="rotate(${a} ${x} ${y})" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>`).join(''),
+    snezinka: (x, y, r, c = '#ffffff') => { const k = r * .7, w = Math.max(1.3, r * .1); return [0, 60, 120, 180, 240, 300].map(a => `<path d="M${x} ${y} L${x} ${(y - k).toFixed(1)} M${(x - k * .28).toFixed(1)} ${(y - k * .9).toFixed(1)} L${x} ${(y - k * .58).toFixed(1)} L${(x + k * .28).toFixed(1)} ${(y - k * .9).toFixed(1)}" transform="rotate(${a} ${x} ${y})" fill="none" stroke="${c}" stroke-width="${w.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`).join(''); },
     kovanec: (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${(r * .3).toFixed(1)}" fill="${c}" stroke="${OL}" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="${(r * .12).toFixed(1)}" fill="${shade(c)}"/>`
   };
   const SPOTS = {
@@ -72,6 +72,7 @@
     m: [[214, 412, .85], [298, 406, .85], [196, 450, .55], [318, 448, .6], [226, 452, .42], [288, 452, .42], [204, 374, .42], [308, 372, .42]]
   };
   SPOTS.temna = [[209, 418, 1.05], [297, 418, 1.05], [190, 420, .42], [322, 420, .42], [222, 380, .4], [290, 380, .4]];
+  SPOTS.bela = [[213, 434, 1], [299, 434, 1], [226, 392, .5], [286, 392, .5], [186, 444, .5], [326, 444, .5]];
   const pattern = (h, F) => !h.vzorec ? '' : SPOTS[h.mesta || (F ? 'f' : 'm')].map(([x, y, k], i) => {
     const kind = h.vzorec[i % h.vzorec.length];
     return M[kind](x, y, 22 * k, h.vez || h.T, i);
@@ -104,6 +105,15 @@
         { shadow: 'M300 244 C340 290 380 380 400 500 L440 500 L440 244 Z',
           inner: part('M196 300 C176 350 158 420 150 482 L190 500 L200 300 Z M316 300 C336 350 354 420 362 482 L322 500 L312 300 Z', lin, { w: 0 })
             + line('M170 320 C146 370 128 420 118 462 M342 320 C366 370 384 420 394 462', 1.8, T) + line('M158 372 C146 404 138 436 134 462 M354 372 C366 404 374 436 378 462', 1.4, T) });
+  }
+  /* Halja belega gozda (Nino, 23. 12. 2026: »the opposite, everything white«): širok mehek plašč, ki pada v valovih (nasprotje nazobčanega temnega) */
+  function plascVal(c, lin, T) {
+    const pol = X => `M${X(208)} 252 C${X(164)} 266 ${X(124)} 340 ${X(92)} 458 Q${X(100)} 486 ${X(120)} 474 Q${X(134)} 498 ${X(156)} 482 Q${X(172)} 494 ${X(190)} 476`;
+    const E = 'M92 458 Q100 486 120 474 Q134 498 156 482 Q172 494 190 476', D = 'M420 458 Q412 486 392 474 Q378 498 356 482 Q340 494 322 476';
+    return part(pol(x => x) + ' L322 476 Q340 494 356 482 Q378 498 392 474 Q412 486 420 458 C388 340 348 266 304 252 Z', c,
+        { shadow: 'M300 244 C340 290 380 380 400 500 L440 500 L440 244 Z',
+          inner: part('M194 300 C174 350 160 420 156 490 L196 500 L200 300 Z M318 300 C338 350 352 420 356 490 L316 500 L312 300 Z', lin, { w: 0 })
+            + line('M168 318 C142 372 126 424 120 470 M344 318 C370 372 386 424 392 470', 2, T) + line('M184 326 C166 374 158 430 156 478 M328 326 C346 374 354 430 356 478', 1.6, T) + line(E, 7, T) + line(D, 7, T) });
   }
   /* zavita vezena vitica */
   const vitica = (x, y, k, f, c, w = 2.2) => `<path transform="translate(${x} ${y}) scale(${k * f} ${k})" d="M0 18 C-12 12 -14 -4 -2 -8 C8 -11 13 0 5 4 C0 6 -3 1 1 -1 M0 18 C10 16 18 10 20 0 M-8 10 C-16 10 -20 4 -20 -2" fill="none" stroke="${c}" stroke-width="${w / k}" stroke-linecap="round"/>`;
@@ -381,6 +391,12 @@
       plascZob: ['#17171e', '#30364e', '#6d7385'], ovratnik: ['roga', '#17171e', '#30364e'], vzorec: ['luna', 'luna', 'zvezda', 'zvezda', 'zvezda', 'zvezda'], mesta: 'temna',
       ogrinjalo: 'konice', zaponka: 'luna', spredaj: 'razporek', trak: '#3a8fd8', pas: 'usnje', usnje: '#3a3c49', znak: 'zvezda', visi: true, podloga: '#30364e',
       rob: 'vitice', hem: 'konice', tanek: true, obutev: '#15151c' },
+    'h-bela': { ime: 'Halja belega gozda', acc: 'Haljo belega gozda', cena: 500, red: 'epski',
+      opis: 'Bela kot gozd po prvem snegu, z mehkim krznom, srebrnimi snežinkami in ledenim kristalom, ki se nikoli ne stopi.',
+      C: '#f8fafe', DK: '#e4eaf4', U: '#ffffff', T: '#b9c4d8', vez: '#8fa6cc', G: '#d6f1ff', kovina: '#dbe2ee', ogr: '#ffffff',
+      plascVal: ['#ffffff', '#dde6f3', '#c6d1e3'], ovratnik: ['pahljaca', '#ffffff', '#dfe8f5'], vzorec: ['snezinka'], mesta: 'bela', hladna: true,
+      ogrinjalo: 'krzno', krzno: '#ffffff', zaponka: 'zvezda', spredaj: 'razporek', trak: '#c9d5e8', pas: 'veriga', obesek: 'dragulj', visi: true, podloga: '#e8eef8',
+      hem: 'val', tanek: true, obutev: '#e4eaf4' },
     'h-feniks': { ime: 'Feniksova halja', acc: 'Feniksovo haljo', red: 'nagrada', nagrada: 'pog',
       opis: 'Nagrada za pogum: kot feniks, ki vedno znova vzleti. Plameni ob robu in zlata peresa.',
       C: '#e0572a', DK: '#a8321a', U: '#ffc24a', T: '#ffd25a', vez: '#ffd25a', G: '#ff6a3a', kovina: '#ffd25a', ogr: '#a8321a',
@@ -393,12 +409,14 @@
       pas: 'veriga', obesek: 'dragulj', obutev: '#0f1838', podloga: '#3a4f8f' }
   };
 
-  function draw(id) {
+  const draw = id => HALJE[id] && HALJE[id].hladna ? hladno(() => narisi(id)) : narisi(id);
+  function narisi(id) {
     const h = HALJE[id]; if (!h) return '';
     const F = isF(), g = GEO[F ? 'f' : 'm'];
     const C = h.C;
     let s = '';
     if (h.plascZob) s += plascZob(...h.plascZob);
+    if (h.plascVal) s += plascVal(...h.plascVal);
     if (h.plasc) s += plasc(h.plasc[0], h.plasc[1]);
     if (h.ovratnik) s += ovratnik(h.ovratnik[0], h.ovratnik[1], h.ovratnik[2], h.T);
     if (h.kapuca) s += kapuca(h.kapuca, h.kapucaIn || shade(h.kapuca));
@@ -465,5 +483,48 @@
       + drobec(398, 150, .9, 0) + drobec(414, 122, .6, 1.4)
       + `<g class="tw">${sparkle(326, 24, 9, L)}</g><g class="tw" style="animation-delay:.8s">${sparkle(228, 74, 6, L)}</g><g class="tw" style="animation-delay:1.5s">${sparkle(420, 84, 7, L)}</g></g>`;
   }
-  window.Halje = { HALJE, draw, klobukTemni, palicaTemna };
+  /* Klobuk belega gozda (k halji h-bela): visok gladek stožec z mehko gubo, srebrn trak, ki se vije navzgor, in snežinka na traku. */
+  function klobukBeli() {
+    const C = '#fbfcff', S1 = '#b9c4d8', S2 = '#dbe3f0', G = '#c9ecff';
+    return part('M84 128 C104 108 146 101 180 103 L334 103 C368 101 410 108 430 128 C408 146 340 152 256 152 C172 152 106 146 84 128 Z', C,
+        { w: 5, shadow: 'M84 134 C140 148 200 146 256 146 C330 146 390 142 430 126 L430 160 L84 160 Z', inner: line('M104 129 C150 142 206 143 256 143 C312 143 368 140 410 128', 2, S2) })
+      + `<path d="M176 106 C204 124 308 124 338 106 C356 122 330 132 256 133 C182 132 158 122 176 106 Z" fill="#c4cfe2"/>`
+      + part('M168 118 C186 100 198 74 206 52 C208 40 200 32 188 24 C214 14 244 14 262 28 C280 42 288 58 300 74 C314 94 328 108 344 118 Q256 138 168 118 Z', C,
+        { w: 5, shadow: 'M262 14 C278 50 296 88 300 126 L370 126 L370 14 Z', hi: 'M206 84 C214 68 220 54 224 40 L232 42 C228 58 220 76 212 92 Z',
+          inner: line('M206 52 C222 54 240 48 252 36', 2.6, S1) + line('M204 62 C220 66 236 62 246 54', 2, S2) + line('M278 60 C270 72 268 82 272 92', 2.2, S1)
+            // srebrn trak, ki se vije navzgor
+            + line('M186 98 C226 100 270 88 296 68', 6, S1) + line('M186 98 C226 100 270 88 296 68', 2.4, '#ffffff') + line('M204 66 C226 70 250 60 268 34', 5, S1) + line('M204 66 C226 70 250 60 268 34', 1.8, '#ffffff') })
+      + part('M192 92 Q256 108 314 91 C322 101 332 109 344 116 Q256 136 168 116 C178 109 186 102 192 92 Z', S1, { w: 4, shadow: 'M284 84 L352 84 L352 132 L272 132 Z', inner: line('M186 100 Q256 117 322 99', 2, '#eef3fb') + line('M176 109 Q256 127 334 108', 2, '#8e9bb5') })
+      // ledeni kristal visi s konice
+      + line('M190 25 Q180 30 178 42', 4) + line('M190 25 Q180 30 178 42', 1.8, S1)
+      + part('M178 40 L185 51 L178 66 L171 51 Z', G, { w: 2.8, shadow: 'M178 38 L188 38 L188 68 L178 68 Z' })
+      + `<circle class="gp" cx="256" cy="112" r="23" fill="#ffffff" opacity=".55"/><circle cx="256" cy="112" r="16.5" fill="#7f9cc8" stroke="${OL}" stroke-width="3.2"/>` + M.snezinka(256, 112, 18, '#ffffff')
+      + `<g class="tw">${sparkle(130, 84, 7, '#ffffff')}</g><g class="tw" style="animation-delay:.9s">${sparkle(330, 48, 7, '#ffffff')}</g>` + sparkle(152, 50, 4, '#ffffff');
+  }
+  /* Palica belega gozda: ravna bela breza s srebrnim trakom, na vrhu srebrni veji v obliki lire držita ledeno kroglo s snežinko.
+     Kot temna: vse okoli osi x = 326, skupaj nagnjeno za 13° (gripRot 13). */
+  function palicaBela() {
+    const W = '#f6f8fc', S1 = '#b9c4d8', S2 = '#e6ecf6', G = '#a9dcff', L = '#ffffff';
+    const oba = f => f + `<g transform="translate(652 0) scale(-1 1)">${f}</g>`;
+    const obroc = (y, h) => part(`M312 ${y} L340 ${y} L339 ${y + h} L313 ${y + h} Z`, S1, { w: 3, shadow: `M328 ${y - 2} L346 ${y - 2} L346 ${y + h + 2} L328 ${y + h + 2} Z` });
+    const list = (x, y, a, k = 1) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})">${part('M0 0 C-9 -8 -9 -20 0 -30 C9 -20 9 -8 0 0 Z', S2, { w: 3, inner: line('M0 -2 L0 -22', 1.6, S1) })}</g>`;
+    return `<g transform="rotate(13 326 374)">`
+      + `<circle class="gp" cx="326" cy="100" r="76" fill="${L}" opacity=".35"/><circle class="gp" cx="326" cy="100" r="52" fill="${G}" opacity=".35" style="animation-delay:.6s"/>`
+      + part('M316 176 L336 176 L335 478 L317 478 Z', W, { w: 4.5, shadow: 'M329 170 L346 170 L346 482 L329 482 Z',
+          inner: [[206, 0], [232, 1], [268, 0], [296, 1], [330, 0], [400, 1], [424, 0], [454, 1]].map(([y, d]) => line(d ? `M336 ${y} L327 ${y + 1}` : `M316 ${y} L324 ${y + 1}`, 3, '#8b93a6')).join('')
+            + [218, 282, 318, 412].map(y => line(`M312 ${y + 12} C322 ${y + 10} 332 ${y + 4} 342 ${y - 6}`, 5, S1) + line(`M312 ${y + 11} C322 ${y + 9} 332 ${y + 3} 342 ${y - 7}`, 1.6, L)).join('') })
+      + obroc(248, 10) + obroc(434, 11)
+      + part('M316 474 L336 474 L333 488 L326 504 L319 488 Z', S1, { w: 3.5, shadow: 'M327 470 L342 470 L342 506 L327 506 Z' })
+      // srebrni veji (lira) z listi; vse skupaj .9, da ne sega čez oko
+      + `<g transform="translate(326 184) scale(.9) translate(-326 -184)">` + oba(part('M324 184 C286 176 266 146 268 108 C269 82 282 66 276 42 C272 30 260 26 252 32 C262 34 264 42 262 52 C258 72 248 86 250 114 C253 154 280 188 322 196 Z', S1, { w: 4, hi: 'M258 100 C258 84 266 70 270 54 L274 56 C272 74 264 86 264 102 Z' })
+          + list(254, 130, -62) + list(253, 92, -48, .9) + `<circle cx="253" cy="33" r="5.5" fill="${L}" stroke="${OL}" stroke-width="3"/>`)
+      // ledena krogla s snežinko
+      + `<circle cx="326" cy="104" r="40" fill="${G}" stroke="${OL}" stroke-width="4.5"/><path d="M326 66 A38 38 0 0 1 326 142 A52 52 0 0 0 326 66 Z" fill="#6fb2e6" opacity=".55"/><path d="M298 92 Q303 76 318 71" fill="none" stroke="${L}" stroke-width="5" stroke-linecap="round"/>`
+      + `<g class="gp">${M.snezinka(326, 105, 36, L)}</g>`
+      // srebrn nosilec pod kroglo in zvezda na vrhu
+      + part('M298 146 Q326 160 354 146 Q350 170 338 180 Q326 186 314 180 Q302 170 298 146 Z', S1, { w: 4, shadow: 'M328 140 L360 140 L360 190 L328 190 Z', inner: line('M306 156 Q326 167 346 156', 2, L) })
+      + star(326, 48, 15, L, 3.2) + '</g>'
+      + `<g class="tw">${sparkle(326, 22, 9, L)}</g><g class="tw" style="animation-delay:.8s">${sparkle(226, 62, 6, L)}</g><g class="tw" style="animation-delay:1.5s">${sparkle(424, 92, 7, L)}</g></g>`;
+  }
+  window.Halje = { HALJE, draw, klobukTemni, palicaTemna, klobukBeli, palicaBela };
 })();
