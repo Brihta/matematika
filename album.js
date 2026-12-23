@@ -115,8 +115,10 @@
      x, y = mesto na zaslonu glavne strani; brez uroka ali brez palice v roki se ne zgodi nič. */
   window.albumPuh = (x, y, size) => { try { const w = W(), u = w && w.mojUrok && w.mojUrok(); if (u) w.Palica.puh(document, u, x, y, size); return !!u; } catch (e) { return false; } };
 
-  /* Cel lik z opremo za Areno (vadba.js); '' = ni prijavljenega učenca, sezone ali lika. */
-  window.albumHero = () => { if (!active() || !ready()) return ''; const w = W(), S = w.S; return w.hero(S.look, (S.equip && S.equip[S.active]) || {}, '70 -14 390 510', true); };
+  /* Cel lik z opremo in lučjo za Areno (vadba.js) in akademijo (l = [stopnja, zvezdice]); '' = ni prijavljenega učenca, sezone ali lika. */
+  const luc = () => { try { return window.Akademija ? Akademija.luc() : null; } catch (e) { return null; } };   // čarovna luč (akademija.js)
+  window.albumHero = l => { if (!active() || !ready()) return ''; const w = W(), S = w.S; return w.hero(S.look, { ...((S.equip && S.equip[S.active]) || {}), __luc: l === undefined ? luc() : l }, '36 -14 440 540', true); };
+  window.albumRisi = () => { try { render(); if (ready() && W().S.srv && W().lucNova) W().lucNova(); } catch (e) { /* lik.html se še nalaga */ } };
 
   /* lik.html pokliče ob vsakem novem stanju iz baze. */
   window.albumChanged = function (st) {
@@ -271,7 +273,7 @@
          sicer odreže krono. */
       const hat = !!eq.glava;
       face = w.hero(S.look, eq, hat ? '132 -6 248 248' : '150 40 212 212', true);
-      buddy.innerHTML = w.hero(S.look, eq, '0 0 512 512', true);
+      buddy.innerHTML = w.hero(S.look, { ...eq, __luc: luc() }, '0 0 512 530', true);
       /* Lik na ploščici Poštevanka: z vajo poštevanke zbira cekine, kot
          ljubljenček na ploščici Do 20 raste z Do 20. Brez ozadja in brez
          spremljevalca: ljubljenček je že na sosednji ploščici, sova in drugi

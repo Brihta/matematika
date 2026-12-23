@@ -576,7 +576,7 @@ function btUpdateLobby() {
     <div class="bt-player${p.id === btState.me ? ' me' : ''}${seen.size && !seen.has(p.id) ? ' pop' : ''}"
          data-pid="${esc(p.id)}">
       <span class="bt-p-emoji">${esc(p.emoji)}</span>
-      <span class="bt-p-name">${esc(p.name)}</span>
+      <span class="bt-p-name">${esc(p.name)}</span>${window.Akademija ? Akademija.znacka(p.name) : ''}
       ${p.id === btState.host ? '<span class="bt-p-tag" title="Gostitelj">👑</span>' : ''}
       ${p.id === btState.me ? '<span class="bt-p-you">ti</span>' : ''}
     </div>`).join('');
@@ -883,7 +883,7 @@ function btShowPodium(animate) {
     <div class="bt-step bt-step-${place}${p.id === me ? ' me' : ''}" data-place="${place}">
       <div class="bt-step-who">
         <div class="bt-step-emoji">${esc(p.emoji)}</div>
-        <div class="bt-step-name">${esc(p.name)}</div>
+        <div class="bt-step-name">${esc(p.name)} ${window.Akademija ? Akademija.znacka(p.name) : ''}</div>
         <div class="bt-step-score">${p.score} <small>točk</small></div>
       </div>
       <div class="bt-step-block">${place}</div>

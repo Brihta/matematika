@@ -86,7 +86,7 @@
   .arena .quiz-opt-btn.correct { background: #bfe8b0 !important; } .arena .quiz-opt-btn.wrong { background: #ffd9a0 !important; text-decoration: line-through; }
   .arena .quiz-empty { color: #6b4a2c; font-weight: 700; padding: 60px 10px; }
   .arena .mode-switch button { background: #fff4dc; border: 3px solid var(--ol); color: var(--ol); font-size: .9rem; }
-  .arena #vaJunak { display: block; align-self: end; justify-self: center; height: min(66vh, 620px); max-width: 100%; aspect-ratio: 390/510; margin-bottom: 1vh; } #vaJunak svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .arena #vaJunak { display: block; align-self: end; justify-self: center; height: min(66vh, 620px); max-width: 100%; aspect-ratio: 440/540; margin-bottom: 1vh; } #vaJunak svg { width: 100%; height: 100%; display: block; overflow: visible; }
   .arena #vaJunak.sova { align-self: center; height: min(34vh, 300px); aspect-ratio: 1; } #vaJunak img { width: 100%; height: 100%; object-fit: contain; }
   #vaJunak.hop { animation: vaHop .38s ease-out; } @keyframes vaHop { 40% { transform: translateY(-14px); } }
   .arena #vaCilj { display: flex; flex-direction: column; align-items: center; gap: 10px; background: none; border: 0; font: inherit; cursor: pointer; justify-self: center; }
@@ -224,7 +224,7 @@
     if (!prav) return;
     const j = $('vaJunak'); j.classList.remove('hop'); void j.offsetWidth; j.classList.add('hop');
     const a = j.getBoundingClientRect(), b = $('vaMed').getBoundingClientRect(); if (!a.width) return;
-    const x = a.left + a.width * .672, y = a.top + a.height * .259;    // vrh palice (332, 118) v risbi lika
+    const x = a.left + a.width * .673, y = a.top + a.height * .244;    // vrh palice (332, 118) v risbi lika
     if (window.albumPuh) albumPuh(x, y, 24);
     zvezdice(x, y, b.left + b.width / 2, b.top + b.height / 2);
   }

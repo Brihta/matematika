@@ -4208,7 +4208,7 @@ function hallFigure(w, r) {
       ['form', 'skin', 'hair', 'eye', 'style'].forEach(k => { if (a[k]) look[k] = a[k]; });
       /* Ljubljenček, ki ga je učenec izbral za spremljevalca — kot v Moj svet. */
       const pet = a.pet && a.pet.stage !== 'jajce' ? a.pet : null;
-      return w.hero(look, a.equip || {}, '0 0 512 512', false, pet);
+      return w.hero(look, { ...(a.equip || {}), __luc: window.Akademija ? Akademija.lucOd(r.username) : null }, '0 0 512 512', false, pet);
     } catch (e) {}
   }
   return `<span class="hall-emoji">${esc(r.emoji || '🦉')}</span>`;   // še nima lika
@@ -4236,6 +4236,8 @@ async function openHallOfFame() {
     body.innerHTML = `<div class="comp-board-empty">Dvorane ni bilo mogoče naložiti. Preveri internetno povezavo.</div>`;
     return;
   }
+  if (window.Akademija) await Akademija.naloziLuci(rows.map(r => r.username));   // čarovne luči ob likih
+  if (!body.isConnected) return;
   const me = profile ? profile.username.toLowerCase() : null;
   const isMe = r => me && String(r.username).toLowerCase() === me;
   let html = '';

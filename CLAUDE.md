@@ -60,12 +60,16 @@ na vse te strani, zato bodi previden.
   Niso naprodaj (`reward: [2, 'hisa']`, v bazi `reward_page = 'hisa'`); `album_house_join` podeli dom SVOJE hiše
   (`gamifikacija/zagon-sql/12-domovi-his.sql`, test `test-domovi.mjs`). V trgovini učenec vidi samo dom svoje hiše (`it.house`),
   ob razkritju hiše stoji pred svojim domom. Zasnova Gemini (Neon, `~/Documents/Brihta-dizajn`), popravki Claudio; izvorni SVG v `gamifikacija/zima-neon/`.
-- `akademija.js`: **Čarovniška akademija** (Nino, 13. 12. 2026). Urok števil: števila se pokažejo eno za drugim (+ in −), učenec
-  vpiše rezultat (lastna tipkovnica, tudi fizična). 8 stopenj (✨ Iskrica … 🪐 Ozvezdje; imena se NE smejo pokrivati s čini albuma),
-  najprej enomestna, nato večja (Nino: »najprej enomestna, s stopnjo rastejo«). Začetna stopnja po razredu, 3 pravilni zapored → više,
-  3 napačni → niže. Cekini 3–7 po stopnji, največ 10 plačanih urokov na dan (`coin_ledger.reason = 'akademija'`). Vse odloča baza
-  (`gamifikacija/zagon-sql/13-carovniska-akademija.sql`: akademija_stanje/zacni/oddaj; test `test-akademija.mjs`). Odprta v sezoni
-  čarovnikov (preizkuševalec s predogledom prej). Široka ploščica na začetnem zaslonu + zavihek 🔮 Akademija v Moj lik (`renderAkademija`).
+- `akademija.js` + `svetloba.js`: **Čarovniška akademija** (Nino, 13. 12. 2026). Urok števil: števila se pokažejo eno za drugim (+ in −), učenec
+  vpiše rezultat (lastna tipkovnica, tudi fizična). 8 stopenj (Iskrica … Ozvezdje; imena se NE smejo pokrivati s čini albuma), začetna po razredu.
+  **Zvezdice in luči** (Nino, 23. 12. 2026: 7. stopnja je bila zid, »students are going to stop using it«): vsaka stopnja ima 3 hitrosti = 3 zvezdice.
+  Trije krogci → zvezdica, napaka vzame enega, zvezdice se nikoli ne izgubijo; po napaki isti urok še enkrat, počasneje (2 cekina). Za odgovor je
+  10/8/6 s (obroč kot časovnik na iPhonu; Nino: »students could easily be writing the sums down«), čas preverja tudi baza.
+  **Čarovna luč** ob liku = najvišja stopnja z zvezdico (»proof of skill shown on the actual character«), rob bron/srebro/zlato = hitrost, 8 kamnov na tleh;
+  učenec lahko nosi nižjo. Ni naprodaj. Riše jo `hero` iz `__luc` (oder, vadba, Arena, dvorana), v bitki značka ob imenu (`Akademija.znacka`), pik5 je drugim skrit.
+  Cekini 3–7, največ 10 plačanih urokov na dan (`coin_ledger.reason = 'akademija'`). Vse odloča baza: `gamifikacija/zagon-sql/13` in
+  `19-akademija-zvezdice.sql` (podatki stopenj pridejo iz `akademija_stanje`; testa `test-akademija.mjs`, `test-akademija-zvezdice.mjs`). Brez 19. koraka je akademija skrita.
+  Odprta v sezoni čarovnikov. Široka ploščica na začetnem zaslonu + zavihek 🔮 Akademija v Moj lik (`renderAkademija`).
   Zvok in tempo (Nino, 13. 12. 2026, po ogledu izvirnika Superclever »Daily Math Challenge« = Flash Anzan): števila čez cel zaslon
   (`min(62vmin, 26rem)`), odštevanje 3-2-1, živahna glasba v taktu (4 dobe na število, Am–F–C–G), zvonček ob vsakem številu (višji
   z vsakim, − nižji), tiktakanje med vpisom, bobni in razkritje rezultata, zvoki za uspeh/napako/novo stopnjo, niz 🔥. Vse izvirno,

@@ -435,6 +435,7 @@ html { touch-action: manipulation; }
 <script src="domovi.js"></script>
 <script src="palice.js"></script>
 <script src="halje.js"></script>
+<script src="svetloba.js"></script>
 <script>
 /* ════════════════ RISANJE ════════════════ */
 const OL = '#3a2a3a';
@@ -1790,6 +1791,8 @@ function heroIn(look, eq, viewBox = '0 0 512 512', noBg, pet = PET_COMP) {
   const it = s => eq[s] ? ITEMS[eq[s]] : null;
   const out = it('obleka') || ITEMS.oproda, hat = it('glava'), hide = (hat && hat.hidesHair) || out.hidesHair;
   let s = !noBg && it('ozadje') ? it('ozadje').draw() : '';
+  const lu = window.Svetloba && eq.__luc;   // čarovna luč akademije: [stopnja, zvezdice]
+  if (lu) s += Svetloba.nazaj(lu[0]);
   /* Čarovnik (float) lebdi: manjša senca, čarobni sij na tleh, lik dvignjen. */
   /* Metla (Nino, 13. 12. 2026: »na tleh izgleda smešno«): lik jo DRŽI pokonci v prosti roki (levo na sliki),
      šop spodaj ob tleh. Desna roka ostane za palico ali kroglo. Lik zaradi metle ne lebdi več. */
@@ -1834,13 +1837,18 @@ function heroIn(look, eq, viewBox = '0 0 512 512', noBg, pet = PET_COMP) {
                                    : hand(pose ? pose.hand[0] : 326, pose ? pose.hand[1] : 374, look.skin, false));
   if (it('scit')) s += it('scit').draw();
   if (fly) s += '</g>';   // ljubljenček in spremljevalec ostaneta na tleh
+  if (lu) s += Svetloba.kamni(lu[0]);
   /* Ljubljenček iz Do 20 (pet.js, supabase_ljubljencek.sql) stoji na mestu
      spremljevalca iz trgovine — razen ko otrok v trgovini preizkuša
      spremljevalca (__item), da ga sploh vidi. */
   if (pet && !eq.__item && window.PetArt) s += `<svg x="18" y="346" width="150" height="150" viewBox="0 0 200 200">${PetArt.draw(pet, pet.stage, { inner: true })}</svg>`;
   else if (it('spremljevalec')) s += it('spremljevalec').draw();
+  if (lu) s += Svetloba.ob(lu[0], lu[1]);
   return `<svg viewBox="${viewBox}" aria-hidden="true">${s}</svg>`;
 }
+/* Moja luč (akademija.js v glavni strani) in osvežitev odra, ko se spremeni. */
+const LUC = () => { try { return parent.Akademija ? parent.Akademija.luc() : null; } catch (e) { return null; } };
+window.lucNova = () => { if (S.srv && S.srv.season) renderStage(); };
 /* Palica sama (kartice sestavljalnika): ročaj cel, vrh in barva od blizu, okras zgornja polovica. */
 const PAL_CROP = { r: '207 40 250 450', v: '257 40 150 150', b: '257 40 150 150', o: '222 80 220 260', u: '242 28 180 180' };
 const palPic = (cfg, k) => `<svg viewBox="${PAL_CROP[k]}" aria-hidden="true">${withPal(undefined, () => Palica.draw(cfg))}${k === 'u' ? Palica.urokSlika(cfg.u) : ''}</svg>`;
@@ -2169,7 +2177,7 @@ function renderStage() {
   const glow = ri >= 4 ? `<div class="aura"><svg viewBox="0 0 512 512"><circle cx="256" cy="270" r="200" fill="${RANK_COLORS[ri]}" opacity=".12"/>${[[90,120],[420,110],[70,300],[440,320],[150,60],[370,420],[120,430],[400,220],[256,30]].slice(0, (ri - 3) * 3).map(([x, y], k) => sparkle(x, y, 10 + (k % 3) * 4).replace('<path', `<path style="animation-delay:${k * .3}s"`)).join('')}</svg></div>` : '';
   let petLink = '';
   try { if (PET_COMP && !previewEq().__item && parent.Svet && parent.Svet.has('pet')) petLink = '<button class="pet-link" id="petLink" type="button" title="Moj ljubljenček"><span>🐾 Moj ljubljenček</span></button>'; } catch (e) {}
-  $('stageSvg').innerHTML = hero(S.look, previewEq()) + glow + petLink;
+  $('stageSvg').innerHTML = hero(S.look, { ...previewEq(), __luc: LUC() }) + glow + petLink;
   if (petLink) $('petLink').addEventListener('click', () => parent.Svet.open('pet'));
   const t = S.trying && ITEMS[S.trying];
   $('tryingBadge').classList.toggle('on', !!t && EQ()[t.slot] !== S.trying);
@@ -2400,16 +2408,16 @@ function palBuilder(ids) {
 /* Čarovniška akademija (akademija.js v glavni strani; stanje iz baze akademija_stanje). */
 const AKA = () => { try { return parent.Akademija && parent.Akademija.state(); } catch (e) { return null; } };
 function renderAkademija() {
-  const a = AKA(), A = parent.Akademija, f = S.look && S.look.form === 'f';
+  const a = AKA(), A = parent.Akademija, l = a.luc, vse = a.zv.reduce((p, q) => p + q, 0);
   const left = Math.max(0, a.cap - a.today);
-  $('view').innerHTML = `<div class="panel"><div class="vo-head"><span style="font-size:2.4rem">🧙</span><div><h2>Čarovniška akademija</h2>
-    <small>${a.level}. stopnja od 8 · <b>${A.rank(a.level)}</b></small></div></div>
-    <p>Števila se pokažejo eno za drugim (+ in −). Izračunaj v glavi in vpiši rezultat. Vsak uspel urok prinese
-    <b>${a.coins} ${cek(a.coins)}</b>; 3 uspeli zapored te pripeljejo na višjo stopnjo.</p>
-    <p class="shop-note">Danes: ${a.today_ok} ${a.today_ok === 1 ? 'uspel urok' : 'uspelih urokov'}${left ? ` · še ${left} ${left === 1 ? 'plačan' : 'plačanih'}` : ' · cekini za danes so vsi zasluženi'}.
+  $('view').innerHTML = `<div class="panel"><div class="vo-head">${l ? Svetloba.znacka(l[0], l[1], 64) : '<span style="font-size:2.4rem">🧙</span>'}<div><h2>Čarovniška akademija</h2>
+    <small>${l ? `Tvoja luč: <b>${A.rank(l[0])}</b> · ` : ''}${vse} od 24 zvezdic</small></div></div>
+    <p>Števila se pokažejo eno za drugim (+ in −). Računaj sproti v glavi in vpiši rezultat. Vsaka stopnja ima tri hitrosti in tri zvezdice.
+    Prva zvezdica na stopnji prižge njeno <b>luč ob tvojem liku</b>.</p>
+    <p class="shop-note">Danes: ${a.today_ok} ${a.today_ok === 1 ? 'uspel urok' : 'uspelih urokov'}${left ? ` · cekine lahko zaslužiš še ${left}-krat` : ' · cekini za danes so vsi zasluženi'}.
     Skupaj v akademiji: <b>${a.total} ${cek(a.total)}</b>.</p>
     <div class="btns"><button class="btn btn-main" data-aka="go">✨ Pojdi v akademijo</button></div>
-    <div class="section-title">Stopnje</div><div class="checks">${A.RANKS.map((r, i) => `<div class="check" style="${i + 1 === a.level ? 'outline:2px solid var(--accent)' : i + 1 > a.best ? 'opacity:.55' : ''}"><span style="font-size:1.4rem">${i + 1 <= a.best ? '🔮' : '🔒'}</span><div><b>${i + 1}. ${f ? r[1] : r[0]}</b>${i + 1 === a.level ? ' · <b style="color:var(--accent)">ti</b>' : ''}<br><small style="color:var(--muted)">${r[2]}</small></div></div>`).join('')}</div></div>`;
+    <div class="section-title">Luči</div><div class="checks">${A.IME.map((n, i) => `<div class="check" style="grid-template-columns:46px minmax(0,1fr);${l && l[0] === i + 1 ? 'outline:2px solid var(--accent)' : a.zv[i] ? '' : 'opacity:.55'}">${a.zv[i] ? `<span style="flex:0 0 46px;height:46px">${Svetloba.znacka(i + 1, a.zv[i], 46)}</span>` : '<span style="flex:0 0 46px;font-size:1.4rem;text-align:center">🔒</span>'}<div><b>${i + 1}. ${n}</b><br><small style="color:var(--muted)">${a.zv[i] ? `${a.zv[i]} od 3 zvezdic` : i < a.level ? 'odprto' : 'zaprto'}</small></div></div>`).join('')}</div></div>`;
 }
 
 function renderVojska() {
@@ -2690,7 +2698,7 @@ function novostiOnce() {
   const fd = x => { const d = new Date(x + 'T12:00:00'); return `${d.getDate()}. ${d.getMonth() + 1}.`; };
   const k = (ico, t, txt, v, c) => `<button class="nov" data-do="novGo" data-v="${v}"${c ? ` data-c="${c}"` : ''}><span class="ni">${ico}</span><b>${t}</b><small>${txt}</small></button>`;
   openModal(`<h3>✨ Kaj je novega v sezoni čarovnikov</h3><p>Tapni, kar te zanima. Vse najdeš tudi kasneje.</p><div class="nov-grid">
-    ${AKA() ? k('🔮', 'Čarovniška akademija', 'Števila se pokažejo eno za drugim. Izračunaj v glavi in zasluži cekine.', 'aka') : ''}
+    ${AKA() ? k('🔮', 'Čarovniška akademija', 'Računaj v glavi, zbiraj zvezdice in prižgi čarovno luč ob svojem liku.', 'aka') : ''}
     ${k('⚔️', 'Bitka hiš', b && !b.open && b.starts ? `Od ${fd(b.starts)} vsak pravilen račun v Tekmovanju prinese točko tvoji hiši.` : 'Vsak pravilen račun v Tekmovanju prinese točko tvoji hiši. Zmagovalci obarvajo Brihto!', 'hisa')}
     ${k('🪄', 'Sestavi svojo palico', 'Izberi vrh, barvo, ročaj, okras in urok, ki odleti ob pravilnem odgovoru.', 'trgovina', 'palica')}
     ${k('🧹', 'Metle in oprema', 'Halje, klobuki in metle v barvah tvoje hiše. V Opremi tapni »Lahko kupim«.', 'trgovina', 'kupim')}
