@@ -1784,6 +1784,8 @@ if (window.Palica) {
 /* Halje za nakup (Nino, 19. 12. 2026; risbe in cene v halje.js, baza zagon-sql 17): svoje barve, ne barve hiše. */
 if (window.Halje) Object.entries(Halje.HALJE).forEach(([id, d]) => { ITEMS[id] = { slot: 'obleka', char: 'carovnik', season: 2, name: d.ime, acc: d.acc, rarity: d.red,
   ...(d.nagrada ? { reward: [2, d.nagrada] } : { price: d.cena }), robe: true, long: true, float: true, draw: () => Halje.draw(id) }; });
+if (window.Halje) ITEMS['klobuk-temni'] = { slot: 'glava', char: 'carovnik', season: 2, name: 'Klobuk temnega gozda', rarity: 'epski', price: 220, crop: '96 -10 320 320', hairClip: 106, draw: () => Halje.klobukTemni() };   // k halji h-temna (zagon-sql 21)
+if (window.Halje) ITEMS['palica-temna'] = { slot: 'v-roki', char: 'carovnik', season: 2, name: 'Palica temnega gozda', acc: 'Palico temnega gozda', rarity: 'epski', price: 480, crop: '224 -6 260 260', grip: 'v', gripRot: 13, draw: () => Halje.palicaTemna() };
 /* Čarovniški svetovi za nakup (Nino, 23. 12. 2026; risbe in cene v svetovi.js, baza zagon-sql 20). */
 if (window.Svetovi) Object.entries(Svetovi).forEach(([id, d]) => { ITEMS[id] = { slot: 'ozadje', char: 'carovnik', season: 2, name: d.ime, acc: d.acc, rarity: d.red, price: d.cena, draw: d.draw }; });
 const palDel = (eq, k, def) => { const it = eq && ITEMS[eq['palica-' + k]]; return it && it.del ? it.del[1] : def; };

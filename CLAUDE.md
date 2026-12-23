@@ -38,6 +38,8 @@ na vse te strani, zato bodi previden.
   Navdih slavni čarovniki, risbe in imena izvirni (javna domena: Merlin, Morgana, Prospero, John Dee, Oz po knjigi; NE Gandalf, Voldemort,
   Strange, Jafar). En opis (`HALJE[id]`) se nariše v obeh krojih (Čarovnica zvonasto, Čarovnik ravno). Cene se MORAJO ujemati z bazo
   (`gamifikacija/zagon-sql/17-nove-halje.sql`, test `test-halje.mjs`). Ogled: `gamifikacija/ogled-novih-halj.html` (`?big=h-merlin`).
+- **Halja, klobuk in palica temnega gozda** (`h-temna` 500, `klobuk-temni` 220, `palica-temna` 480; Nino, 23. 12. 2026: »dark, more for boys«): risbi v `halje.js` (`plascZob`, rob
+  `vitice`, `klobukTemni`, `palicaTemna`), klobuk in palica vpisana v lik.html. Baza `zagon-sql/21-temna-magija.sql`, test `test-temna.mjs`.
 - `svetovi.js`: **čarovniški svetovi za nakup** (Nino, 23. 12. 2026: »fun and enjoyable«): Gobji gozd 140, Kuhinja napojev 200, Leteča knjižnica 280,
   Lebdeči otoki 360; samo za čarovnika, nežno gibanje (`.plava`, `.iskra`, `.fl`). Cene se MORAJO ujemati z bazo
   (`gamifikacija/zagon-sql/20-carovniski-svetovi.sql`, test `test-svetovi.mjs`). Viteški svetovi (`viteski: true` v `ITEMS`: Bojišče, Zmajeva gora,

@@ -71,7 +71,8 @@
     f: [[194, 402, 1], [312, 396, .9], [176, 444, .6], [334, 442, .62], [222, 444, .5], [292, 446, .5], [170, 362, .45], [346, 364, .45]],
     m: [[214, 412, .85], [298, 406, .85], [196, 450, .55], [318, 448, .6], [226, 452, .42], [288, 452, .42], [204, 374, .42], [308, 372, .42]]
   };
-  const pattern = (h, F) => !h.vzorec ? '' : SPOTS[F ? 'f' : 'm'].map(([x, y, k], i) => {
+  SPOTS.temna = [[209, 418, 1.05], [297, 418, 1.05], [190, 420, .42], [322, 420, .42], [222, 380, .4], [290, 380, .4]];
+  const pattern = (h, F) => !h.vzorec ? '' : SPOTS[h.mesta || (F ? 'f' : 'm')].map(([x, y, k], i) => {
     const kind = h.vzorec[i % h.vzorec.length];
     return M[kind](x, y, 22 * k, h.vez || h.T, i);
   }).join('');
@@ -94,6 +95,18 @@
   const plasc = (c, lin) => part('M206 252 C166 262 138 330 116 480 Q138 492 162 484 L350 484 Q374 492 396 480 C374 330 346 262 306 252 Z', c,
       { shadow: 'M300 244 C350 280 380 380 400 500 L440 500 L440 244 Z', inner: line('M150 340 Q130 410 128 478', 3, shade(c)) + line('M362 340 Q382 410 384 478', 3, shade(shade(c))) })
     + (lin ? part('M118 470 Q138 482 160 476 L162 486 Q138 494 116 482 Z', lin, { w: 3 }) + part('M394 470 Q374 482 352 476 L350 486 Q374 494 396 482 Z', lin, { w: 3 }) : '');
+  /* Halja temnega gozda (Nino, 23. 12. 2026: »dark, more for boys, black dark magic robe«; izvirna risba): širok črn plašč
+     z nazobčanim robom, srebrne gube kot v lesorezu in vezene vitice. */
+  function plascZob(c, lin, T) {
+    const L = 'M208 252 C166 264 128 336 92 456 L112 450 L106 486 L132 466 L138 494 L160 472 L176 490 L186 470';
+    const R = 'M304 252 C346 264 384 336 420 456 L400 450 L406 486 L380 466 L374 494 L352 472 L336 490 L326 470';
+    return part(L + ' L326 470 L336 490 L352 472 L374 494 L380 466 L406 486 L400 450 L420 456 C384 336 346 264 304 252 Z', c,
+        { shadow: 'M300 244 C340 290 380 380 400 500 L440 500 L440 244 Z',
+          inner: part('M196 300 C176 350 158 420 150 482 L190 500 L200 300 Z M316 300 C336 350 354 420 362 482 L322 500 L312 300 Z', lin, { w: 0 })
+            + line('M170 320 C146 370 128 420 118 462 M342 320 C366 370 384 420 394 462', 1.8, T) + line('M158 372 C146 404 138 436 134 462 M354 372 C366 404 374 436 378 462', 1.4, T) });
+  }
+  /* zavita vezena vitica */
+  const vitica = (x, y, k, f, c, w = 2.2) => `<path transform="translate(${x} ${y}) scale(${k * f} ${k})" d="M0 18 C-12 12 -14 -4 -2 -8 C8 -11 13 0 5 4 C0 6 -3 1 1 -1 M0 18 C10 16 18 10 20 0 M-8 10 C-16 10 -20 4 -20 -2" fill="none" stroke="${c}" stroke-width="${w / k}" stroke-linecap="round"/>`;
   /* obutev pod robom halje */
   function obutev(F, c, T) {
     if (F) return part('M212 472 L252 474 L252 490 Q230 498 206 492 Q184 490 184 472 Q190 484 208 482 Z', c, { w: 3.5 }) + line('M212 488 Q228 492 244 486', 2.5, T)
@@ -290,6 +303,10 @@
       const y = x => { const t = (x - g.L[0]) / (g.R[0] - g.L[0]); return g.L[1] + g.sag * Math.sin(Math.PI * t) - 24; };
       let d = `M${P2(xs[0], y(xs[0]))}`; xs.slice(1).forEach((x, i) => { const m = (x + xs[i]) / 2; d += ` Q${P2(m, y(m) + (i % 2 ? 9 : -9))} ${P2(x, y(x))}`; });
       return line(d, 5) + line(d, 2.8, h.vez || h.T) + xs.slice(0, -1).map((x, i) => M.list((x + xs[i + 1]) / 2, y((x + xs[i + 1]) / 2) + (i % 2 ? 9 : -9) - 9 * (i % 2 ? -1 : 1), 17, h.vez || h.T, i)).join(''); }
+    if (h.rob === 'vitice') {   // srebrne gube in vitice nad robom (temni gozd)
+      const D = F ? 1 : 0, c = h.vez;
+      return line(F ? 'M190 372 Q172 420 164 462 M322 372 Q340 420 348 462' : 'M206 372 L190 462 M306 372 L322 462', 1.6, h.guba) + line(F ? 'M206 388 Q196 430 194 470 M306 388 Q316 430 318 470' : 'M217 392 L208 470 M295 392 L304 470', 1.3, h.guba)
+        + vitica(D ? 184 : 196, 448, .8, 1, c) + vitica(D ? 328 : 316, 448, .8, -1, c); }
     if (h.rob === 'zaplata') return F ? '' : '';
     return '';
   }
@@ -358,6 +375,12 @@
       C: '#2e2540', DK: '#1a1426', U: '#4a3e66', T: '#c9d0e0', vez: '#aeb8d8', G: '#b48cff', kovina: '#dfe6ee', meglica: '#8a7eb8',
       kapuca: '#1a1426', kapucaIn: '#0c0912', vzorec: ['znak', 'znak'], rob: 'meglica', hem: 'oblaki', visi: true, podloga: '#4a3e66',
       ovratnik: ['roga', '#1a1426', '#4a3e66'], pas: 'veriga', obesek: 'dragulj', zaponka: 'luna', obutev: '#1a1426' },
+    'h-temna': { ime: 'Halja temnega gozda', acc: 'Haljo temnega gozda', cena: 500, red: 'epski',
+      opis: 'Črna kot gozd opolnoči, z nazobčanim plaščem, srebrnimi lunami in modrim kristalom, ki se zasveti ob vsakem uroku.',
+      C: '#24242d', DK: '#121218', U: '#3d3f4d', T: '#aeb5c6', vez: '#dfe5f2', guba: '#6d7385', G: '#58c8ff', kovina: '#d5dbe8', ogr: '#15151c',
+      plascZob: ['#17171e', '#30364e', '#6d7385'], ovratnik: ['roga', '#17171e', '#30364e'], vzorec: ['luna', 'luna', 'zvezda', 'zvezda', 'zvezda', 'zvezda'], mesta: 'temna',
+      ogrinjalo: 'konice', zaponka: 'luna', spredaj: 'razporek', trak: '#3a8fd8', pas: 'usnje', usnje: '#3a3c49', znak: 'zvezda', visi: true, podloga: '#30364e',
+      rob: 'vitice', hem: 'konice', tanek: true, obutev: '#15151c' },
     'h-feniks': { ime: 'Feniksova halja', acc: 'Feniksovo haljo', red: 'nagrada', nagrada: 'pog',
       opis: 'Nagrada za pogum: kot feniks, ki vedno znova vzleti. Plameni ob robu in zlata peresa.',
       C: '#e0572a', DK: '#a8321a', U: '#ffc24a', T: '#ffd25a', vez: '#ffd25a', G: '#ff6a3a', kovina: '#ffd25a', ogr: '#a8321a',
@@ -375,6 +398,7 @@
     const F = isF(), g = GEO[F ? 'f' : 'm'];
     const C = h.C;
     let s = '';
+    if (h.plascZob) s += plascZob(...h.plascZob);
     if (h.plasc) s += plasc(h.plasc[0], h.plasc[1]);
     if (h.ovratnik) s += ovratnik(h.ovratnik[0], h.ovratnik[1], h.ovratnik[2], h.T);
     if (h.kapuca) s += kapuca(h.kapuca, h.kapucaIn || shade(h.kapuca));
@@ -385,12 +409,58 @@
       + (h.zaplata ? `<rect x="${F ? 300 : 286}" y="420" width="26" height="22" rx="3" transform="rotate(-8 ${F ? 313 : 299} 431)" fill="${h.U}" stroke="${OL}" stroke-width="2.5"/><rect x="${F ? 303 : 289}" y="423" width="20" height="16" rx="2" transform="rotate(-8 ${F ? 313 : 299} 431)" fill="none" stroke="${shade(h.U)}" stroke-width="1.6" stroke-dasharray="3 3"/>` : '') });
     s += robova(h, F);
     // obroba ob robu halje
-    if (h.T && h.spredaj !== 'odprto') { const b = hemLR(hemPts(h.hem || (F ? 'val' : 'ravno'), g, 7)); s += line(b, 13) + line(b, 8, h.T) + line(b.replace(/(\d+\.\d) (\d+\.\d)/g, (m, x, y) => `${x} ${(+y + 1).toFixed(1)}`), 1.8, shade(h.T)); }
+    if (h.T && h.spredaj !== 'odprto') { const b = hemLR(hemPts(h.hem || (F ? 'val' : 'ravno'), g, 7)); s += h.tanek ? line(b, 6) + line(b, 2.8, h.T) : line(b, 13) + line(b, 8, h.T) + line(b.replace(/(\d+\.\d) (\d+\.\d)/g, (m, x, y) => `${x} ${(+y + 1).toFixed(1)}`), 1.8, shade(h.T)); }
     else if (h.krzno) s += fluffBand(hemPts('ravno', g, 6).pts.length > 2 ? hemPts('ravno', g, 6).pts : Array.from({ length: 9 }, (_, i) => { const x = g.L[0] + (g.R[0] - g.L[0]) * i / 8, t = i / 8; return [x, g.L[1] + g.sag * Math.sin(Math.PI * t) - 6]; }), 12, h.krzno);
     if (F) s += pas(h, F) + rokavi(h, F); else s += rokavi(h, F) + pas(h, F);
     s += ogrinjalo(h) + zaponka(h);
     return s;
   }
 
-  window.Halje = { HALJE, draw };
+  /* Klobuk temnega gozda (k halji h-temna): visok, zguban, konica pade v levo; valovit krajec, srebrn trak z luno. */
+  function klobukTemni() {
+    const C = '#24242d', D = '#15151c', S1 = '#aeb5c6', S2 = '#dfe5f2', G = '#58c8ff', g = '#6d7385';
+    return part('M88 126 C92 104 146 100 180 104 L332 104 C368 98 420 100 424 122 C424 138 396 136 374 138 C340 150 300 144 256 147 C212 144 172 152 140 139 C116 144 86 142 88 126 Z', D,
+        { w: 5, hi: 'M100 122 C110 112 134 109 156 110 L152 114 C130 114 114 118 104 126 Z' })
+      + line('M98 130 C118 138 138 132 150 135 C190 145 220 139 256 141 C292 139 326 144 366 133 C388 133 408 133 415 126', 2, S1)
+      + part('M148 118 C162 96 182 82 194 66 C190 54 178 48 164 49 C150 50 140 58 128 72 C126 48 150 32 184 27 C230 19 276 24 304 48 C330 70 348 94 364 118 Z', C,
+        { shadow: 'M272 8 C314 50 334 86 344 122 L400 122 L400 8 Z', hi: 'M206 38 C226 32 248 32 264 38 L258 43 C240 38 224 39 210 44 Z',
+          inner: line('M194 66 C212 63 226 57 234 48 M194 66 C212 73 230 72 244 65 M176 48 C188 46 198 41 203 34', 2, g) + line('M308 54 C298 68 298 84 308 98 M288 40 C280 50 278 58 280 66', 2, g)
+            + M.luna(262, 74, 25, S2) + M.zvezda(222, 86, 11, S2) + M.zvezda(312, 80, 9, S2) + vitica(334, 92, .5, -1, S1) + vitica(186, 90, .5, 1, S1) })
+      + part('M156 97 Q256 116 354 97 L359 117 Q256 137 151 117 Z', '#3a3c49', { w: 4 })
+      + line('M160 102 Q256 121 351 102', 1.8, S1) + line('M156 113 Q256 132 354 113', 1.8, S1)
+      + [184, 212, 300, 328].map(x => { const y = 116 - ((x - 256) / 100) ** 2 * 9; return `<path d="M${x} ${y - 5.5} L${x + 4} ${y} L${x} ${y + 5.5} L${x - 4} ${y} Z" fill="${S2}"/>`; }).join('')
+      + `<circle cx="256" cy="117" r="14" fill="${S1}" stroke="${OL}" stroke-width="3"/><circle class="gp" cx="256" cy="117" r="17" fill="${G}" opacity=".25"/><path d="M256 107 L264 117 L256 127 L248 117 Z" fill="${G}" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M253 116 L256 111 L257 116 Z" fill="#fff" opacity=".85"/>`
+      + `<g class="tw">${sparkle(128, 84, 7, '#bfeaff')}</g><g class="tw" style="animation-delay:.9s">${sparkle(352, 50, 6, '#bfeaff')}</g>`;
+  }
+  /* Palica temnega gozda (Nino, 23. 12. 2026: »naj bo impozantna«): debela zvita korenina, na vrhu rogovje vej, ki objema
+     velik moder kristal. Vse je risano okoli osi x = 326 in skupaj nagnjeno za 13° okoli pesti (gripRot 13), da rogovje ne sega čez obraz. */
+  function palicaTemna() {
+    const W = '#5a5270', S1 = '#aeb5c6', G = '#58c8ff', L = '#bfeaff';
+    const oba = f => f + `<g transform="translate(652 0) scale(-1 1)">${f}</g>`;
+    const obroc = (y, h) => part(`M311 ${y} L341 ${y} L339 ${y + h} L313 ${y + h} Z`, S1, { w: 3, shadow: `M328 ${y - 2} L346 ${y - 2} L346 ${y + h + 2} L328 ${y + h + 2} Z` });
+    const runa = (y, d, dl) => `<g class="gp" style="animation-delay:${dl}s"><path transform="translate(326 ${y})" d="${d}" fill="none" stroke="${G}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    const drobec = (x, y, k, dl) => `<g class="plava" style="animation-delay:${dl}s">${part(`M${x} ${y - 11 * k} L${x + 6 * k} ${y} L${x} ${y + 11 * k} L${x - 6 * k} ${y} Z`, G, { w: 2.5, shadow: `M${x} ${y - 14 * k} L${x + 9 * k} ${y - 14 * k} L${x + 9 * k} ${y + 14 * k} L${x} ${y + 14 * k} Z` })}</g>`;
+    return `<g transform="rotate(13 326 374)">`
+      + `<circle class="gp" cx="326" cy="98" r="78" fill="${G}" opacity=".2"/><circle class="gp" cx="326" cy="98" r="50" fill="${G}" opacity=".3" style="animation-delay:.6s"/>`
+      // korenina z grčami in zavitimi gubami
+      + part('M313 176 C318 200 308 214 314 238 C319 262 311 282 315 306 C319 332 313 350 316 374 C319 400 312 420 316 446 L317 478 L335 478 L336 446 C341 424 334 402 337 376 C340 350 334 332 338 306 C342 284 334 264 338 238 C343 214 334 200 340 176 Z', W,
+          { w: 4.5, shadow: 'M328 170 L350 170 L350 482 L328 482 Z',
+            inner: [196, 222, 262, 288, 330, 394, 420].map(y => line(`M308 ${y + 16} C320 ${y + 12} 332 ${y + 4} 346 ${y - 8}`, 2.4, '#2e283c') + line(`M310 ${y + 11} C320 ${y + 8} 326 ${y + 4} 332 ${y}`, 1.4, '#8f86a8')).join('') })
+      + obroc(244, 10) + obroc(434, 11)
+      + part('M315 474 L337 474 L334 486 L326 502 L318 486 Z', S1, { w: 3.5, shadow: 'M327 470 L342 470 L342 504 L327 504 Z' })
+      + runa(212, 'M0 -9 L0 9 M-6 -7 L0 0 L6 -7', 0) + runa(278, 'M-4 -9 L4 -3 L-4 3 L4 9', .7) + runa(312, 'M0 -9 L6 0 L0 9 L-6 0 Z', 1.4) + runa(414, 'M0 9 L0 -9 M-6 7 L0 0 L6 7', 2)
+      // zadnje veje (rogovje)
+      + oba(part('M322 182 C284 172 260 140 268 100 C271 80 264 64 246 50 C272 54 289 74 287 102 C285 130 304 150 332 158 Z', W, { w: 4, clip: true, inner: line('M318 172 C290 160 274 134 278 102 C280 84 274 70 262 60', 1.8, '#8f86a8') })
+          + part('M272 128 C256 122 247 110 243 92 C254 104 264 108 277 109 Z', W, { w: 3.5 }) + part('M279 84 C284 70 283 58 276 44 C292 56 297 72 289 92 Z', W, { w: 3.5 }))
+      // kristal
+      + part('M326 36 L346 66 L342 124 L326 152 L310 124 L306 66 Z', G, { w: 4, shadow: 'M326 30 L352 62 L348 128 L326 156 Z', hi: 'M313 70 L319 60 L319 118 L315 120 Z' })
+      + line('M306 66 L326 80 L346 66 M326 80 L326 150', 2.2, L)
+      // kremplji, ki držijo kristal, in grča pod njim
+      + oba(part('M316 172 C294 154 290 124 303 96 C302 120 312 138 330 150 Z', W, { w: 4 }))
+      + part('M308 158 Q326 146 344 158 Q350 172 340 184 Q326 192 312 184 Q302 172 308 158 Z', W, { w: 4, shadow: 'M328 146 L356 146 L356 194 L328 194 Z', inner: line('M314 166 Q326 158 338 166', 1.8, '#8f86a8') })
+      + `<circle cx="326" cy="172" r="6.5" fill="${L}" stroke="${OL}" stroke-width="2.5"/><circle class="gp" cx="326" cy="172" r="11" fill="${G}" opacity=".35"/>`
+      + drobec(398, 150, .9, 0) + drobec(414, 122, .6, 1.4)
+      + `<g class="tw">${sparkle(326, 24, 9, L)}</g><g class="tw" style="animation-delay:.8s">${sparkle(228, 74, 6, L)}</g><g class="tw" style="animation-delay:1.5s">${sparkle(420, 84, 7, L)}</g></g>`;
+  }
+  window.Halje = { HALJE, draw, klobukTemni, palicaTemna };
 })();
