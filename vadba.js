@@ -1,26 +1,26 @@
 /* Arena: nov videz vadbe poštevanke (Nino, 22. 12. 2026: »this type of play is outdated … more modern and slicker«; izbral je smer Arena).
-   PRIVZETO IZKLOPLJENO: samodejno jo vidi samo Ninov preizkusni račun pik5 (Nino, 22. 12. 2026), sicer z ?vadba=1 na koncu
-   naslova (velja do zaprtja zavihka); ?vadba=0 jo izklopi, tudi pri pik5. Ni vezano na album_testers (8. korak SQL ga ugasne).
+   ZA VSE OD 4. 1. 2027 (OD_ZA_VSE, skupaj s sezono čarovnikov; Nino, 23. 12. 2026: »Yes, same day«). Prej jo samodejno vidi samo
+   Ninov preizkusni račun pik5. ?vadba=1 na koncu naslova jo vklopi (do zaprtja zavihka), ?vadba=0 izklopi.
    Ta datoteka je samo preobleka. Računi, časi, beleženje odgovorov, seja in cekini ostanejo v script.js: tu ovijemo
    njegove funkcije (kot album.js), obstoječe elemente #quizArea in #keypadArea le premaknemo in preoblečemo.
    Velja samo za kviz in tipkovnico pri poštevanki (body.arena); Do 20, Tekmovanje in Bitka ostanejo, kot so.
    Barve: zmagovalna hiša (html.hz-…, bitka-his.js), sicer vijolična; zima po html.zima. Nove medalje: medalje.js.
    Brez utripanja in bliska; pri prefers-reduced-motion ni gibanja. */
 (function () {
-  const VIDI = ['pik5'];
-  const preizkus = () => !!profile && !teacherSession && VIDI.includes(String(profile.username).toLowerCase());
+  const VIDI = ['pik5'], OD_ZA_VSE = Date.parse('2027-01-04T00:00:00+01:00');
+  const naj = () => Date.now() >= OD_ZA_VSE || (!!profile && !teacherSession && VIDI.includes(String(profile.username).toLowerCase()));
   let izbira = null;    // '1' = vklopljeno, '0' = izklopljeno, null = odloča račun
   try {
     const q = new URLSearchParams(location.search).get('vadba');
     if (q === '1' || q === '0') sessionStorage.setItem('brihta_vadba', q);
     izbira = sessionStorage.getItem('brihta_vadba');
   } catch (e) { const m = /[?&]vadba=([01])\b/.exec(location.search); izbira = m && m[1]; }
-  const vklop = izbira ? izbira === '1' : preizkus();
-  /* Prijava ali odjava pik5: stran se enkrat naloži znova (sekundo pozneje, da se statistika prej shrani). */
+  const vklop = izbira ? izbira === '1' : naj();
+  /* Pred 4. 1. ob prijavi ali odjavi pik5: stran se enkrat naloži znova (sekundo pozneje, da se statistika prej shrani). */
   if (!izbira) {
     const origSave = window.saveProfile; let caka = 0;
     window.saveProfile = function () { const r = origSave.apply(this, arguments);
-      clearTimeout(caka); if (preizkus() !== vklop) caka = setTimeout(() => { if (preizkus() !== vklop) location.reload(); }, 1000); return r; };
+      clearTimeout(caka); if (naj() !== vklop) caka = setTimeout(() => { if (naj() !== vklop) location.reload(); }, 1000); return r; };
   }
   if (!vklop || !window.Medalje) return;
 
