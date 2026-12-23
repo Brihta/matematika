@@ -22,10 +22,10 @@ na vse te strani, zato bodi previden.
   Kroj halje sledi obliki lika iz »Moj videz« (Nino, 10. 12. 2026: »halja je malo dekliška«): Čarovnik nosi možato
   `mageRobe` (pas z zaponko, trak spredaj), Čarovnica `wizRobe`; vse tri halje (navadna, nočna, ledena) gredo skozi
   `robeFor`, ki bere `DRAW_LOOK` (nastavi ga `hero`). Ogled obeh: `gamifikacija/ogled-halje.html` (`?big=medvedi,0` = ena velika).
-  **Spodnji del Čarovnikovih halj** (Nino, 23. 12. 2026: »it goes to the floor and then to the sides; ours look like a dress«):
-  vse halje z obliko `m` padejo do tal in se razlijejo v stran v dva koničasta kraka (`GEO.m` in `hemPts` v `halje.js`, privzete halje
-  prek `Halje.TLA`), rob je raven ob tleh, čevljev ni videti, plašči imajo svoj kroj (`plascM`, `plascZob`, `plascVal`). Brez valčkov in
-  zobcev; `hem` v seznamu HALJE velja samo še za Čarovnico (`GEO.f`, nespremenjena). Izrez kartice je širši (`haljaCrop`).
+  **Kroj Čarovnikovih halj** (Nino, 23. 12. 2026: »change the mens robe to this height with boots showing«): vse halje z obliko `m`
+  segajo do sredine meč, spodaj so visoki usnjeni škornji s privihano konico. Plasti (`MOZ` in `telesceM` v `halje.js`, privzete halje
+  prek `Halje.MOZ`): plašč, škornji, spodnja obleka, raven odpet plašček s koničastima vogaloma. NE do tal, NE razširjeno krilo in NE
+  valovit rob: obojega je Nino zavrnil (»looks like a woman's dress«). `hem` v seznamu HALJE velja samo za Čarovnico (nespremenjena).
   Ko spremeniš `halje.js` ali `svetovi.js`, povečaj `?v=` pri obeh v `lik.html` (sicer brskalnik do 10 minut meša staro in novo).
   Reža `metla` (od 13. 12. 2026 lik metlo DRŽI pokonci v levi roki, šop ob tleh; Nino: »na tleh izgleda smešno«. Desna roka ostane za palico. Lik zaradi metle ne lebdi; na kartici trgovine je metla sama): `items.slot` jo dovoli od koraka
   **Sestavi svojo palico** (od 13. 12. 2026, Nino): risbe in cene delov v `palice.js` (ročaj, vrh, barva vrha, okras;
