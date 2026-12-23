@@ -38,7 +38,7 @@
     les: { ime: 'Hrastov ročaj', acc: 'Hrastov ročaj', cena: 0, draw: () => shaft('#8a5a3b', { inner: [[226, 6], [262, 5], [318, 7], [410, 6], [450, 5]].map(([y, w]) => line(`M${X - w / 2} ${y} Q${X} ${y + 4} ${X + w / 2} ${y + 1}`, 2, '#6b4425')).join('') }) + konica('#6b4425') },
     zvit: { ime: 'Zvit ročaj', acc: 'Zvit ročaj', cena: 60, draw: () => {
       const L = [], R = [];
-      for (let y = T; y <= B; y += 12) { const k = Math.sin((y - T) / 22) * 3.5; L.push(`${(X - 7 + k).toFixed(1)} ${y}`); R.unshift(`${(X + 7 + k).toFixed(1)} ${y}`); }
+      for (let y = T; y <= B; y += 12) { const k = Math.sin((y - T) / 300 * 4 * Math.PI) * 3.5; L.push(`${(X - 7 + k).toFixed(1)} ${y}`); R.unshift(`${(X + 7 + k).toFixed(1)} ${y}`); }
       const d = `M${L.join(' L')} L${R.join(' L')} Z`;
       return part(d, '#7a4a2c', { w: 4, shadow: `M${X + 2} ${T - 4} L${X + 14} ${T - 4} L${X + 14} ${B + 4} L${X + 2} ${B + 4} Z`,
         inner: `<path d="M${X - 8} ${T + 20} ${Array.from({ length: 11 }, (_, i) => `Q${X + 10} ${T + 34 + i * 26} ${X - 8} ${T + 46 + i * 26}`).join(' ')}" fill="none" stroke="#5a341c" stroke-width="2.5"/>` })
@@ -103,9 +103,9 @@
     pero: { ime: 'Sovje pero', acc: 'Sovje pero', cena: 140, draw: c => {
       const Y = 112;
       return halo(Y + 6, 46, c, .16)
-        + part(`M${X} ${T - 12} C${X - 30} ${Y + 40} ${X - 30} ${Y - 30} ${X + 6} ${Y - 62} C${X + 30} ${Y - 30} ${X + 24} ${Y + 40} ${X} ${T - 12} Z`, c,
+        + part(`M${X} ${T - 12} C${X - 30} ${Y + 40} ${X - 30} ${Y - 30} ${X} ${Y - 62} C${X + 30} ${Y - 30} ${X + 30} ${Y + 40} ${X} ${T - 12} Z`, c,
             { w: 4, shadow: `M${X + 4} ${Y - 70} L${X + 36} ${Y - 70} L${X + 36} ${T} L${X + 4} ${T} Z`,
-              inner: line(`M${X} ${T - 12} Q${X - 2} ${Y} ${X + 6} ${Y - 60}`, 3, shade(c))
+              inner: line(`M${X} ${T - 12} L${X} ${Y - 60}`, 3, shade(c))
                 + [0, 1, 2, 3, 4, 5].map(i => line(`M${X - 1} ${Y + 44 - i * 18} L${X - 16} ${Y + 34 - i * 18} M${X + 1} ${Y + 42 - i * 18} L${X + 14} ${Y + 30 - i * 18}`, 2, shade(c))).join('') })
         + line(`M${X - 9} ${T - 14} L${X + 9} ${T - 20} M${X - 9} ${T - 6} L${X + 9} ${T - 12}`, 3.5, '#8a5a3b')
         + ovratnica('#8a5a3b');

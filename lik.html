@@ -1035,15 +1035,15 @@ function wizHat(P, o = {}) {
 }
 /* Čarobna palica: zvita lesena palica, na vrhu dve veji objemata svetel kristal. */
 function wizStaff(wood, crystal, glow) {
-  const shaft = 'M322 478 C316 444 334 414 326 382 C318 350 340 320 334 290 C328 258 350 228 344 198 C340 176 352 162 356 150';
-  return `<circle class="gp" cx="360" cy="104" r="50" fill="${glow}" opacity=".22"/><circle class="gp" cx="360" cy="104" r="30" fill="${glow}" opacity=".3" style="animation-delay:.5s"/>`
-    + line(shaft, 22) + line(shaft, 14, wood)
-    + line('M330 456 C340 432 318 418 330 396 M332 344 C344 322 324 306 338 284 M340 236 C352 214 334 198 348 178', 3, shade(wood))
-    + line('M356 152 C340 140 336 118 346 100', 8) + line('M356 152 C340 140 336 118 346 100', 4, wood)
-    + line('M356 152 C374 140 380 120 372 98', 8) + line('M356 152 C374 140 380 120 372 98', 4, wood)
-    + part('M360 58 L376 78 L374 124 L360 138 L346 124 L344 78 Z', crystal, { shadow: 'M360 58 L380 78 L378 126 L360 140 Z', hi: 'M352 80 L358 72 L356 118 L350 116 Z', w: 4 })
-    + line('M344 78 L360 92 L376 78 M360 92 L360 138', 2, shade(crystal))
-    + `<g class="tw">${sparkle(398, 70, 8, '#d8fbff')}</g><g class="tw" style="animation-delay:.8s">${sparkle(326, 66, 6, '#d8fbff')}</g><g class="tw" style="animation-delay:1.5s">${sparkle(394, 132, 5, '#d8fbff')}</g>`;
+  const shaft = 'M322 478 C316 444 334 414 326 382 C318 350 340 320 334 290 C328 258 350 228 345 198 C342 178 354.3 164 356 152';
+  // vrh (veji, kristal, sij) je risan okoli osi x = 0 in postavljen na konec palice z istim nagibom (8°)
+  return line(shaft, 22) + line(shaft, 14, wood)
+    + line('M330 456 C340 432 318 418 330 396 M332 344 C344 322 324 306 338 284 M340 236 C352 214 336 198 349 178', 3, shade(wood))
+    + `<g transform="translate(356 152) rotate(8)"><circle class="gp" cx="0" cy="-48" r="50" fill="${glow}" opacity=".22"/><circle class="gp" cx="0" cy="-48" r="30" fill="${glow}" opacity=".3" style="animation-delay:.5s"/>`
+    + [-1, 1].map(f => { const d = `M0 0 C${f * 18} -11 ${f * 23} -33 ${f * 14} -53`; return line(d, 8) + line(d, 4, wood); }).join('')
+    + part('M0 -95 L16 -75 L14 -29 L0 -15 L-14 -29 L-16 -75 Z', crystal, { shadow: 'M0 -95 L20 -75 L18 -27 L0 -13 Z', hi: 'M-8 -73 L-2 -81 L-4 -35 L-10 -37 Z', w: 4 })
+    + line('M-16 -75 L0 -61 L16 -75 M0 -61 L0 -15', 2, shade(crystal))
+    + `<g class="tw">${sparkle(38, -82, 8, '#d8fbff')}</g><g class="tw" style="animation-delay:.8s">${sparkle(-34, -86, 6, '#d8fbff')}</g><g class="tw" style="animation-delay:1.5s">${sparkle(34, -20, 5, '#d8fbff')}</g></g>`;
 }
 /* Svetilka: kovinska, drži jo za obroček na vrhu; svetla stekla s prečkama. */
 function lantern(metal, light1) {
@@ -1060,10 +1060,11 @@ function lantern(metal, light1) {
 /* ── Čarovnikova trgovina (9. 12. 2026) ── */
 /* Čarobna paličica: kratka temna paličica z zlatim obročkom, na konici zvezdica z iskricami. */
 function wand(wood, tip) {
-  return `<circle class="gp" cx="336" cy="236" r="36" fill="${tip}" opacity=".22"/>`
-    + `<g transform="rotate(8 326 374)">` + part('M319 440 L333 440 L330 254 L322 254 Z', wood, { shadow: 'M326 246 L338 246 L338 444 L326 444 Z', w: 4 })
-    + part('M317 404 L335 404 L335 418 L317 418 Z', tip, { w: 3 }) + part('M318 440 L334 440 L333 452 L319 452 Z', tip, { w: 3 }) + `</g>`
-    + star(338, 240, 19, tip, 3) + `<g class="tw">${sparkle(372, 216, 8)}</g><g class="tw" style="animation-delay:.7s">${sparkle(306, 214, 6)}</g><g class="tw" style="animation-delay:1.4s">${sparkle(368, 266, 5)}</g>`;
+  // vse v isti zavrteni skupini: zvezda je vedno točno na osi paličice (x 326) in enako nagnjena
+  return `<g transform="rotate(8 326 374)"><circle class="gp" cx="326" cy="240" r="36" fill="${tip}" opacity=".22"/>`
+    + part('M319 440 L333 440 L330 250 L322 250 Z', wood, { shadow: 'M326 246 L338 246 L338 444 L326 444 Z', w: 4 })
+    + part('M317 404 L335 404 L335 418 L317 418 Z', tip, { w: 3 }) + part('M318 440 L334 440 L333 452 L319 452 Z', tip, { w: 3 })
+    + star(326, 240, 19, tip, 3) + `<g class="tw">${sparkle(357, 212, 8)}</g><g class="tw" style="animation-delay:.7s">${sparkle(291, 218, 6)}</g><g class="tw" style="animation-delay:1.4s">${sparkle(360, 262, 5)}</g></g>`;
 }
 /* Kristalna krogla: leži na dlani, na zlatem podstavku; v krogli se vrti meglica. */
 function crystalBall(glass, mist) {
@@ -1211,9 +1212,9 @@ function stormStaff() {
   const X = 334, Y = 116;
   const bolt = (d, dl) => `<g class="zap" style="animation-delay:${dl}s">${line(d, 7)}${line(d, 3.5, '#fff6a8')}</g>`;
   return `<circle class="gp" cx="${X}" cy="${Y}" r="64" fill="#9fc4ff" opacity=".28"/><circle class="gp" cx="${X}" cy="${Y}" r="38" fill="#c9dcff" opacity=".45" style="animation-delay:.5s"/>`
-    + part(`M${X - 8} 480 L${X + 6} 480 L${X + 5} 156 L${X - 7} 156 Z`, '#4a3f5c', { shadow: `M${X} 150 L${X + 12} 150 L${X + 12} 484 L${X} 484 Z`, hi: `M${X - 6} 170 L${X - 3} 170 L${X - 3} 470 L${X - 6} 470 Z`, w: 4 })
-    + [[300, 9], [228, 8], [418, 10]].map(([y, h]) => part(`M${X - 11} ${y} L${X + 9} ${y} L${X + 9} ${y + h} L${X - 11} ${y + h} Z`, '#cfd6de', { w: 3 })).join('')
-    + part(`M${X - 12} 158 L${X + 10} 158 L${X + 7} 140 L${X - 9} 140 Z`, '#cfd6de', { w: 3.5 })
+    + part(`M${X - 7} 480 L${X + 7} 480 L${X + 6} 156 L${X - 6} 156 Z`, '#4a3f5c', { shadow: `M${X} 150 L${X + 12} 150 L${X + 12} 484 L${X} 484 Z`, hi: `M${X - 5} 170 L${X - 2} 170 L${X - 2} 470 L${X - 5} 470 Z`, w: 4 })
+    + [[300, 9], [228, 8], [418, 10]].map(([y, h]) => part(`M${X - 10} ${y} L${X + 10} ${y} L${X + 10} ${y + h} L${X - 10} ${y + h} Z`, '#cfd6de', { w: 3 })).join('')
+    + part(`M${X - 11} 158 L${X + 11} 158 L${X + 8} 140 L${X - 8} 140 Z`, '#cfd6de', { w: 3.5 })
     + part(`M${X} ${Y - 26} C${X + 16} ${Y - 26} ${X + 27} ${Y - 14} ${X + 27} ${Y} C${X + 27} ${Y + 16} ${X + 15} ${Y + 27} ${X} ${Y + 27} C${X - 15} ${Y + 27} ${X - 27} ${Y + 16} ${X - 27} ${Y} C${X - 27} ${Y - 14} ${X - 16} ${Y - 26} ${X} ${Y - 26} Z`, '#d6e4ff',
         { w: 3.5, shadow: `M${X + 6} ${Y - 30} L${X + 32} ${Y - 30} L${X + 32} ${Y + 32} L${X - 20} ${Y + 32} Z`,
           inner: `<path d="M${X - 18} ${Y + 6} C${X - 8} ${Y - 10} ${X + 6} ${Y + 14} ${X + 18} ${Y - 4} M${X - 12} ${Y - 12} C${X - 2} ${Y - 18} ${X + 8} ${Y - 8} ${X + 14} ${Y - 16}" fill="none" stroke="#7f9cff" stroke-width="4" stroke-linecap="round"/>` + `<path d="M${X - 4} ${Y - 10} L${X + 4} ${Y - 2} L${X - 2} ${Y + 2} L${X + 6} ${Y + 12}" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` })
@@ -1231,10 +1232,10 @@ function phoenixStaff() {
   const X = 332;
   const flame = (k, c) => `<path d="M${X} ${150 - 96 * k} C${X + 10 * k} ${150 - 70 * k} ${X + 40 * k} ${150 - 52 * k} ${X + 34 * k} ${150 - 16 * k} C${X + 30 * k} 150 ${X + 12 * k} 154 ${X} 154 C${X - 12 * k} 154 ${X - 30 * k} 150 ${X - 34 * k} ${150 - 16 * k} C${X - 40 * k} ${150 - 44 * k} ${X - 20 * k} ${150 - 56 * k} ${X - 14 * k} ${150 - 72 * k} C${X - 8 * k} ${150 - 60 * k} ${X - 4 * k} ${150 - 56 * k} ${X - 2 * k} ${150 - 50 * k} C${X} ${150 - 70 * k} ${X - 4 * k} ${150 - 84 * k} ${X} ${150 - 96 * k} Z" fill="${c}" stroke="${OL}" stroke-width="${k > .7 ? 3.5 : 0}" stroke-linejoin="round"/>`;
   return `<circle class="gp" cx="${X}" cy="112" r="70" fill="#ffb070" opacity=".3"/><circle class="gp" cx="${X}" cy="116" r="40" fill="#ffd27a" opacity=".45" style="animation-delay:.6s"/>`
-    + part(`M${X - 8} 480 L${X + 6} 480 L${X + 5} 172 L${X - 7} 172 Z`, '#8a3a24', { shadow: `M${X} 166 L${X + 12} 166 L${X + 12} 484 L${X} 484 Z`, w: 4,
-        inner: `<path d="M${X - 8} 460 ${Array.from({ length: 12 }, (_, i) => `L${X + 6} ${448 - i * 24} L${X - 8} ${436 - i * 24}`).join(' ')}" fill="none" stroke="#e2b544" stroke-width="3"/>` })
+    + part(`M${X - 7} 480 L${X + 7} 480 L${X + 6} 172 L${X - 6} 172 Z`, '#8a3a24', { shadow: `M${X} 166 L${X + 12} 166 L${X + 12} 484 L${X} 484 Z`, w: 4,
+        inner: `<path d="M${X - 7} 460 ${Array.from({ length: 12 }, (_, i) => `L${X + 7} ${448 - i * 24} L${X - 7} ${436 - i * 24}`).join(' ')}" fill="none" stroke="#e2b544" stroke-width="3"/>` })
     + part(`M${X - 30} 150 Q${X} 196 ${X + 30} 150 Z`, '#f4c542', { w: 4, shadow: `M${X} 144 L${X + 36} 144 L${X + 36} 190 L${X} 190 Z` })
-    + part(`M${X - 9} 174 L${X + 8} 174 L${X + 6} 186 L${X - 7} 186 Z`, '#f4c542', { w: 3 })
+    + part(`M${X - 9} 174 L${X + 9} 174 L${X + 7} 186 L${X - 7} 186 Z`, '#f4c542', { w: 3 })
     + `<g class="fl">${flame(1, '#ff6a2a')}${flame(.72, '#ffa53a')}${flame(.44, '#ffe27a')}</g>`
     + line(`M${X + 26} 160 Q${X + 34} 166 ${X + 34} 174`, 2.5)
     + part(`M${X + 34} 170 C${X + 56} 182 ${X + 62} 214 ${X + 54} 240 C${X + 44} 222 ${X + 36} 200 ${X + 32} 176 Z`, '#e0574f',

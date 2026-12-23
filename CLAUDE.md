@@ -42,6 +42,9 @@ na vse te strani, zato bodi previden.
   Lebdeči otoki 360; samo za čarovnika, nežno gibanje (`.plava`, `.iskra`, `.fl`). Cene se MORAJO ujemati z bazo
   (`gamifikacija/zagon-sql/20-carovniski-svetovi.sql`, test `test-svetovi.mjs`). Viteški svetovi (`viteski: true` v `ITEMS`: Bojišče, Zmajeva gora,
   Grad) so čarovniku v 2. sezoni skriti, razen če jih že ima (`skritZdaj`).
+- **Izvoz besedil za lektoriranje** (Nino, 23. 12. 2026): `node --expose-internals gamifikacija/izvoz-besedil.cjs <mapa>` zapiše vsa besedila za učence
+  oštevilčena v eno datoteko .txt; `gamifikacija/besedila-mesta.json` pove, v kateri datoteki in vrstici je katera številka (velja za kodo ob izvozu).
+- **Palice**: konica (zvezda, kristal, krogla) je VEDNO v isti zavrteni skupini in na isti osi kot palica, nikoli posebej (Nino, 23. 12. 2026: »it looks sloppy«).
 - `pet.js`, `pet-art.js`, `ljubljencek.html`, `supabase_ljubljencek.sql`: ljubljenček (nagrada pri Do 20).
   Čarovniški ljubljenčki 2. sezone (Nino, 19. 12. 2026): Netopirček, Žabica, Podganček, Močeradek (ognjeni močerad s plamenčkom), Samorogica
   poleg starih štirih; vrste sezone odloča `_pet_species`, oprema 2. sezone (klobuček, tiara, plašček, amulet …) ima `pet_shop.season = 2`
