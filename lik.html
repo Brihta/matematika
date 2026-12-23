@@ -666,7 +666,7 @@ function braid(o, x0, y0, x1, y1) {
      + `<rect x="${ex - 11}" y="${ey - 6}" width="22" height="9" rx="4" fill="#e0574f" stroke="${OL}" stroke-width="3"/>`;
   return s;
 }
-/* ── Brade (Nino, 23. 12. 2026: »a whole new category for beards«) ── svoja izbira v meniju Jaz, gredo k vsaki frizuri, barva = barva las.
+/* ── Brade (Nino, 23. 12. 2026: »a whole new category for beards«) ── svoja izbira v meniju Moj videz, gredo k vsaki frizuri, barva = barva las.
    Shranjeno v student_avatar.beard (zagon-sql/22-brade.sql); baza sprejme vsako ime [a-z-], zato NOVA BRADA NE RABI SQL-a.
    Nič shranjeno: Viking ima polno brado (kot vedno), drugi so brez. spodaj = riše se pred šiško. */
 const USTA = 'C328 198 314 210 296 210 C288 222 272 230 256 230 C240 230 224 222 216 210 C198 210 184 198';   // rob brade ob ustih, od desne proti levi
@@ -696,7 +696,7 @@ const BRADE = {
   dolga: { name: 'Dolga brada', draw: o => longBeard(o) }
 };
 /* Brade so novost čarovniške sezone (Nino, 23. 12. 2026): do 4. 1. 2027 jih vidi samo preizkuševalec (pik5, sezona 2 iz baze).
-   Prej ni ne izbire v Jaz ne že shranjene brade na liku (tudi v dvorani); polna brada Vikinga ostane. */
+   Prej ni ne izbire v Moj videz ne že shranjene brade na liku (tudi v dvorani); polna brada Vikinga ostane. */
 const BRADE_OD = '2027-01-04';
 const bradeOdprte = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` >= BRADE_OD || seasonId() === 2; };
 const bradaId = o => BRADE[o.beard] && bradeOdprte() ? o.beard : o.style === 'viking' ? 'polna' : 'brez';
@@ -2298,9 +2298,9 @@ function renderStage() {
 }
 
 function renderTabs() {
-  if (NOVO()) {   // 2. sezona: 5 zavihkov; videz, liki in hiša so pod »Jaz«
+  if (NOVO()) {   // 2. sezona: 5 zavihkov; videz, liki in hiša so pod »Moj videz« (prej »Jaz«)
     const jaz = JAZ.includes(S.view);
-    $('mainTabs').innerHTML = [['album', '📒 Album'], ['trgovina', `${S.active === 'carovnik' ? '🎩' : '🛡️'} Oprema`], ...(AKA() ? [['akademija', '🔮 Akademija']] : []), ['sluzba', '⚔️ Služba'], [jaz ? S.view : (S.jaz || 'videz'), '🙂 Jaz', jaz]]
+    $('mainTabs').innerHTML = [['album', '📒 Album'], ['trgovina', `${S.active === 'carovnik' ? '🎩' : '🛡️'} Oprema`], ...(AKA() ? [['akademija', '🔮 Akademija']] : []), ['sluzba', '⚔️ Služba'], [jaz ? S.view : (S.jaz || 'videz'), '🙂 Moj videz', jaz]]
       .map(([k, n, on]) => `<button class="mt ${on || S.view === k ? 'on' : ''}" data-view="${k}"><span class="mi">${n.split(' ')[0]}</span> <span>${n.split(' ').slice(1).join(' ')}</span></button>`).join('');
     return;
   }
@@ -2371,7 +2371,7 @@ function classReward() {
 
 /* ════ Urejena trgovina in zavihki (2. sezona; Nino, 16. 12. 2026: »veliko stvari je mogoče kupiti, a je precej
    nepregledno; veliko je tudi zavihkov«). Samo v 2. sezoni: do 4. 1. jo vidi le preizkuševalec (pik5), 1. sezona je nespremenjena.
-   - Zavihki: Album · Oprema · Akademija · Služba · Jaz (Jaz = Moj videz, Moji liki, Moja hiša; hiša je tudi v glavi).
+   - Zavihki: Album · Oprema · Akademija · Služba · Moj videz (prej »Jaz«; v njem: Uredi videz, Moji liki, Moja hiša; hiša je tudi v glavi).
    - Oprema po kategorijah (čipi): Oblačila, V rokah, Moja palica, Metle, Svetovi; posebej »Kaj lahko kupim« in »Kupljeno«.
    - 🎯 Cilj: otrok izbere predmet, za katerega varčuje (samo na tej napravi, localStorage); na odru piše, koliko še manjka. ════ */
 const NOVO = () => seasonId() >= 2;
@@ -2588,7 +2588,7 @@ function render() {
   ({ album: renderAlbum, hisa: renderHouse, trgovina: renderShop, sluzba: renderVojska, akademija: renderAkademija, videz: renderLook, liki: renderChars })[S.view]();
   if (NOVO() && JAZ.includes(S.view)) {
     S.jaz = S.view;
-    $('view').insertAdjacentHTML('afterbegin', `<nav class="subnav">${[['videz', '🙂 Moj videz'], ['liki', '⭐ Moji liki'], ...(HC() ? [['hisa', `${HC().e} Moja hiša`]] : [])]
+    $('view').insertAdjacentHTML('afterbegin', `<nav class="subnav">${[['videz', '🎨 Uredi videz'], ['liki', '⭐ Moji liki'], ...(HC() ? [['hisa', `${HC().e} Moja hiša`]] : [])]
       .map(([k, n]) => `<button class="chip ${S.view === k ? 'on' : ''}" data-view="${k}">${n}</button>`).join('')}</nav>`);
   }
   /* Zadnjih 14 dni: pasica nad albumom, kaj prinese naslednja sezona. */

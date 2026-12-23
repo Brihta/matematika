@@ -42,10 +42,10 @@ na vse te strani, zato bodi previden.
   `vitice`, `klobukTemni`, `palicaTemna`), klobuk in palica vpisana v lik.html. Baza `zagon-sql/21-temna-magija.sql`, test `test-temna.mjs`.
 - **Komplet belega gozda** (`h-bela` 500, `klobuk-beli` 220, `palica-bela` 480, svet `s-beli` 320; Nino, 23. 12. 2026: »everything white«): `halje.js` (`plascVal`, `klobukBeli`,
   `palicaBela`) in `svetovi.js` (`beli`). Bela oblačila rišemo s `hladno(...)` (modrikaste sence, sicer so rjavkaste). Baza `zagon-sql/23-beli-gozd.sql`, test `test-beli.mjs`.
-- **Barva brade** (`BARVE_BRADE`, `student_avatar.beard_color`, prazno = kot lasje): vrstica »Barva brade« v Jaz, ko lik ima brado; do 4. 1. 2027 skrita kot brade. Baza: isti 23. korak.
-- **Brade** (`BRADE` v lik.html; Nino, 23. 12. 2026: »a whole new category for beards«): svoja izbira v Jaz, k vsaki frizuri, barva = barva las. Shranjeno v
+- **Barva brade** (`BARVE_BRADE`, `student_avatar.beard_color`, prazno = kot lasje): vrstica »Barva brade« v Moj videz, ko lik ima brado; do 4. 1. 2027 skrita kot brade. Baza: isti 23. korak.
+- **Brade** (`BRADE` v lik.html; Nino, 23. 12. 2026: »a whole new category for beards«): svoja izbira v Moj videz, k vsaki frizuri, barva = barva las. Shranjeno v
   `student_avatar.beard` (prazno = privzeto: Viking polna, drugi brez). Nova brada ne rabi SQL-a. Do 4. 1. 2027 skrite (`bradeOdprte`), vidi jih samo pik5.
-  **Vsaka novost čarovniške sezone mora biti do začetka sezone skrita učencem** (Nino, 23. 12. 2026), tudi v meniju Jaz, ne le v trgovini. Baza: `zagon-sql/22-brade.sql` (test `test-brade.mjs`);
+  **Vsaka novost čarovniške sezone mora biti do začetka sezone skrita učencem** (Nino, 23. 12. 2026), tudi v meniju Moj videz, ne le v trgovini. Baza: `zagon-sql/22-brade.sql` (test `test-brade.mjs`);
   po ponovnem zagonu `supabase_album.sql` ali `supabase_dvorana.sql` je treba 22 zagnati še enkrat.
 - `svetovi.js`: **čarovniški svetovi za nakup** (Nino, 23. 12. 2026: »fun and enjoyable«): Gobji gozd 140, Kuhinja napojev 200, Leteča knjižnica 280,
   Lebdeči otoki 360; samo za čarovnika, nežno gibanje (`.plava`, `.iskra`, `.fl`). Cene se MORAJO ujemati z bazo
@@ -97,7 +97,7 @@ na vse te strani, zato bodi previden.
   bliska, `prefers-reduced-motion` ugasne vse animacije. Takih učinkov ne dodajaj, tudi drugje na Brihti ne.
 - **Urejena Oprema in zavihki 2. sezone** (lik.html `renderShop2`, `NOVO()`; Nino, 16. 12. 2026: »veliko stvari, precej nepregledno,
   veliko zavihkov«). Samo ko je `seasonId() >= 2` (do 4. 1. le pik5), 1. sezona ostane stara (`renderShop`). Zavihki: Album · Oprema ·
-  Akademija · Služba · Jaz (Jaz = Moj videz, Moji liki, Moja hiša; hiša je tudi povezava v glavi). Oprema po kategorijah (`CATS`: Oblačila,
+  Akademija · Služba · Moj videz (prej »Jaz«, Nino 23. 12. 2026; v njem: Uredi videz, Moji liki, Moja hiša; hiša je tudi povezava v glavi). Oprema po kategorijah (`CATS`: Oblačila,
   V rokah, Moja palica, Metle, Svetovi) + »Lahko kupim« in »Moje«; izbrana kategorija v localStorage `brihta_trg_kat`.
   🎯 Cilj varčevanja (`brihta_cilj_<id>`, samo na napravi): na odru piše, koliko še manjka.
 - »Kaj je novega v sezoni čarovnikov« (lik.html `novostiOnce`, 17. 12. 2026): enkrat na sezono (localStorage `brihta_novosti_<sezona>_<id>`),
