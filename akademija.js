@@ -9,7 +9,7 @@
    Vse odloča baza (gamifikacija/zagon-sql/13 in 19-akademija-zvezdice.sql, test test-akademija-zvezdice.mjs):
    akademija_stanje, akademija_zacni (števila), akademija_oddaj (čas, zvezdice, cekini, največ 10 plačanih urokov na dan),
    akademija_nosi, akademija_luci. Podatki stopenj pridejo iz baze (state.stopnje).
-   Odprta je v sezoni čarovnikov (preizkuševalec s predogledom že prej).
+   Odprta je v sezoni čarovnikov (od 4. 1. 2027 sama od sebe), pik5 vedno.
    Ploščica na začetnem zaslonu + zavihek 🔮 Akademija v Moj lik (lik.html). */
 (function () {
   const $ = id => document.getElementById(id);

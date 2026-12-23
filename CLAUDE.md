@@ -69,7 +69,7 @@ na vse te strani, zato bodi previden.
   učenec lahko nosi nižjo. Ni naprodaj. Riše jo `hero` iz `__luc` (oder, vadba, Arena, dvorana), v bitki značka ob imenu (`Akademija.znacka`), pik5 je drugim skrit.
   Cekini 3–7, največ 10 plačanih urokov na dan (`coin_ledger.reason = 'akademija'`). Vse odloča baza: `gamifikacija/zagon-sql/13` in
   `19-akademija-zvezdice.sql` (podatki stopenj pridejo iz `akademija_stanje`; testa `test-akademija.mjs`, `test-akademija-zvezdice.mjs`). Brez 19. koraka je akademija skrita.
-  Odprta v sezoni čarovnikov. Široka ploščica na začetnem zaslonu + zavihek 🔮 Akademija v Moj lik (`renderAkademija`).
+  Odprta v sezoni čarovnikov (od 4. 1. 2027 sama od sebe), pik5 vedno (`_akad_season`). Široka ploščica na začetnem zaslonu + zavihek 🔮 Akademija v Moj lik (`renderAkademija`).
   Zvok in tempo (Nino, 13. 12. 2026, po ogledu izvirnika Superclever »Daily Math Challenge« = Flash Anzan): števila čez cel zaslon
   (`min(62vmin, 26rem)`), odštevanje 3-2-1, živahna glasba v taktu (4 dobe na število, Am–F–C–G), zvonček ob vsakem številu (višji
   z vsakim, − nižji), tiktakanje med vpisom, bobni in razkritje rezultata, zvoki za uspeh/napako/novo stopnjo, niz 🔥. Vse izvirno,
