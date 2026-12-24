@@ -48,7 +48,8 @@ na vse te strani, zato bodi previden.
   (`gamifikacija/zagon-sql/17-nove-halje.sql`, test `test-halje.mjs`). Ogled: `gamifikacija/ogled-novih-halj.html` (`?big=h-merlin`).
 - **Kratke paličice** (`palcka-hrast` 90, `-vrba` 120, `-trn` 180, `-zmaj` 240, `-morje` 240, `-zvezda` 320; Nino, 23. 12. 2026: »little wands … not big sticks for walking«): `palice.js` (`PALCKE`, `palcka`),
   drži jih DVIGNJENA pest ob strani v višini prsi (`pose: 'dvig'`, `POSES.dvig` v lik.html; rokav halje riše `Halje.rokavDvig`). Nino, 23. 12. 2026: ob boku je bilo videti neprimerno,
-  zato kratka paličica NIKOLI ni ob boku; velja tudi za `palicica` in `kresnica`. Oblika roke in pesti (`pestDvig`) je prerisana po Ninovi sliki. Izvirne risbe, ne filmske. Baza `zagon-sql/26-palicice.sql`, test `test-palicice.mjs`.
+  zato kratka paličica NIKOLI ni ob boku; velja tudi za `palicica` in `kresnica`. Oblika roke in pesti (`pestDvig`) je prerisana po Ninovi sliki.
+  Spodnji konec paličice je PRED rokavom. Prosta roka v halji: `dlanHalja` (dlan pride iz SREDINE konca rokava, manšeta jo zgoraj prekrije, nikoli čez rokav ob boku; Nino, 24. 12. 2026). Izvirne risbe, ne filmske. Baza `zagon-sql/26-palicice.sql`, test `test-palicice.mjs`.
 - **Halja, klobuk in palica temnega gozda** (`h-temna` 500, `klobuk-temni` 220, `palica-temna` 480; Nino, 23. 12. 2026: »dark, more for boys«): risbi v `halje.js` (`plascZob`, rob
   `vitice`, `klobukTemni`, `palicaTemna`), klobuk in palica vpisana v lik.html. Baza `zagon-sql/21-temna-magija.sql`, test `test-temna.mjs`.
 - **Halja Rdečega panterja** (`h-panter` 480; ime je Ninovo, 23. 12. 2026): bojevniški kroj za `m` s hlačami (`hlace`) namesto spodnje obleke, brezrokavnik (`brezrokavnik`), svetli

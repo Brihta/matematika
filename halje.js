@@ -205,8 +205,8 @@
     return '';
   }
   /* Dvignjena desna roka za kratke paličice (Nino, 23. 12. 2026; oblika prerisana po njegovi sliki): kratka nadlaket navzdol,
-     jasen pregib v komolcu, podlaket poševno navzgor, manšeta z gumbom. Pest in paličica: lik.html (POSES.dvig, pestDvig).
-     C blago, LIN podloga, T obroba. Rob manšete (DVIG_ROB) je tudi meja, za katero izgine spodnji konec paličice. */
+     jasen pregib v komolcu, podlaket poševno navzgor. Pest in paličica: lik.html (POSES.dvig, pestDvig).
+     C blago, LIN podloga, T obroba. Spodnji konec paličice je PRED rokavom (Nino, 24. 12. 2026). */
   const dvig = () => typeof DRAW_DVIG !== 'undefined' && DRAW_DVIG;
   const DVIG_ROB = 'M377 278 Q390 300 420 307';
   function rokavDvig(C, LIN, T, krzno, F) {
@@ -218,9 +218,9 @@
       + `<path d="M326 268 L353 311 L350 314 C342 302 332 286 326 268 Z M377 290 L363 319 L360 317 C364 306 370 297 377 290 Z" fill="${light(C)}" opacity=".75"/></g>`
       + line(zun, 5) + `<path d="M357 307 L352.5 317 Q352 325 355 331 Q357.5 324 357.5 316 Z M318 300 Q314 316 314.5 332 L319 333 Q321 316 318 300 Z" fill="${OL}"/>`;
     if (krzno) return s + fluffBand([[375, 284], [383, 294], [393, 302], [405, 308], [417, 311]], 12, krzno);
-    const cid = 'c' + (++uid), w = F ? 8 : 4.5, r = 7.5;   // Čarovnica ima širšo obrobo
+    const cid = 'c' + (++uid), w = F ? 8 : 4.5;   // Čarovnica ima širšo obrobo
     s += `<clipPath id="${cid}"><path d="${d}"/></clipPath><g clip-path="url(#${cid})"><g transform="translate(${F ? '-3 6' : '-2.4 4.6'})">` + line('M371 268 Q390 302 428 308', w + 3.5, S2) + line('M371 268 Q390 302 428 308', w, T || light(C)) + '</g></g>' + line(zun, 5) + line(DVIG_ROB, 4);
-    return s + `<circle cx="385" cy="${F ? 318 : 315}" r="${r + 1.5}" fill="${T || light(C)}" stroke="${OL}" stroke-width="3.4"/><circle cx="${385 + 1}" cy="${(F ? 318 : 315) + 1}" r="${r - 1.5}" fill="${shade(T || light(C))}"/><circle cx="384" cy="${F ? 317 : 314}" r="${r - 2.6}" fill="${light(T || light(C))}"/>`;
+    return s;
   }
   /* rokavi: zvonasti (Čarovnica) ali ravni (Čarovnik); visi = dolg koničast del, ki visi s komolca */
   function rokavi(h, F) {
@@ -301,7 +301,7 @@
       return (h.jermen ? line(J, 17) + line(J, 12, LE) + `<path d="${J}" fill="none" stroke="${light(LE)}" stroke-width="1.6" stroke-dasharray="4 4" transform="translate(-1.5 3)"/>`
             + `<circle cx="256" cy="297" r="19" fill="${Mt}" stroke="${OL}" stroke-width="3.5"/><circle cx="256" cy="297" r="15" fill="${shade(Mt)}"/>` + M[h.jermen](256, 297, 14.5, h.C) : '') + part('M196 326 Q256 338 316 326 L321 352 Q256 364 191 352 Z', LE, { w: 4, shadow: 'M190 345 Q256 357 322 345 L322 368 L190 368 Z',
             inner: `<path d="M197 331 Q256 343 315 331 M193 347 Q256 359 319 347" fill="none" stroke="${light(LE)}" stroke-width="1.6" stroke-dasharray="4 4"/>` })
-        + (h.knjigi ? knjiga(232, 384, 9, h.knjigi[1]) + knjiga(217, 377, -5, h.knjigi[0]) : torbica)
+        + (h.knjigi ? knjiga(247, 385, 9, h.knjigi[1]) + knjiga(231, 378, -5, h.knjigi[0]) : torbica)
         + `<rect x="239" y="327" width="34" height="30" rx="7" fill="${Mt}" stroke="${OL}" stroke-width="3.5"/><rect x="245" y="333" width="22" height="18" rx="4" fill="${light(Mt)}" stroke="${shade(Mt)}" stroke-width="1.5"/>`
         + (h.znak ? M[h.znak](256, 342, 16, shade(Mt)) : '');
     }
@@ -530,7 +530,7 @@
     if (h.plasc) s += plasc(h.plasc[0], h.plasc[1], F);
     if (h.ovratnik) s += ovratnik(h.ovratnik[0], h.ovratnik[1], h.ovratnik[2], h.T);
     if (h.kapuca) s += kapuca(h.kapuca, h.kapucaIn || shade(h.kapuca));
-    if (!F) return s + telesceM(id, h) + rokavi(h, F) + pas(h, F) + ogrinjalo(h) + zaponka(h);
+    if (!F) return s + telesceM(id, h) + pas(h, F) + rokavi(h, F) + ogrinjalo(h) + zaponka(h);
     s += obutev(F, h.obutev || '#5a3a2a', h.T);
     const hm = hemPts(h.hem || (F ? 'val' : 'ravno'), g);
     const body = g.top + hemRL(hm) + ' ' + g.back;

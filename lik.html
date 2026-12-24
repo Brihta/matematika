@@ -440,9 +440,9 @@ html { touch-action: manipulation; }
 <script src="pet-art.js?v=2"></script>
 <script src="grbi.js?v=1"></script>
 <script src="domovi.js?v=1"></script>
-<script src="palice.js?v=3"></script>
+<script src="palice.js?v=4"></script>
 <!-- ?v= povečaj ob vsaki spremembi datoteke, da brskalnik ne zmeša stare risbe z novo stranjo -->
-<script src="halje.js?v=5"></script>
+<script src="halje.js?v=6"></script>
 <script src="svetovi.js?v=2"></script>
 <script src="svetloba.js?v=1"></script>
 <script>
@@ -480,10 +480,10 @@ function grad(stops) {
 }
 
 /* ── telo ── */
-function hand(x, y, skin, flip) {
+function hand(x, y, skin, flip, sen = 6) {   // sen = kje (pod sredino) se začne senca
   const f = flip ? -1 : 1;
   const d = `M${x - 14 * f} ${y - 16} C${x - 25 * f} ${y - 6} ${x - 24 * f} ${y + 14} ${x - 12 * f} ${y + 21} C${x - 2 * f} ${y + 28} ${x + 14 * f} ${y + 24} ${x + 17 * f} ${y + 11} C${x + 19 * f} ${y - 2} ${x + 14 * f} ${y - 15} ${x + 3 * f} ${y - 19} Z`;
-  return part(d, skin, { shadow: `M${x - 30} ${y + 6} L${x + 30} ${y + 6} L${x + 30} ${y + 40} L${x - 30} ${y + 40} Z` }) + line(`M${x + 4 * f} ${y - 8} Q${x + 14 * f} ${y - 4} ${x + 11 * f} ${y + 6}`, 3);
+  return part(d, skin, { shadow: `M${x - 30} ${y + sen} L${x + 30} ${y + sen} L${x + 30} ${y + 40} L${x - 30} ${y + 40} Z` }) + line(`M${x + 4 * f} ${y - 8} Q${x + 14 * f} ${y - 4} ${x + 11 * f} ${y + 6}`, 3);
 }
 /* Roka, ki nekaj drži (narisano 4. 12. 2026 po ChatGPT-jevi zasnovi): ena gladka pest,
    prsti so le izbokline na robu in dve kratki gubi. 'v' = navpičen ročaj (palica, meč,
@@ -527,6 +527,15 @@ function pestDvig(skin) {
   return part('M393 257 C387 250 387.5 239.5 395 239 C399 239 401.5 242 401 246 L398 257 Z', skin, { w: 4.5, shadow: 'M386 249 L402 246 L402 260 L386 260 Z' })
     + part('M397 254.5 C396 247 403 242 410 242 C419 242 425 248 425 256 C425 266 420 278 413 289 Q408 296 402 298 L395.5 294 L400 287 C397.5 281.5 393 279.5 388.5 279 C384.5 275 386 269.5 390 267.5 C388.5 261 392 256.5 397 254.5 Z', skin, { w: 4.8, shadow: 'M394 288.5 Q405 291 416 286 L416 302 L390 302 Z' })
     + line('M397 254.5 Q407 253 415 259.5', 3.2) + line('M390.5 267.5 Q399.5 266.5 407.5 272', 3.2);
+}
+/* Prosta roka v halji (Nino, 24. 12. 2026: »it does not end at the end of the sleeve, but towards his hip«): dlan pride iz
+   konca rokava, na sredini manšete; rob manšete jo zgoraj prekrije. Leva na sliki (desna = zrcalno). f: zvonast rokav Čarovnice. */
+const DLAN_HALJA = { m: [180, 401], f: [178, 404] };
+function dlanHalja(skin, f, desna, krzno) {
+  const id = 'dh' + (++uid), [x, y] = DLAN_HALJA[f ? 'f' : 'm'], k = krzno ? 3 : 1.5;
+  const rob = f ? `M90 ${385 + k} L134 ${385 + k} Q178 ${405 + k} 222 ${385 + k} L270 ${385 + k}` : `M90 ${381 + k} L144 ${387 + k} L217 ${395 + k} L270 ${401 + k}`;
+  const s = `<clipPath id="${id}"><path d="${rob} L270 500 L90 500 Z"/></clipPath><g clip-path="url(#${id})">${hand(x, y, skin, true, 14)}</g>`;
+  return desna ? `<g transform="translate(512 0) scale(-1 1)">${s}</g>` : s;
 }
 function legs(pants, boots) {
   return part('M220 378 L217 446 L249 446 L252 378 Z', pants, { shadow: 'M238 370 L260 370 L260 450 L240 450 Z' })
@@ -1360,9 +1369,8 @@ const POSES = {
     cuff: 'M270 300 L284 302 L284 332 L270 330 Z' },
   /* dvig: kratka paličica (Nino, 23. 12. 2026; roka prerisana po njegovi sliki): komolec pokrčen, pest ob strani v višini
      prsi. hand = kjer os paličice (kot) preseka pest; drzi = predmet, narisan navpično okoli (326 374), se prestavi sem in
-     pomanjša (vel), spodnji konec izgine v rokav (rez). Halje imajo svoj dvignjen rokav (Halje.rokavDvig). */
+     pomanjša (vel); spodnji konec je PRED rokavom (Nino, 24. 12. 2026). Halje imajo svoj dvignjen rokav (Halje.rokavDvig). */
   dvig: { hand: [402, 262], drzi: true, kot: 19, vel: .84,
-    rez: 'M-200 -300 L800 -300 L800 330 L420 307 Q390 300 377 278 L-200 100 Z',
     arm: 'M300 256 C318 259 327 265 333 275 L356 308 L377 278 L420 307 C411 327 402 339 393 348 C384 356 377 360 369 360 C354 360 334 346 318 331 C304 314 297 290 288 272 Z',
     cuff: 'M377 278 Q390 300 420 307 L415 318 Q385 312 370 288 Z' }
 };
@@ -1799,7 +1807,7 @@ const ITEMS = {
   'plasc-zvezde': { slot: 'hrbet', char: 'carovnik', season: 2, name: 'Zvezdni plašč', rarity: 'redek', price: 180, draw: () => wizCape(HP().deep, HP().metal, HP().dk) },
   knjiga:       { slot: 'scit', char: 'carovnik', season: 2, name: 'Knjiga urokov', acc: 'Knjigo urokov', rarity: 'redek', price: 200, crop: '80 212 200 200', prsti: [186, 376, -7], draw: () => `<g transform="translate(0 -28)">${spellBook(HP().col, HP().metal, '#ffe9a8')}</g>` },
   krogla:       { slot: 'v-roki', char: 'carovnik', season: 2, name: 'Kristalna krogla', acc: 'Kristalno kroglo', rarity: 'epski', price: 300, crop: '226 216 200 200', draw: () => crystalBall('#cfe7ff', '#b48cff') },
-  'halja-led':  { slot: 'obleka', char: 'carovnik', season: 2, name: 'Ledena halja', acc: 'Ledeno haljo', rarity: 'epski', price: 350, robe: true, long: true, float: true, draw: () => robeFor(HP(), { ice: true }) },
+  'halja-led':  { slot: 'obleka', char: 'carovnik', season: 2, krzno: true, name: 'Ledena halja', acc: 'Ledeno haljo', rarity: 'epski', price: 350, robe: true, long: true, float: true, draw: () => robeFor(HP(), { ice: true }) },
   'palica-led': { slot: 'v-roki', grip: 'v', char: 'carovnik', season: 2, name: 'Ledena palica', acc: 'Ledeno palico', rarity: 'epski', price: 400, crop: '196 -4 300 300', draw: () => iceStaff('#c9d3de', '#bdefff', '#9ff0ff') },
   /* Prenovljena oprema (9. 12. 2026): palice, ki žarijo, napoj in šal hiše; baza gamifikacija/zagon-sql/11-carovnikova-oprema-2.sql. */
   kresnica:      { slot: 'v-roki', grip: 'v', gripRot: 8, pose: 'dvig', char: 'carovnik', season: 2, name: 'Kresnica', acc: 'Kresnico', rarity: 'navaden', price: 110, crop: '200 52 292 292', draw: fireflyWand },
@@ -1847,7 +1855,7 @@ if (window.Palica) {
 }
 /* Halje za nakup (Nino, 19. 12. 2026; risbe in cene v halje.js, baza zagon-sql 17): svoje barve, ne barve hiše. */
 if (window.Halje) Object.entries(Halje.HALJE).forEach(([id, d]) => { ITEMS[id] = { slot: 'obleka', char: 'carovnik', season: 2, name: d.ime, acc: d.acc, rarity: d.red,
-  ...(d.nagrada ? { reward: [2, d.nagrada] } : { price: d.cena }), robe: true, long: true, float: true, draw: () => Halje.draw(id) }; });
+  ...(d.nagrada ? { reward: [2, d.nagrada] } : { price: d.cena }), robe: true, krzno: !!d.krzno, long: true, float: true, draw: () => Halje.draw(id) }; });
 if (window.Halje) ITEMS['klobuk-temni'] = { slot: 'glava', char: 'carovnik', season: 2, name: 'Klobuk temnega gozda', rarity: 'epski', price: 220, crop: '96 -10 320 320', hairClip: 106, draw: () => Halje.klobukTemni() };   // k halji h-temna (zagon-sql 21)
 if (window.Halje) ITEMS['palica-temna'] = { slot: 'v-roki', char: 'carovnik', season: 2, name: 'Palica temnega gozda', acc: 'Palico temnega gozda', rarity: 'epski', price: 480, crop: '224 -6 260 260', grip: 'v', gripRot: 13, draw: () => Halje.palicaTemna() };
 /* k halji h-bela (zagon-sql 23) */
@@ -1921,14 +1929,15 @@ function heroIn(look, eq, viewBox = '0 0 512 512', noBg, pet = PET_COMP) {
   if (hat) s += hat.draw();
   if (pose && !out.robe) s += (pose.fore ? part(pose.fore, out.sleeve, { shadow: pose.shadow }) : '') + part(pose.cuff, out.cuff, { w: 4 });
   if (it('v-roki')) s += it('v-roki').custom ? Palica.draw(palCfg(eq))
-    : pose && pose.drzi ? (cp => `<clipPath id="${cp}"><path d="${pose.rez}"/></clipPath><g clip-path="url(#${cp})"><g transform="translate(${pose.hand.join(' ')}) rotate(${pose.kot - (it('v-roki').gripRot || 0)}) scale(${pose.vel}) translate(-326 -374)">${it('v-roki').draw()}</g></g>`)('rz' + (++uid)) : it('v-roki').draw();
+    : pose && pose.drzi ? `<g transform="translate(${pose.hand.join(' ')}) rotate(${pose.kot - (it('v-roki').gripRot || 0)}) scale(${pose.vel}) translate(-326 -374)">${it('v-roki').draw()}</g>` : it('v-roki').draw();
   const held = it('v-roki');
   /* metla v levi roki: ročaj gre skozi pest (pest je narisana čez), šop spodaj ob nogah */
-  if (broom) s += `<g transform="translate(186 374) rotate(88) scale(.72) translate(-340 -502)">${broom.draw()}</g>`;
+  const visi = out.robe && !it('scit'), fF = look.form === 'f', krz = !!out.krzno;   // dlan iz konca rokava (dlanHalja)
+  if (broom) s += `<g transform="translate(${visi ? DLAN_HALJA[fF ? 'f' : 'm'][0] : 186} ${visi ? 352 : 374}) rotate(88) scale(.72) translate(-340 -502)">${broom.draw()}</g>`;
   const scit = it('scit');
-  s += (scit && scit.prsti ? '' : hand(186, 374, look.skin, true))
+  s += (scit && scit.prsti ? '' : visi ? dlanHalja(look.skin, fF, false, krz) : hand(186, 374, look.skin, true))
      + (pose && pose.drzi ? pestDvig(look.skin) : held && held.grip && !pose ? gripHand(326, 374, look.skin, held.grip, held.gripRot || 0, held.gripRing)
-                                   : hand(pose ? pose.hand[0] : 326, pose ? pose.hand[1] : 374, look.skin, false));
+                                   : out.robe && !held ? dlanHalja(look.skin, fF, true, krz) : hand(pose ? pose.hand[0] : 326, pose ? pose.hand[1] : 374, look.skin, false));
   if (scit) s += scit.draw() + (scit.prsti ? cupHand(scit.prsti[0], scit.prsti[1], look.skin, scit.prsti[2]) : '');
   if (fly) s += '</g>';   // ljubljenček in spremljevalec ostaneta na tleh
   if (lu) s += Svetloba.kamni(lu[0]);

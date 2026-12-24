@@ -226,7 +226,7 @@
 
   /* ── PALIČICE (Nino, 23. 12. 2026: »little wands … not big sticks for walking … different sizes and shapes and colors«):
      kratke čarovniške paličice, ki jih lik drži v DVIGNJENI pesti ob strani (lik.html POSES.dvig), konica gor. Izvirne risbe, ne filmske.
-     Vsaka je narisana navpično na osi x = 326 (pest na y 374, konica zgoraj); kar je pod y 390, izgine v rokav. Cene se MORAJO ujemati z gamifikacija/zagon-sql/26-palicice.sql. */
+     Vsaka je narisana navpično na osi x = 326 (pest na y 374, konica zgoraj); spodnji konec je pred rokavom. Cene se MORAJO ujemati z gamifikacija/zagon-sql/26-palicice.sql. */
   const PX = 326, PY = 374, f1 = n => n.toFixed(1);
   /* Zožen les od y0 (spodaj) do y1 (zgoraj), širok w0 → w1; os(t) odmik osi, deb(t) dodatna debelina. */
   function lesen(y0, y1, w0, w1, fill, o = {}) {
@@ -282,13 +282,14 @@
         + [-1, 0, 1].map(f => part(`M${PX + f * 9 - 4} 408 L${PX + f * 9 + 4} 408 Q${PX + f * 13 + 1} 422 ${PX + f * 7} 434 Q${PX + f * 9 - 3} 420 ${PX + f * 9 - 4} 408 Z`, G, { w: 2.4 })).join('')
         + obrocek(402, 13, 7, G);
     } },
-    /* zavita kot samorogov rog: turkizna */
+    /* zavita kot samorogov rog: turkizna, na koncu biser */
     'palcka-morje': { ime: 'Morska paličica', acc: 'Morsko paličico', red: 'redek', cena: 240, risba: () => {
       const vijak = Array.from({ length: 9 }, (_, i) => `M${PX - 12} ${336 - i * 15} Q${PX} ${338 - i * 15} ${PX + 12} ${324 - i * 15}`).join(' ');
       return konicaSij(PX, 198, '#7fe6ff', '#ffffff')
         + part(`M${PX - 9} 346 Q${PX - 8} 270 ${PX} 200 Q${PX + 8} 270 ${PX + 9} 346 Z`, '#8fe3dc', { w: 3.6, shadow: `M${PX + 1} 196 L${PX + 14} 196 L${PX + 14} 350 L${PX + 2} 350 Z`, inner: line(vijak, 2.6, '#3aa5a8') })
         + lesen(408, 344, 17, 15, '#2f8fa6', { inner: line('M316 404 Q326 396 336 404 M316 350 Q326 342 336 350', 2.2, '#bff3ee') })
-        + obrocek(338, 10, 5, '#2f8fa6');
+        + obrocek(338, 10, 5, '#2f8fa6')
+        + `<circle cx="${PX}" cy="420" r="12" fill="#fdf6ff" stroke="${OL}" stroke-width="3"/><path d="M${PX + 3} 410 A10.5 10.5 0 0 1 ${PX - 6} 429 A13 13 0 0 0 ${PX + 3} 410 Z" fill="#d8cdee"/><circle cx="${PX - 4}" cy="416" r="3" fill="#fff"/>`;
     } },
     /* najdaljša in vitka: polnočno modra s srebrnim ozvezdjem, na konici majhen brušen kristal, na ročaju srebrna luna */
     'palcka-zvezda': { ime: 'Zvezdna paličica', acc: 'Zvezdno paličico', red: 'epski', cena: 320, risba: () => {
