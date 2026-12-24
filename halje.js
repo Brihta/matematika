@@ -204,16 +204,40 @@
       return line(L, 9) + line(L, 5, h.T) + line(R, 9) + line(R, 5, h.T); }
     return '';
   }
+  /* Dvignjena desna roka za kratke paličice (Nino, 23. 12. 2026; oblika prerisana po njegovi sliki): kratka nadlaket navzdol,
+     jasen pregib v komolcu, podlaket poševno navzgor, manšeta z gumbom. Pest in paličica: lik.html (POSES.dvig, pestDvig).
+     C blago, LIN podloga, T obroba. Rob manšete (DVIG_ROB) je tudi meja, za katero izgine spodnji konec paličice. */
+  const dvig = () => typeof DRAW_DVIG !== 'undefined' && DRAW_DVIG;
+  const DVIG_ROB = 'M377 278 Q390 300 420 307';
+  function rokavDvig(C, LIN, T, krzno, F) {
+    const zun = `${F ? 'M298 254 C316 256 326 262 333 274' : 'M300 251 C318 254 327 262 333 273'} L356 308 L377 278 Q390 300 420 307 C411 327 402 339 393 348 C384 356 377 360 369 360 C354 360 334 346 318 331`;
+    const id = 'c' + (++uid), d = zun + ' L310 329 Q311 312 303 300 L296 264 Z', S1 = shade(C), S2 = shade(S1);
+    let s = part('M377 278 C379 270 388 270 397 275 C409 282 421 294 420 307 Q390 300 377 278 Z', shade(LIN), { w: 4.5 });   // notranjost rokava
+    s += `<path d="${d}" fill="${C}"/><clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">`
+      + `<path d="M296 306 Q312 304 320 294 C322 326 342 344 366 358 L366 372 L296 372 Z" fill="${S1}"/><path d="M400 370 Q414 344 412 300 L430 300 L430 370 Z" fill="${S1}"/>`
+      + `<path d="M326 268 L353 311 L350 314 C342 302 332 286 326 268 Z M377 290 L363 319 L360 317 C364 306 370 297 377 290 Z" fill="${light(C)}" opacity=".75"/></g>`
+      + line(zun, 5) + `<path d="M357 307 L352.5 317 Q352 325 355 331 Q357.5 324 357.5 316 Z M318 300 Q314 316 314.5 332 L319 333 Q321 316 318 300 Z" fill="${OL}"/>`;
+    if (krzno) return s + fluffBand([[375, 284], [383, 294], [393, 302], [405, 308], [417, 311]], 12, krzno);
+    const cid = 'c' + (++uid), w = F ? 8 : 4.5, r = 7.5;   // Čarovnica ima širšo obrobo
+    s += `<clipPath id="${cid}"><path d="${d}"/></clipPath><g clip-path="url(#${cid})"><g transform="translate(${F ? '-3 6' : '-2.4 4.6'})">` + line('M371 268 Q390 302 428 308', w + 3.5, S2) + line('M371 268 Q390 302 428 308', w, T || light(C)) + '</g></g>' + line(zun, 5) + line(DVIG_ROB, 4);
+    return s + `<circle cx="385" cy="${F ? 318 : 315}" r="${r + 1.5}" fill="${T || light(C)}" stroke="${OL}" stroke-width="3.4"/><circle cx="${385 + 1}" cy="${(F ? 318 : 315) + 1}" r="${r - 1.5}" fill="${shade(T || light(C))}"/><circle cx="384" cy="${F ? 317 : 314}" r="${r - 2.6}" fill="${light(T || light(C))}"/>`;
+  }
   /* rokavi: zvonasti (Čarovnica) ali ravni (Čarovnik); visi = dolg koničast del, ki visi s komolca */
   function rokavi(h, F) {
     let s = '';
     const C = h.rokav || h.C, LIN = h.podloga || h.DK;
     for (const f of [1, -1]) {
-      const X = mir(f);
-      if (h.visi) s += part(F ? `M${X(144)} 368 Q${X(132)} 404 ${X(152)} 450 Q${X(172)} 420 ${X(196)} 382 Z` : `M${X(152)} 370 Q${X(142)} 410 ${X(162)} 454 Q${X(184)} 424 ${X(204)} 386 Z`, LIN,
+      const X = mir(f), gor = f < 0 && dvig();
+      if (gor) {
+        if (h.visi) s += part('M362 350 Q356 408 376 450 Q402 412 406 326 Z', LIN, { w: 4, clip: true, inner: line('M376 450 Q400 412 404 330', 5, C) })
+          + (h.T ? `<circle cx="376" cy="452" r="4" fill="${h.T}" stroke="${OL}" stroke-width="2"/>` : '');
+        s += rokavDvig(C, LIN, h.T, h.krzno, F);
+      }
+      if (h.visi && !gor) s += part(F ? `M${X(144)} 368 Q${X(132)} 404 ${X(152)} 450 Q${X(172)} 420 ${X(196)} 382 Z` : `M${X(152)} 370 Q${X(142)} 410 ${X(162)} 454 Q${X(184)} 424 ${X(204)} 386 Z`, LIN,
         { w: 4, clip: true, inner: line(F ? `M${X(152)} 450 Q${X(136)} 404 ${X(146)} 372` : `M${X(162)} 454 Q${X(146)} 410 ${X(154)} 374`, 5, C) })
         + (h.T ? `<circle cx="${F ? X(152) : X(162)}" cy="${F ? 452 : 456}" r="4" fill="${h.T}" stroke="${OL}" stroke-width="2"/>` : '');
-      if (F) {
+      if (gor) { /* rokav je že narisan (rokavDvig) */ }
+      else if (F) {
         const sl = `M${X(214)} 254 C${X(192)} 262 ${X(180)} 294 ${X(170)} 326 L${X(136)} 372 Q${X(178)} 392 ${X(222)} 372 L${X(220)} 318 Z`;
         s += part(sl, C, f > 0 ? { shadow: 'M130 344 L230 330 L230 400 L130 400 Z', hi: 'M196 274 L204 278 C192 300 184 322 176 344 L168 340 C176 316 186 294 196 274 Z' } : { shadow: 'M300 240 L390 240 L390 400 L330 400 Q330 300 300 240 Z' })
            + part(`M${X(142)} 372 Q${X(178)} 386 ${X(218)} 372 Q${X(182)} 362 ${X(142)} 372 Z`, LIN, { w: 2.5 });
@@ -230,7 +254,8 @@
         if (h.krzno) s += fluffBand([[X(144), 378], [X(162), 380], [X(181), 382], [X(199), 384], [X(218), 386]].sort((a, b) => a[0] - b[0]), 13, h.krzno);
         else s += part(`M${X(146)} 374 L${X(217)} 382 L${X(217)} 395 L${X(144)} 387 Z`, LIN, { w: 3.5, clip: true, inner: h.T ? line(`M${X(146)} 378 L${X(217)} 386`, 2.5, h.T) : '' });
       }
-      if (h.nadlaket) s += part(F ? `M${X(172)} 318 L${X(221)} 322 L${X(221)} 337 L${X(165)} 332 Z` : `M${X(161)} 318 L${X(214)} 323 L${X(215)} 338 L${X(157)} 333 Z`, h.nadlaket, { w: 3.5, clip: true, inner: line(`M${X(154)} 326 L${X(222)} 331`, 2.2, h.T) });
+      if (h.nadlaket && gor) s += part('M338 281 L347 295 L331 341 L318 330 Z', h.nadlaket, { w: 3.5, clip: true, inner: line('M343 287 L324 337', 2.2, h.T) });
+      else if (h.nadlaket) s += part(F ? `M${X(172)} 318 L${X(221)} 322 L${X(221)} 337 L${X(165)} 332 Z` : `M${X(161)} 318 L${X(214)} 323 L${X(215)} 338 L${X(157)} 333 Z`, h.nadlaket, { w: 3.5, clip: true, inner: line(`M${X(154)} 326 L${X(222)} 331`, 2.2, h.T) });
       if (h.brezrokavnik) { const e = `M${X(160)} 300 Q${X(186)} 314 ${X(219)} 306`;
         s += part(`M${X(222)} 250 C${X(190)} 248 ${X(168)} 264 ${X(160)} 300 Q${X(186)} 314 ${X(219)} 306 Z`, h.C, { w: 4, shadow: f > 0 ? null : 'M300 240 L360 240 L360 320 L318 320 Q316 280 300 240 Z', hi: f > 0 ? 'M194 262 L202 265 C192 274 184 284 178 298 L170 295 C176 281 184 270 194 262 Z' : null, clip: true, inner: line(e, 14) + line(e, 9, h.T) }); }
       /* napihnjen rokav na rami z razporki (renesansa) */
@@ -612,5 +637,5 @@
       + star(326, 48, 15, L, 3.2) + '</g>'
       + `<g class="tw">${sparkle(326, 22, 9, L)}</g><g class="tw" style="animation-delay:.8s">${sparkle(226, 62, 6, L)}</g><g class="tw" style="animation-delay:1.5s">${sparkle(424, 92, 7, L)}</g></g>`;
   }
-  window.Halje = { MOZ, HALJE, draw, klobukTemni, palicaTemna, klobukBeli, palicaBela };
+  window.Halje = { rokavDvig, MOZ, HALJE, draw, klobukTemni, palicaTemna, klobukBeli, palicaBela };
 })();

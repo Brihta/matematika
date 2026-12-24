@@ -440,9 +440,9 @@ html { touch-action: manipulation; }
 <script src="pet-art.js?v=2"></script>
 <script src="grbi.js?v=1"></script>
 <script src="domovi.js?v=1"></script>
-<script src="palice.js?v=2"></script>
+<script src="palice.js?v=3"></script>
 <!-- ?v= povečaj ob vsaki spremembi datoteke, da brskalnik ne zmeša stare risbe z novo stranjo -->
-<script src="halje.js?v=4"></script>
+<script src="halje.js?v=5"></script>
 <script src="svetovi.js?v=2"></script>
 <script src="svetloba.js?v=1"></script>
 <script>
@@ -520,6 +520,13 @@ function cupHand(x, y, skin, rot = 0) {
       + ` Q${P(0, -20)} ${P(6, -20)} Q${P(12, -20)} ${P(12, -11)} Q${P(12, -17)} ${P(18, -17)} Q${P(25, -17)} ${P(25, -6)} C${P(26, 10)} ${P(14, 19)} ${P(0, 19)} C${P(-14, 19)} ${P(-26, 10)} ${P(-25, -6)} Z`, skin,
       { shadow: `M${P(-30, 9)} L${P(30, 9)} L${P(30, 30)} L${P(-30, 30)} Z` })
     + line(`M${P(-12, -11)} L${P(-12, -2)} M${P(0, -12)} L${P(0, -1)} M${P(12, -11)} L${P(12, -2)}`, 3) + '</g>';
+}
+/* Pest, ki drži kratko paličico v dvignjeni roki (POSES.dvig; prerisano po Ninovi sliki, 23. 12. 2026): palec je zadaj,
+   trije prsti spredaj, dlan izgine v rokav. */
+function pestDvig(skin) {
+  return part('M393 257 C387 250 387.5 239.5 395 239 C399 239 401.5 242 401 246 L398 257 Z', skin, { w: 4.5, shadow: 'M386 249 L402 246 L402 260 L386 260 Z' })
+    + part('M397 254.5 C396 247 403 242 410 242 C419 242 425 248 425 256 C425 266 420 278 413 289 Q408 296 402 298 L395.5 294 L400 287 C397.5 281.5 393 279.5 388.5 279 C384.5 275 386 269.5 390 267.5 C388.5 261 392 256.5 397 254.5 Z', skin, { w: 4.8, shadow: 'M394 288.5 Q405 291 416 286 L416 302 L390 302 Z' })
+    + line('M397 254.5 Q407 253 415 259.5', 3.2) + line('M390.5 267.5 Q399.5 266.5 407.5 272', 3.2);
 }
 function legs(pants, boots) {
   return part('M220 378 L217 446 L249 446 L252 378 Z', pants, { shadow: 'M238 370 L260 370 L260 450 L240 450 Z' })
@@ -857,6 +864,7 @@ function wizRobe(P, o = {}) {
   }
   // široki zvonasti rokavi s podlogo
   for (const f of [1, -1]) {
+    if (f < 0 && DRAW_DVIG) { s += Halje.rokavDvig(C, DK, T, ice ? '#f6f9fd' : null, true); continue; }
     const X = x => 256 + (x - 256) * f;
     const sl = `M${X(214)} 254 C${X(192)} 262 ${X(180)} 294 ${X(170)} 326 L${X(136)} 372 Q${X(178)} 392 ${X(222)} 372 L${X(220)} 318 Z`;
     s += part(sl, C, f > 0 ? { shadow: 'M130 344 L230 330 L230 400 L130 400 Z', hi: 'M196 274 L204 278 C192 300 184 322 176 344 L168 340 C176 316 186 294 196 274 Z' } : { shadow: 'M300 240 L390 240 L390 400 L330 400 Q330 300 300 240 Z' })
@@ -927,6 +935,7 @@ function mageRobe(P, o = {}) {
   // široki ravni rokavi z obrobo (čez pas, roke visijo ob telesu). Notranji rob je obrisan šele od
   // pazduhe navzdol: nad njo se rokav zlije z ramo (brez črte do vratu, da ni videti kot ogrinjalo).
   for (const f of [1, -1]) {
+    if (f < 0 && DRAW_DVIG) { s += Halje.rokavDvig(C, DK, T, ice ? '#f6f9fd' : null, false); continue; }
     const X = mir(f), id = 'c' + (++uid);
     const sl = `M${X(212)} 250 C${X(188)} 252 ${X(174)} 266 ${X(168)} 292 L${X(146)} 374 L${X(217)} 382 L${X(213)} 316 Z`;
     s += `<path d="${sl}" fill="${C}"/><clipPath id="${id}"><path d="${sl}"/></clipPath><g clip-path="url(#${id})">`
@@ -938,6 +947,7 @@ function mageRobe(P, o = {}) {
   }
   return ice ? s + sparkle(150, 440, 7, '#e8fbff') + sparkle(364, 430, 6, '#e8fbff') : s;
 }
+let DRAW_DVIG = false;   // lik drži kratko paličico v dvignjeni roki (POSES.dvig): halja nariše dvignjen rokav
 let DRAW_LOOK;   // videz lika, ki ga hero riše: kroj halje sledi obliki Čarovnik/Čarovnica (Nino, 10. 12. 2026)
 const robeFor = (P, o) => (((DRAW_LOOK || S.look || {}).form === 'f') ? wizRobe : mageRobe)(P, o);
 function helmet(plume) {
@@ -1347,7 +1357,14 @@ const POSES = {
     arm: 'M300 256 C322 260 338 282 342 306 C346 326 342 342 330 346 C318 340 312 326 310 310 C306 294 298 282 288 272 Z',
     fore: 'M338 310 C350 320 348 342 330 347 L280 333 L278 303 L314 308 C322 304 332 304 338 310 Z',
     shadow: 'M270 326 L352 326 L352 360 L270 360 Z',
-    cuff: 'M270 300 L284 302 L284 332 L270 330 Z' }
+    cuff: 'M270 300 L284 302 L284 332 L270 330 Z' },
+  /* dvig: kratka paličica (Nino, 23. 12. 2026; roka prerisana po njegovi sliki): komolec pokrčen, pest ob strani v višini
+     prsi. hand = kjer os paličice (kot) preseka pest; drzi = predmet, narisan navpično okoli (326 374), se prestavi sem in
+     pomanjša (vel), spodnji konec izgine v rokav (rez). Halje imajo svoj dvignjen rokav (Halje.rokavDvig). */
+  dvig: { hand: [402, 262], drzi: true, kot: 19, vel: .84,
+    rez: 'M-200 -300 L800 -300 L800 330 L420 307 Q390 300 377 278 L-200 100 Z',
+    arm: 'M300 256 C318 259 327 265 333 275 L356 308 L377 278 L420 307 C411 327 402 339 393 348 C384 356 377 360 369 360 C354 360 334 346 318 331 C304 314 297 290 288 272 Z',
+    cuff: 'M377 278 Q390 300 420 307 L415 318 Q385 312 370 288 Z' }
 };
 /* Meč kralja Matjaža: širok pri križu in se oži v konico, po sredini zlat
    vložek; zlat križ z navzdol zavitimi konci, krona v sredini, rdeč kamen
@@ -1777,7 +1794,7 @@ const ITEMS = {
   'klobuk-noc': { slot: 'glava', char: 'carovnik', season: 2, name: 'Zvezdni klobuk', rarity: 'nagrada', reward: [2, 'tek'], crop: '96 -10 320 320', hairClip: 106, draw: () => wizHat(HP(), { night: true }) },
   palica:       { slot: 'v-roki', grip: 'v', char: 'carovnik', season: 2, name: 'Čarobna palica', acc: 'Čarobno palico', rarity: 'nagrada', reward: [2, 'post'], draw: () => wizStaff('#8a5a3b', '#8fe6ff', '#9ff0ff') },
   svetilka:     { slot: 'v-roki', grip: 'top', gripRing: '#7a4a26', crop: '196 236 250 250', char: 'carovnik', season: 2, name: 'Svetilka', acc: 'Svetilko', rarity: 'navaden', price: 60, draw: () => lantern('#7a4a26', '#ffd75e') },
-  palicica:     { slot: 'v-roki', grip: 'v', gripRot: 8, char: 'carovnik', season: 2, name: 'Čarobna paličica', acc: 'Čarobno paličico', rarity: 'navaden', price: 80, crop: '196 170 280 280', draw: () => wand('#4a2e22', '#f4c542') },
+  palicica:     { slot: 'v-roki', grip: 'v', gripRot: 8, pose: 'dvig', char: 'carovnik', season: 2, name: 'Čarobna paličica', acc: 'Čarobno paličico', rarity: 'navaden', price: 80, crop: '200 52 292 292', draw: () => wand('#4a2e22', '#f4c542') },
   'klobuk-led': { slot: 'glava', char: 'carovnik', season: 2, name: 'Ledeni klobuk', rarity: 'redek', price: 160, crop: '96 -10 320 320', hairClip: 106, draw: () => wizHat(HP(), { ice: true }) },
   'plasc-zvezde': { slot: 'hrbet', char: 'carovnik', season: 2, name: 'Zvezdni plašč', rarity: 'redek', price: 180, draw: () => wizCape(HP().deep, HP().metal, HP().dk) },
   knjiga:       { slot: 'scit', char: 'carovnik', season: 2, name: 'Knjiga urokov', acc: 'Knjigo urokov', rarity: 'redek', price: 200, crop: '80 212 200 200', prsti: [186, 376, -7], draw: () => `<g transform="translate(0 -28)">${spellBook(HP().col, HP().metal, '#ffe9a8')}</g>` },
@@ -1785,7 +1802,7 @@ const ITEMS = {
   'halja-led':  { slot: 'obleka', char: 'carovnik', season: 2, name: 'Ledena halja', acc: 'Ledeno haljo', rarity: 'epski', price: 350, robe: true, long: true, float: true, draw: () => robeFor(HP(), { ice: true }) },
   'palica-led': { slot: 'v-roki', grip: 'v', char: 'carovnik', season: 2, name: 'Ledena palica', acc: 'Ledeno palico', rarity: 'epski', price: 400, crop: '196 -4 300 300', draw: () => iceStaff('#c9d3de', '#bdefff', '#9ff0ff') },
   /* Prenovljena oprema (9. 12. 2026): palice, ki žarijo, napoj in šal hiše; baza gamifikacija/zagon-sql/11-carovnikova-oprema-2.sql. */
-  kresnica:      { slot: 'v-roki', grip: 'v', gripRot: 8, char: 'carovnik', season: 2, name: 'Kresnica', acc: 'Kresnico', rarity: 'navaden', price: 110, crop: '196 150 280 280', draw: fireflyWand },
+  kresnica:      { slot: 'v-roki', grip: 'v', gripRot: 8, pose: 'dvig', char: 'carovnik', season: 2, name: 'Kresnica', acc: 'Kresnico', rarity: 'navaden', price: 110, crop: '200 52 292 292', draw: fireflyWand },
   'palica-strela': { slot: 'v-roki', grip: 'v', char: 'carovnik', season: 2, name: 'Strelna palica', acc: 'Strelno palico', rarity: 'redek', price: 280, crop: '196 10 300 300', draw: stormStaff },
   'palica-feniks': { slot: 'v-roki', grip: 'v', char: 'carovnik', season: 2, name: 'Feniksova palica', acc: 'Feniksovo palico', rarity: 'epski', price: 420, crop: '196 10 300 300', draw: phoenixStaff },
   napoj:         { slot: 'scit', char: 'carovnik', season: 2, name: 'Napoj hiše', rarity: 'redek', price: 150, crop: '86 236 200 200', prsti: [184, 376, 0], draw: () => potion(HP()) },
@@ -1825,7 +1842,7 @@ if (window.Palica) {
   Palica.BARVE.forEach((b, i) => add('pb-' + b.id, 'palica-b', b, ['b', i]));
   Object.entries(Palica.UROKI).forEach(([id, d]) => add('pu-' + id, 'palica-u', d, ['u', id]));
   /* Kratke paličice (Nino, 23. 12. 2026; risbe in cene v palice.js, baza zagon-sql 26). */
-  Object.entries(Palica.PALCKE).forEach(([id, d]) => { ITEMS[id] = { slot: 'v-roki', grip: 'v', gripRot: d.kot, char: 'carovnik', season: 2, name: d.ime, acc: d.acc, rarity: d.red, price: d.cena, crop: '236 134 292 292', draw: () => Palica.palcka(id) }; });
+  Object.entries(Palica.PALCKE).forEach(([id, d]) => { ITEMS[id] = { slot: 'v-roki', grip: 'v', pose: 'dvig', char: 'carovnik', season: 2, name: d.ime, acc: d.acc, rarity: d.red, price: d.cena, crop: '200 52 292 292', draw: () => Palica.palcka(id) }; });
   ITEMS['palica-moja'] = { slot: 'v-roki', grip: 'v', custom: true, char: 'carovnik', season: 2, name: 'Moja palica', acc: 'Mojo palico', rarity: 'navaden', price: 0, crop: '196 -4 300 300', draw: () => '' };
 }
 /* Halje za nakup (Nino, 19. 12. 2026; risbe in cene v halje.js, baza zagon-sql 17): svoje barve, ne barve hiše. */
@@ -1880,7 +1897,7 @@ function heroIn(look, eq, viewBox = '0 0 512 512', noBg, pet = PET_COMP) {
   if (!out.long) s += legs(out.pants, out.boots);   // dolga halja skrije noge
   const pose = it('v-roki') && POSES[it('v-roki').pose];
   if (!out.robe) s += arms(out.sleeve, out.cuff, pose);
-  s += out.draw();
+  DRAW_DVIG = !!(pose && pose.drzi); s += out.draw(); DRAW_DVIG = false;
   if (it('hrbet') && it('hrbet').front) s += it('hrbet').front();   // krzno ogrinjala čez ramena
   if (!hide) s += under(hairMid(look, !!clipY));   // kitke čez rame: po obleki, pred glavo
   /* Zaprt šlem (hidesFace) pokrije vso glavo — glave ne rišemo, šlem je zato
@@ -1902,14 +1919,15 @@ function heroIn(look, eq, viewBox = '0 0 512 512', noBg, pet = PET_COMP) {
     s += out.over();
   }
   if (hat) s += hat.draw();
-  if (pose && !out.robe) s += part(pose.fore, out.sleeve, { shadow: pose.shadow }) + part(pose.cuff, out.cuff, { w: 4 });
-  if (it('v-roki')) s += it('v-roki').custom ? Palica.draw(palCfg(eq)) : it('v-roki').draw();
+  if (pose && !out.robe) s += (pose.fore ? part(pose.fore, out.sleeve, { shadow: pose.shadow }) : '') + part(pose.cuff, out.cuff, { w: 4 });
+  if (it('v-roki')) s += it('v-roki').custom ? Palica.draw(palCfg(eq))
+    : pose && pose.drzi ? (cp => `<clipPath id="${cp}"><path d="${pose.rez}"/></clipPath><g clip-path="url(#${cp})"><g transform="translate(${pose.hand.join(' ')}) rotate(${pose.kot - (it('v-roki').gripRot || 0)}) scale(${pose.vel}) translate(-326 -374)">${it('v-roki').draw()}</g></g>`)('rz' + (++uid)) : it('v-roki').draw();
   const held = it('v-roki');
   /* metla v levi roki: ročaj gre skozi pest (pest je narisana čez), šop spodaj ob nogah */
   if (broom) s += `<g transform="translate(186 374) rotate(88) scale(.72) translate(-340 -502)">${broom.draw()}</g>`;
   const scit = it('scit');
   s += (scit && scit.prsti ? '' : hand(186, 374, look.skin, true))
-     + (held && held.grip && !pose ? gripHand(326, 374, look.skin, held.grip, held.gripRot || 0, held.gripRing)
+     + (pose && pose.drzi ? pestDvig(look.skin) : held && held.grip && !pose ? gripHand(326, 374, look.skin, held.grip, held.gripRot || 0, held.gripRing)
                                    : hand(pose ? pose.hand[0] : 326, pose ? pose.hand[1] : 374, look.skin, false));
   if (scit) s += scit.draw() + (scit.prsti ? cupHand(scit.prsti[0], scit.prsti[1], look.skin, scit.prsti[2]) : '');
   if (fly) s += '</g>';   // ljubljenček in spremljevalec ostaneta na tleh
