@@ -56,6 +56,13 @@ na vse te strani, zato bodi previden.
   rokavi, jermen čez prsi z glavo panterja (`jermen`, `M.panter`), knjigi na pasu (`knjigi`), sledi krempljev (`M.kremplji`). SQL: `zagon-sql/24-rdeci-panter.sql`, test `test-panter.mjs`.
 - **Komplet belega gozda** (`h-bela` 500, `klobuk-beli` 220, `palica-bela` 480, svet `s-beli` 320; Nino, 23. 12. 2026: »everything white«): `halje.js` (`plascVal`, `klobukBeli`,
   `palicaBela`) in `svetovi.js` (`beli`). Bela oblačila rišemo s `hladno(...)` (modrikaste sence, sicer so rjavkaste). Baza `zagon-sql/23-beli-gozd.sql`, test `test-beli.mjs`.
+- `dodatki.js`: **čarovnikovi dodatki** (Claudio, 26. 12. 2026, na Ninovo naročilo »more items for the shop«): 14 predmetov `d-…` za 40–380 cekinov
+  (kapa s cofom, zimski venec, gobji klobuk, klobuk z gnezdom, rogovje, krona severnega sija; snežni plašč, vilinska in zmajeva krila; kakav, zemljevid,
+  kotliček, snežna krogla, peščena ura). Razlog: 17 halj, a samo 4 klobuki in 2 predmeta za drugo roko, malo stvari do 100 cekinov (srednji učenec je v
+  jeseni zaslužil 120). Vse na glavi mora biti pod y ≈ 20 (Čarovnik stoji 18 točk višje, sicer ga rob odreže). Cene se MORAJO ujemati z bazo
+  (`gamifikacija/zagon-sql/27-dodatki.sql`, test `test-dodatki.mjs`). Ogled: `gamifikacija/ogled-dodatkov.html` (`?kartice=1`, `?vse=1&id=d-kapa`, `?h=orli`, `?f=f`).
+- **Čarovniška straža** (26. 12. 2026): v 2. sezoni se Vojaška služba imenuje Čarovniška straža (`VT()`, `STRAZA_RANKS` v lik.html, `sluzba` v album.js):
+  Novinec, Stražar, Izvidnik, Glasnik, Ščitonoša, Vodja straže, Poveljnik straže. Pravila, cekini, meje in napredek so isti; 1. sezona nespremenjena.
 - **Barva brade** (`BARVE_BRADE`, `student_avatar.beard_color`, prazno = kot lasje): vrstica »Barva brade« v Moj videz, ko lik ima brado; do 4. 1. 2027 skrita kot brade. Baza: isti 23. korak.
 - **Brade** (`BRADE` v lik.html; Nino, 23. 12. 2026: »a whole new category for beards«): svoja izbira v Moj videz, k vsaki frizuri, barva = barva las. Shranjeno v
   `student_avatar.beard` (prazno = privzeto: Viking polna, drugi brez). Nova brada ne rabi SQL-a. Do 4. 1. 2027 skrite (`bradeOdprte`), vidi jih samo pik5.
@@ -75,6 +82,8 @@ na vse te strani, zato bodi previden.
   Čarovniški ljubljenčki 2. sezone (Nino, 19. 12. 2026): Netopirček, Žabica, Podganček, Močeradek (ognjeni močerad s plamenčkom), Samorogica
   poleg starih štirih; vrste sezone odloča `_pet_species`, oprema 2. sezone (klobuček, tiara, plašček, amulet …) ima `pet_shop.season = 2`
   in se kupi šele v 2. sezoni (`gamifikacija/zagon-sql/18-carovniski-ljubljencki.sql`, test `test-ljubljencki-2.mjs`, ogled `gamifikacija/ogled-ljubljenckov.html`).
+  Zimska oprema (26. 12. 2026, zagon-sql 27): naušniki, kapa s cofom, jelenčkovi rogovi, ogrlica s snežinko, pisane lučke, smučarska očala.
+  Stran ljubljenčka ima od takrat tudi svetlo zimsko podobo (`html.zima`, zelena ostane).
 - `nagajivec.js`, `supabase_nagajivec.sql`: »Odženi nagajivce!« (skupinski boj pri Do 20).
   **Prosta menjava** (Nino, 23. 12. 2026): od 2. sezone (`pet_state.swap`) otrok izvaljenega ljubljenčka kadar koli zamenja za drugo vrsto
   (`pet_swap`, `gamifikacija/zagon-sql/25-menjava-ljubljenckov.sql`, `test-menjava-ljubljenckov.mjs`). Rast, priboljški in kupljeno so otrokovi;
@@ -115,7 +124,7 @@ na vse te strani, zato bodi previden.
 - **Urejena Oprema in zavihki 2. sezone** (lik.html `renderShop2`, `NOVO()`; Nino, 16. 12. 2026: »veliko stvari, precej nepregledno,
   veliko zavihkov«). Samo ko je `seasonId() >= 2` (do 4. 1. le pik5), 1. sezona ostane stara (`renderShop`). Zavihki: Album · Oprema ·
   Akademija · Služba · Moj videz (prej »Jaz«, Nino 23. 12. 2026; v njem: Uredi videz, Moji liki, Moja hiša; hiša je tudi povezava v glavi). Oprema po kategorijah (`CATS`: Oblačila,
-  V rokah, Moja palica, Metle, Svetovi) + »Lahko kupim« in »Moje«; izbrana kategorija v localStorage `brihta_trg_kat`.
+  Klobuki in krila, V rokah, Moja palica, Metle, Svetovi) + »Lahko kupim« in »Moje«; izbrana kategorija v localStorage `brihta_trg_kat`.
   🎯 Cilj varčevanja (`brihta_cilj_<id>`, samo na napravi): na odru piše, koliko še manjka.
 - »Kaj je novega v sezoni čarovnikov« (lik.html `novostiOnce`, 17. 12. 2026): enkrat na sezono (localStorage `brihta_novosti_<sezona>_<id>`),
   ko je otrok v hiši in so ovojnice odprte; 6 kartic vodi naravnost do Akademije, Bitke hiš, palice, Opreme (»Lahko kupim«), cilja, albuma.

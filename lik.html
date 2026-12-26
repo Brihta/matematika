@@ -437,13 +437,14 @@ html { touch-action: manipulation; }
 <div class="modal" id="modal"><div class="box" id="box"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="pet-art.js?v=2"></script>
+<script src="pet-art.js?v=3"></script>
 <script src="grbi.js?v=1"></script>
 <script src="domovi.js?v=1"></script>
 <script src="palice.js?v=4"></script>
 <!-- ?v= povečaj ob vsaki spremembi datoteke, da brskalnik ne zmeša stare risbe z novo stranjo -->
 <script src="halje.js?v=6"></script>
 <script src="svetovi.js?v=2"></script>
+<script src="dodatki.js?v=1"></script>
 <script src="svetloba.js?v=1"></script>
 <script>
 /* ════════════════ RISANJE ════════════════ */
@@ -1863,6 +1864,9 @@ if (window.Halje) ITEMS['klobuk-beli'] = { slot: 'glava', char: 'carovnik', seas
 if (window.Halje) ITEMS['palica-bela'] = { slot: 'v-roki', char: 'carovnik', season: 2, name: 'Palica belega gozda', acc: 'Palico belega gozda', rarity: 'epski', price: 480, crop: '224 -6 260 260', grip: 'v', gripRot: 13, draw: () => hladno(Halje.palicaBela) };
 /* Čarovniški svetovi za nakup (Nino, 23. 12. 2026; risbe in cene v svetovi.js, baza zagon-sql 20). */
 if (window.Svetovi) Object.entries(Svetovi).forEach(([id, d]) => { ITEMS[id] = { slot: 'ozadje', char: 'carovnik', season: 2, name: d.ime, acc: d.acc, rarity: d.red, price: d.cena, draw: d.draw }; });
+/* Klobuki, krila, ogrinjalo in predmeti za drugo roko (26. 12. 2026; risbe in cene v dodatki.js, baza zagon-sql 27). */
+if (window.Dodatki) Object.entries(Dodatki).forEach(([id, d]) => { ITEMS[id] = { slot: d.slot, char: 'carovnik', season: 2, name: d.ime, acc: d.acc, rarity: d.cena <= 100 ? 'navaden' : d.cena < 260 ? 'redek' : 'epski', price: d.cena, draw: d.draw,
+  ...Object.fromEntries(['crop', 'hairClip', 'prsti', 'front'].filter(k => d[k]).map(k => [k, d[k]])) }; });
 const palDel = (eq, k, def) => { const it = eq && ITEMS[eq['palica-' + k]]; return it && it.del ? it.del[1] : def; };
 const palCfg = eq => ({ r: palDel(eq, 'r', 'les'), v: palDel(eq, 'v', 'kristal'), b: palDel(eq, 'b', 0), o: palDel(eq, 'o', 'nic') });
 /* Urok, ki ga palica sproži ob pravilnem odgovoru (samo, če lik drži svojo palico). album.js in akademija.js ga berejo prek mojUrok(). */
@@ -2175,10 +2179,17 @@ function rankInfo(ch = S.active) {
 const VOJ_RANKS = [['Rekrut', 'Rekrutka'], ['Vojak', 'Vojakinja'], ['Desetnik', 'Desetnica'], ['Vodnik', 'Vodnica'],
                    ['Zastavonoša', 'Zastavonoša'], ['Stotnik', 'Stotnica'], ['Poveljnik', 'Poveljnica']];
 const VOJ_AT = [0, 50, 150, 300, 500, 800, 1200];
+/* 2. sezona (čarovniki): ista služba, ista pravila in isti napredek, a čarovniško ime in čini (26. 12. 2026).
+   Imena se NE smejo pokrivati s čini albuma, stopnjami akademije ali podobo hiš (»Varuhi gozda«, »Varuhi neba«). */
+const STRAZA_RANKS = [['Novinec', 'Novinka'], ['Stražar', 'Stražarka'], ['Izvidnik', 'Izvidnica'], ['Glasnik', 'Glasnica'],
+                      ['Ščitonoša', 'Ščitonoša'], ['Vodja straže', 'Vodja straže'], ['Poveljnik straže', 'Poveljnica straže']];
+const vojRanks = () => NOVO() ? STRAZA_RANKS : VOJ_RANKS;
+const VT = () => NOVO() ? { ime: 'Čarovniška straža', toz: 'čarovniško stražo', tab: '🛡️ Straža', gen: 'straže', v: 'v straži', kam: 'v stražo', od: 'od novinca do poveljnika straže', nabor: 'Uvajanje', ponovni: 'Ponovno uvajanje' }
+  : { ime: 'Vojaška služba', toz: 'vojaško službo', tab: '⚔️ Služba', gen: 'službe', v: 'v službi', kam: 'v službo', od: 'od rekruta do poveljnika', nabor: 'Nabor', ponovni: 'Ponovni nabor' };
 function vojRank(total) {
   const top = VOJ_AT.length - 1, g = F() ? 1 : 0;
   let i = 0; while (i < top && total >= VOJ_AT[i + 1]) i++;
-  return { i, name: VOJ_RANKS[i][g], next: i < top ? VOJ_RANKS[i + 1][g] : null, need: i < top ? VOJ_AT[i + 1] - total : 0,
+  return { i, name: vojRanks()[i][g], next: i < top ? vojRanks()[i + 1][g] : null, need: i < top ? VOJ_AT[i + 1] - total : 0,
            frac: i < top ? (total - VOJ_AT[i]) / (VOJ_AT[i + 1] - VOJ_AT[i]) : 1 };
 }
 
@@ -2324,7 +2335,7 @@ function renderStage() {
 function renderTabs() {
   if (NOVO()) {   // 2. sezona: 5 zavihkov; videz, liki in hiša so pod »Moj videz« (prej »Jaz«)
     const jaz = JAZ.includes(S.view);
-    $('mainTabs').innerHTML = [['album', '📒 Album'], ['trgovina', `${S.active === 'carovnik' ? '🎩' : '🛡️'} Oprema`], ...(AKA() ? [['akademija', '🔮 Akademija']] : []), ['sluzba', '⚔️ Služba'], [jaz ? S.view : (S.jaz || 'videz'), '🙂 Moj videz', jaz]]
+    $('mainTabs').innerHTML = [['album', '📒 Album'], ['trgovina', `${S.active === 'carovnik' ? '🎩' : '🛡️'} Oprema`], ...(AKA() ? [['akademija', '🔮 Akademija']] : []), ['sluzba', VT().tab], [jaz ? S.view : (S.jaz || 'videz'), '🙂 Moj videz', jaz]]
       .map(([k, n, on]) => `<button class="mt ${on || S.view === k ? 'on' : ''}" data-view="${k}"><span class="mi">${n.split(' ')[0]}</span> <span>${n.split(' ').slice(1).join(' ')}</span></button>`).join('');
     return;
   }
@@ -2401,7 +2412,8 @@ function classReward() {
 const NOVO = () => seasonId() >= 2;
 const JAZ = ['videz', 'liki', 'hisa'];
 const CATS = [
-  ['obleke', '👘', 'Oblačila', ['obleka', 'glava', 'hrbet']],
+  ['obleke', '👘', 'Oblačila', ['obleka']],
+  ['pokrivala', '🎩', 'Klobuki in krila', ['glava', 'hrbet']],
   ['roke', '🔮', 'V rokah', ['v-roki', 'scit']],
   ['palica', '🪄', 'Moja palica', ['palica-v', 'palica-b', 'palica-r', 'palica-o', 'palica-u']],
   ['metle', '🧹', 'Metle', ['metla']],
@@ -2533,20 +2545,20 @@ function renderAkademija() {
 
 function renderVojska() {
   const v = S.srv.vojska;
-  if (!v) { $('view').innerHTML = `<div class="panel"><p class="shop-note">Vojaška služba bo kmalu pripravljena.</p></div>`; return; }
+  if (!v) { $('view').innerHTML = `<div class="panel"><p class="shop-note">${VT().ime} bo kmalu pripravljena.</p></div>`; return; }
   if (!v.open) {
     const left = Math.max(0, v.prag - v.earned);
-    $('view').innerHTML = `<div class="panel"><div class="vo-head">${chevrons(0)}<div><h2>Vojaška služba</h2><small>Še zaprta</small></div></div>
-      <p>Ko s sličicami zaslužiš <b>${v.prag} ${cek(v.prag)}</b>, te pokličejo v vojaško službo. Tam ti vsako tekmovanje in vsaka bitka prinese cekine – glede na <b>tvoj</b> najboljši rezultat, ne na rezultate drugih.</p>
+    $('view').innerHTML = `<div class="panel"><div class="vo-head">${chevrons(0)}<div><h2>${VT().ime}</h2><small>Še zaprta</small></div></div>
+      <p>Ko s sličicami zaslužiš <b>${v.prag} ${cek(v.prag)}</b>, te pokličejo v ${VT().toz}. Tam ti vsako tekmovanje in vsaka bitka prinese cekine – glede na <b>tvoj</b> najboljši rezultat, ne na rezultate drugih.</p>
       <div class="page-prog"><span>${v.earned} / ${v.prag}</span><div class="bar"><i style="width:${Math.min(100, v.earned / v.prag * 100)}%"></i></div></div>
       <p class="shop-note" style="margin-top:10px">Še ${left} ${cek(left)}. Štejejo sličice in zlate sličice; nakupi ne zmanjšajo napredka.</p></div>`;
     return;
   }
-  const r = vojRank(v.total), names = VOJ_RANKS.map(n => n[F() ? 1 : 0]);
+  const r = vojRank(v.total), names = vojRanks().map(n => n[F() ? 1 : 0]);
   const card = (kind, title, play, href) => {
     const k = v[kind], m = k.measure == null ? null : Number(k.measure);
     let body;
-    if (k.nabor_left > 0 || m == null) body = `<p>${k.nabor_left > 0 ? `<b>Nabor:</b> še ${k.nabor_left} ${k.nabor_left === 1 ? 'igra' : k.nabor_left === 2 ? 'igri' : 'igre'}.` : '<b>Ponovni nabor.</b>'} Vsaka prinese 5 ${cek(5)}. Mera se izračuna iz tvojih zadnjih iger (30 dni) – za to potrebuješ vsaj 3.${kind === 'bit' ? ' Točke bitk se zapisujejo od 10. 10. 2026.' : ''}</p>`;
+    if (k.nabor_left > 0 || m == null) body = `<p>${k.nabor_left > 0 ? `<b>${VT().nabor}:</b> še ${k.nabor_left} ${k.nabor_left === 1 ? 'igra' : k.nabor_left === 2 ? 'igri' : 'igre'}.` : `<b>${VT().ponovni}.</b>`} Vsaka prinese 5 ${cek(5)}. Mera se izračuna iz tvojih zadnjih iger (30 dni) – za to potrebuješ vsaj 3.${kind === 'bit' ? ' Točke bitk se zapisujejo od 10. 10. 2026.' : ''}</p>`;
     else {
       const fl = Math.floor(m), t95 = Math.ceil(.95 * m), t85 = Math.ceil(.85 * m), t70 = Math.ceil(.7 * m);
       const rng = (a, b) => a >= b ? `${a}` : `${a}–${b}`;
@@ -2557,14 +2569,15 @@ function renderVojska() {
     }
     return `<div class="vo-card"><h3>${title}</h3>${body}<a class="btn btn-main" href="${href}" target="_top">Igraj ${play}</a></div>`;
   };
-  const log = (v.recent || []).map(x => `<div><span>${x.kind === 'bit' ? '⚔️ Bitka' : '⏱️ Tekmovanje'} · ${x.score} ${tockW(x.score)}${x.measure == null ? ' · nabor' : ` · mera ${Math.round(Number(x.measure))}`}</span>${x.coins ? `<b>+${x.coins}</b>` : '<b class="z">0</b>'}</div>`).join('');
+  const log = (v.recent || []).map(x => `<div><span>${x.kind === 'bit' ? '⚔️ Bitka' : '⏱️ Tekmovanje'} · ${x.score} ${tockW(x.score)}${x.measure == null ? ` · ${VT().nabor.toLowerCase()}` : ` · mera ${Math.round(Number(x.measure))}`}</span>${x.coins ? `<b>+${x.coins}</b>` : '<b class="z">0</b>'}</div>`).join('');
   $('view').innerHTML = `<div class="panel">
-    <div class="vo-head">${chevrons(r.i)}<div><h2>${r.name}</h2><small>${r.next ? `še ${r.need} ${cek(r.need)} službe do čina ${r.next}` : 'Najvišji čin!'}</small><div class="bar"><i style="width:${r.frac * 100}%"></i></div></div></div>
+    <div class="vo-head">${chevrons(r.i)}<div><h2>${r.name}</h2><small>${r.next ? `še ${r.need} ${cek(r.need)} ${VT().gen} do čina ${r.next}` : 'Najvišji čin!'}</small><div class="bar"><i style="width:${r.frac * 100}%"></i></div></div></div>
+    ${NOVO() && v.total > 0 ? '<p class="shop-note" style="margin-top:10px">Vojaška služba se je v sezoni čarovnikov spremenila v čarovniško stražo. Tvoji cekini in napredek so ostali.</p>' : ''}
     <div class="info" style="margin-top:12px">Danes plačane igre: <b>${v.today} / ${v.cap}</b>. Nad mero dobiš 15 ${cek(15)} in še 1 za vsako točko čez (največ 25). Ko presežeš mero, se ti mera dvigne.</div>
     <div class="vo-grid">${card('tek', 'Tekmovanje', 'tekmovanje', './?mode=tekmovanje')}${card('bit', 'Bitka', 'bitko', './?mode=bitka')}</div>
     ${log ? `<div class="section-title">Zadnje igre</div><div class="vo-log">${log}</div>` : ''}
-    <div class="section-title">Čini</div><div class="checks">${names.map((nm, i) => `<div class="check" style="${i === r.i ? 'outline:2px solid var(--accent)' : ''}"><span>${chevrons(i).replace('class="chev"', 'width="26" height="26"')}</span><div><b>${nm}</b>${i === r.i ? ' · <b style="color:var(--accent)">ti</b>' : ''}<br><small style="color:var(--muted)">${VOJ_AT[i]} ${cek(VOJ_AT[i])} službe</small></div></div>`).join('')}</div>
-    <p class="shop-note">Skupaj zasluženo v službi: <b>${v.total} ${cek(v.total)}</b>.</p></div>`;
+    <div class="section-title">Čini</div><div class="checks">${names.map((nm, i) => `<div class="check" style="${i === r.i ? 'outline:2px solid var(--accent)' : ''}"><span>${chevrons(i).replace('class="chev"', 'width="26" height="26"')}</span><div><b>${nm}</b>${i === r.i ? ' · <b style="color:var(--accent)">ti</b>' : ''}<br><small style="color:var(--muted)">${VOJ_AT[i]} ${cek(VOJ_AT[i])} ${VT().gen}</small></div></div>`).join('')}</div>
+    <p class="shop-note">Skupaj zasluženo ${VT().v}: <b>${v.total} ${cek(v.total)}</b>.</p></div>`;
 }
 
 function renderLook() {
@@ -2944,7 +2957,7 @@ function askFormOnce() {
   if (S.srv.avatar && S.srv.avatar.form_chosen) return markFormChosen();
   const ch = S.seasonChar;
   openModal(`<h3>Kdo boš to ${(S.srv.season.name || '').toLowerCase() === 'jesen' ? 'jesen' : 'sezono'}?</h3><p>Izberi ime svojega lika. Spremeniš ga lahko kadar koli v »Moj videz«.</p>
-    <div class="choose">${['m', 'f'].map((v, i) => `<div class="opt"><div class="pic">${hero(S.look, EQ())}</div><b>${CHARS[ch].names[i]}</b><button class="btn ${i ? 'btn-purple' : 'btn-main'}" data-do="form" data-val="${v}">Sem ${CHARS[ch].names[i].toLowerCase()}</button></div>`).join('')}</div>`, true);
+    <div class="choose">${['m', 'f'].map((v, i) => `<div class="opt"><div class="pic">${hero(NOVO() ? { ...S.look, form: v } : S.look, EQ())}</div><b>${CHARS[ch].names[i]}</b><button class="btn ${i ? 'btn-purple' : 'btn-main'}" data-do="form" data-val="${v}">Sem ${CHARS[ch].names[i].toLowerCase()}</button></div>`).join('')}</div>`, true);
 }
 
 /* Vojaška služba se odpre sama (500 zasluženih cekinov) — otroku enkrat razložimo,
@@ -2956,16 +2969,16 @@ function vojskaIntroOnce() {
   try { if (localStorage.getItem(voKey())) return; } catch (e) { return; }
   const pay = [['Bliže svoji meri', '3–10'], ['nad svojo mero', '15–25']];
   openModal(`<div class="art bgd" style="display:grid;place-items:center">${chevrons(0).replace('class="chev"', 'width="120" height="120"')}</div>
-    <h3>${g('Poklican', 'Poklicana')} si v vojaško službo!</h3>
-    <p>S sličicami si ${g('zaslužil', 'zaslužila')} ${v.prag} cekinov, zato te kličejo v službo. Tvoj čin: <b>${vojRank(v.total).name}</b>.</p>
+    <h3>${g('Poklican', 'Poklicana')} si v ${VT().toz}!</h3>
+    <p>S sličicami si ${g('zaslužil', 'zaslužila')} ${v.prag} cekinov, zato te kličejo ${VT().kam}. Tvoj čin: <b>${vojRank(v.total).name}</b>.</p>
     <div class="checks">
       <div class="check"><span>⚔️</span><div>Odslej ti <b>vsako tekmovanje in vsaka bitka</b> prinese cekine.</div></div>
       <div class="check"><span>📏</span><div>Koliko, je odvisno od <b>tvoje mere</b> – povprečja tvojih 3 najboljših iger v zadnjih 30 dneh. Tekmuješ s seboj, ne z drugimi.</div></div>
       <div class="check"><span>🪙</span><div>${pay.map(([t, n]) => `${t}: <b>${n}</b>`).join(' · ')} cekinov. Ko presežeš mero, se ti dvigne.</div></div>
       <div class="check"><span>📅</span><div>Na dan se plača <b>${v.cap} iger</b>.</div></div>
-      <div class="check"><span>🎖️</span><div>S cekini službe napreduješ: od rekruta do poveljnika.</div></div>
+      <div class="check"><span>🎖️</span><div>S cekini ${VT().gen} napreduješ: ${VT().od}.</div></div>
     </div>
-    <div class="btns"><button class="btn btn-main" data-do="voGo">Pojdi v službo</button><button class="btn btn-soft" data-do="voLater">Pozneje</button></div>`);
+    <div class="btns"><button class="btn btn-main" data-do="voGo">Pojdi ${VT().kam}</button><button class="btn btn-soft" data-do="voLater">Pozneje</button></div>`);
 }
 const voSeen = () => { try { localStorage.setItem(voKey(), '1'); } catch (e) {} };
 

@@ -12,6 +12,7 @@
      prek parent.petApi, po vsaki spremembi pokliče parent.petChanged(stanje).
      Kaj je odklenjeno in kdaj ljubljenček zraste, odloča baza
      (supabase_ljubljencek.sql) — ta stran samo riše in pošlje izbiro. -->
+<script src="zima.js?v=1"></script>
 <style>
 html { touch-action: manipulation; }
 :root {
@@ -20,6 +21,8 @@ html { touch-action: manipulation; }
   --grad: linear-gradient(135deg, #a9cf45, #8ab52c);
   --glow: rgba(122,160,40,0.30);
 }
+/* Zima (zima.js, 26. 12. 2026): snežno svetla različica istih naravnih barv; zelena ostane (Do 20 je svetel in naraven). */
+:root.zima { --cream: #f4f9fd; --sand: #e2ecf4; --sand-2: #cfdfeb; --muted: #4f6675; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; }
 body {
@@ -27,6 +30,8 @@ body {
   background: radial-gradient(900px 500px at 30% -10%, rgba(221,226,54,0.18), transparent 65%), var(--cream);
   overflow-y: auto;
 }
+html.zima body { background: url(vzorci/sneg-pada-1.svg) 0 0 / 300px 300px, radial-gradient(900px 500px at 30% -10%, rgba(150,205,240,.35), transparent 65%), #dcebf6; }
+html.zima .card { background: #fff; }
 .wrap { max-width: 1100px; margin: 0 auto; padding: 22px 18px 40px; }
 h1 { font-size: 1.5rem; font-weight: 900; letter-spacing: -.01em; padding-right: 48px; }
 h1 small { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
@@ -142,7 +147,7 @@ h2 { font-size: .74rem; font-weight: 800; letter-spacing: .08em; text-transform:
 <body>
 <div class="wrap" id="app"><div class="empty">Nalagam …</div></div>
 <div class="toast" id="toast"></div>
-<script src="pet-art.js?v=2"></script>
+<script src="pet-art.js?v=3"></script>
 <script src="boss-art.js?v=1"></script>
 <script>
 const A = PetArt;

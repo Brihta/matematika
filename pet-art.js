@@ -350,7 +350,14 @@
     amulet:    { slot: 'vrat',  name: 'Lunin amulet', season: 2 },
     zvoncek:   { slot: 'vrat',  name: 'Ovratnica z zvončkom', season: 2 },
     zvocala:   { slot: 'obraz', name: 'Zvezdna očala', season: 2 },
-    monokel:   { slot: 'obraz', name: 'Monokel', season: 2 }
+    monokel:   { slot: 'obraz', name: 'Monokel', season: 2 },
+    /* Zimska oprema 2. sezone (26. 12. 2026; baza: zagon-sql 27) */
+    nausniki:  { slot: 'glava', name: 'Naušniki', season: 2 },
+    kapacof:   { slot: 'glava', name: 'Kapa s cofom', hidesEars: true, season: 2 },
+    rogovcki:  { slot: 'glava', name: 'Jelenčkovi rogovi', season: 2 },
+    snezinka:  { slot: 'vrat',  name: 'Ogrlica s snežinko', season: 2 },
+    lucke:     { slot: 'vrat',  name: 'Pisane lučke', season: 2 },
+    smucarska: { slot: 'obraz', name: 'Smučarska očala', season: 2 }
   };
   const SLOT_NAME = { glava: 'Na glavo', vrat: 'Okoli vratu', obraz: 'Na oči' };
   function accHead(id) {
@@ -390,6 +397,21 @@
     if (id === 'tiara') return shape('M70 44 L76 28 L86 38 L92 22 L100 34 L108 22 L114 38 L124 28 L130 44 Q100 52 70 44 Z', '#cfeeff',
         `<path d="M60 40 L140 40 L140 52 L60 52 Z" fill="#9fd6f2"/>` + line('M92 26 L95 34 M108 26 L105 34', 1.4, '#fff'), 3.2)
       + `<path d="M100 38 L104 43 L100 48 L96 43 Z" fill="#7fc8ff" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`;
+    // naušniki: lok čez glavo, puhasta blazinica ob vsaki strani
+    if (id === 'nausniki') return line('M50 78 C46 14 154 14 150 78', 8) + line('M50 78 C46 14 154 14 150 78', 3.4, '#5a8fe0')
+      + [48, 152].map(x => `<circle cx="${x}" cy="80" r="14" fill="#fff4f8" stroke="${OL}" stroke-width="3.4" stroke-dasharray="7 1.4"/><circle cx="${x}" cy="80" r="8" fill="#f3a3b8"/><circle cx="${x - 3}" cy="77" r="2.6" fill="#fff" opacity=".8"/>`).join('');
+    // pletena kapa s cofom in vzorcem snežink
+    if (id === 'kapacof') return shape('M47 62 C46 24 72 12 100 12 C128 12 154 24 153 62 C130 50 70 50 47 62 Z', '#d9484e',
+          line('M50 44 L58 36 L66 43 L74 34 L82 40 L90 32 L100 39 L110 32 L118 40 L126 34 L134 43 L142 36 L150 44', 3, '#fff4e6')
+        + [[72, 26], [100, 22], [128, 26]].map(([x, y]) => line(`M${x - 4} ${y} L${x + 4} ${y} M${x} ${y - 4} L${x} ${y + 4}`, 2, '#fff4e6')).join('') + `<ellipse cx="68" cy="34" rx="5" ry="12" fill="#fff" opacity=".22" transform="rotate(35 68 34)"/>`, 3.8)
+      + shape('M45 58 C72 44 128 44 155 58 L154 70 C128 57 72 57 46 70 Z', '#fff4e6', [56, 68, 80, 92, 104, 116, 128, 140].map(x => line(`M${x + 2} 44 L${x} 72`, 1.8, '#d8bfa8')).join(''), 3.4)
+      + `<circle cx="100" cy="9" r="11" fill="#fff4e6" stroke="${OL}" stroke-width="3.2" stroke-dasharray="6 1.2"/>`;
+    // jelenčkovi rogovi na loku
+    if (id === 'rogovcki') {
+      const rog = 'M76 42 C72 32 66 26 58 22 C52 19 54 11 60 13 C64 14 67 16 70 19 C69 13 70 7 74 3 C78 0 83 4 80 9 C78 14 79 20 82 26 C84 31 86 35 87 40 Z';
+      return both(rog, d => shape(d, '#b98a58', '', 3.4)) + line('M58 56 C74 34 126 34 142 56', 7) + line('M58 56 C74 34 126 34 142 56', 3, '#c0392b')
+        + `<circle cx="100" cy="41" r="5.6" fill="#f4c542" stroke="${OL}" stroke-width="2.6"/>`;
+    }
     if (id === 'cilinder') return `<g transform="rotate(-8 100 40)">`
       + shape('M80 40 L84 6 L116 6 L120 40 Z', '#2f2a36', `<path d="M80 30 L120 30 L120 36 L80 36 Z" fill="#c0392b"/>`, 3.5)
       + shape('M68 40 C80 34 120 34 132 40 C120 46 80 46 68 40 Z', '#2f2a36', '', 3.5) + `</g>`;
@@ -406,6 +428,12 @@
     if (id === 'zvocala') return X.map(x => `<path d="${starPath(x, y + 1, R0 + 4)}" fill="#ffb3d1" fill-opacity=".35" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>`
         + `<path d="${starPath(x, y + 1, R0 + 1)}" fill="none" stroke="#e86aa0" stroke-width="1.6" stroke-linejoin="round"/>`).join('')
       + line(`M${X[0] + R0 + 1} ${y - 2} Q100 ${y - 8} ${X[1] - R0 - 1} ${y - 2}`, 3);
+    // smučarska očala: eno široko steklo v barvah neba in trak okoli glave
+    if (id === 'smucarska') { const a = X[0] - 17, b = X[1] + 17, m = (X[0] + X[1]) / 2;
+      return line(`M${a} ${y} L${a - 14} ${y - 4} M${b} ${y} L${b + 14} ${y - 4}`, 9) + line(`M${a} ${y} L${a - 13} ${y - 4} M${b} ${y} L${b + 13} ${y - 4}`, 4.4, '#e86a8a')
+        + `<path d="M${a} ${y} C${a} ${y - 19} ${a + 12} ${y - 19} ${m} ${y - 18} C${b - 12} ${y - 19} ${b} ${y - 19} ${b} ${y} C${b} ${y + 16} ${b - 10} ${y + 17} ${m + 13} ${y + 15} C${m + 6} ${y + 14} ${m + 5} ${y + 7} ${m} ${y + 7} C${m - 5} ${y + 7} ${m - 6} ${y + 14} ${m - 13} ${y + 15} C${a + 10} ${y + 17} ${a} ${y + 16} ${a} ${y} Z" fill="#7fc8ff" fill-opacity=".5" stroke="${OL}" stroke-width="7" stroke-linejoin="round"/>`
+        + `<path d="M${a} ${y} C${a} ${y - 19} ${a + 12} ${y - 19} ${m} ${y - 18} C${b - 12} ${y - 19} ${b} ${y - 19} ${b} ${y} C${b} ${y + 16} ${b - 10} ${y + 17} ${m + 13} ${y + 15} C${m + 6} ${y + 14} ${m + 5} ${y + 7} ${m} ${y + 7} C${m - 5} ${y + 7} ${m - 6} ${y + 14} ${m - 13} ${y + 15} C${a + 10} ${y + 17} ${a} ${y + 16} ${a} ${y} Z" fill="none" stroke="#fdfcf3" stroke-width="2.6" stroke-linejoin="round"/>`
+        + `<path d="M${a + 8} ${y - 4} L${a + 17} ${y - 12} M${m + 14} ${y - 6} L${m + 21} ${y - 12}" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".85"/>`; }
     if (id === 'monokel') return `<circle cx="${X[1]}" cy="${y}" r="${R0 + 1}" fill="rgba(255,255,255,.18)" stroke="#d9a63a" stroke-width="4"/><circle cx="${X[1]}" cy="${y}" r="${R0 + 1}" fill="none" stroke="${OL}" stroke-width="1.4"/>`
       + `<path d="M${X[1] + R0} ${y + 4} C${X[1] + R0 + 8} ${y + 20} ${X[1] + R0 - 2} ${y + 34} ${X[1] + R0 + 6} ${y + 44}" fill="none" stroke="#d9a63a" stroke-width="2" stroke-dasharray="3 2.4"/>`
       + `<path d="M${X[1] - 5} ${y - 6} L${X[1] - 1} ${y - 9}" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`;
@@ -432,6 +460,13 @@
     if (id === 'amulet') return line('M74 116 C84 132 116 132 126 116', 2.4, '#d9a63a') + line('M100 130 L100 136', 2, '#d9a63a')
       + `<circle cx="100" cy="145" r="9.5" fill="#f4c542" stroke="${OL}" stroke-width="2.6"/>`
       + `<path d="M103 139 a6 6 0 1 0 2 11 a4.6 4.6 0 1 1 -2 -11 Z" fill="#3d3391"/>` + sparkle(112, 140, 3.5, '#fff');
+    // ogrlica s snežinko
+    if (id === 'snezinka') return line('M74 116 C84 132 116 132 126 116', 5) + line('M74 116 C84 132 116 132 126 116', 2, '#dfe6ee')
+      + `<circle cx="100" cy="144" r="13" fill="#5a8fe0" stroke="${OL}" stroke-width="3"/>` + [0, 60, 120].map(a => `<path d="M100 135 L100 153 M97.4 137.6 L100 140 L102.6 137.6 M97.4 150.4 L100 148 L102.6 150.4" transform="rotate(${a} 100 144)" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/>`).join('');
+    // pisane lučke okoli vratu (mirne, ne utripajo)
+    if (id === 'lucke') return line('M62 114 C78 136 122 136 138 114', 3.4, '#3f7a4f')
+      + [[68, 122, '#f2c94a', 24], [80, 129, '#e8504a', 14], [93, 133, '#5a8fe0', 5], [107, 133, '#f2c94a', -5], [120, 129, '#7cc35d', -14], [132, 122, '#e06fb4', -24]].map(([x, y, c, a]) =>
+          `<g transform="translate(${x} ${y}) rotate(${a})"><circle cx="0" cy="9" r="10" fill="${c}" opacity=".25"/><path d="M-3.4 0 L3.4 0 C7.6 7 5 15 0 17 C-5 15 -7.6 7 -3.4 0 Z" fill="${c}" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><path d="M-3.6 -2.4 L3.6 -2.4 L3.6 2 L-3.6 2 Z" fill="#3f7a4f" stroke="${OL}" stroke-width="1.8" stroke-linejoin="round"/><ellipse cx="-1.6" cy="8" rx="1.3" ry="2.8" fill="#fff" opacity=".8"/></g>`).join('');
     if (id === 'zvoncek') return shape('M70 116 C86 126 114 126 130 116 L130 124 C114 134 86 134 70 124 Z', '#3f9a6a', '', 3)
       + shape('M93 140 C93 131 107 131 107 140 L110 146 L90 146 Z', '#f4c542', `<ellipse cx="97" cy="136" rx="2.4" ry="3.6" fill="#fff" opacity=".6"/>`, 2.6)
       + `<circle cx="100" cy="148" r="2.6" fill="#d9a63a" stroke="${OL}" stroke-width="1.6"/>`;
@@ -654,7 +689,7 @@
 
   /* Visok klobuk ali rog bi segel čez zgornji rob platna: tako žival narišemo malo manjšo (tla ostanejo na y 186).
      HAT_TOP = zgornji rob predmeta na navadni glavi; žabica ga nosi 16 višje. */
-  const HAT_TOP = { carklobuk: -13, cilinder: 0, celada: 12, baretka: 6, kapa: 14 };
+  const HAT_TOP = { carklobuk: -13, cilinder: 0, celada: 12, baretka: 6, kapa: 14, kapacof: -4, rogovcki: 0, nausniki: 26 };
   function fit(pet) {
     const h = (pet.equip || {}).glava, hides = ACC[h] && ACC[h].hidesEars;
     const top = Math.min(h in HAT_TOP ? HAT_TOP[h] - (pet.species === 'zaba' ? 16 : 0) : 0, pet.species === 'samorog' && !hides ? -5 : 0);

@@ -137,7 +137,7 @@
     if (fresh.length) toast(`<span style="font-size:1.6rem">✉</span><div>Nova sličica: <b>${label(fresh[0].id)}</b>!${fresh.length > 1 ? ` (in še ${fresh.length - 1})` : ''}<small>Tapni in jo prilepi v album · +20 ${coin}</small></div>`);
     else if (gold.length && !Svet.isOpen()) toast(`<span style="font-size:1.6rem">⭐</span><div>Zlata sličica: <b>${label(gold[0].id)}</b>!<small>Znaš jo tudi po 14 dneh · +20 ${coin}</small></div>`);
     else if (prev.vojska && !prev.vojska.open && st.vojska && st.vojska.open && !Svet.isOpen())
-      toast(`<span style="font-size:1.6rem">🎖️</span><div>Poklican${st.avatar && st.avatar.form === 'f' ? 'a' : ''} si v <b>vojaško službo</b>!<small>Tapni in poglej, kaj to pomeni.</small></div>`, 8000);
+      toast(`<span style="font-size:1.6rem">🎖️</span><div>Poklican${st.avatar && st.avatar.form === 'f' ? 'a' : ''} si v <b>${st.season && st.season.id >= 2 ? 'čarovniško stražo' : 'vojaško službo'}</b>!<small>Tapni in poglej, kaj to pomeni.</small></div>`, 8000);
     else if (!Svet.isOpen()) {
       /* Bitko oceni baza ob koncu bitke — izid vidimo šele ob naslednjem stanju. */
       const nv = st.vojska, top = nv && nv.recent && nv.recent[0];
@@ -150,10 +150,11 @@
   window.albumVojska = function (r, inState) {
     if (!r || typeof r !== 'object' || !('coins' in r) || !active()) return;
     const w = ready() ? W() : null, coin = n => (w && w.cek ? w.cek(n) : 'cekinov');
+    const s2 = !!(state && state.season && state.season.id >= 2), sluzba = s2 ? 'Čarovniška straža' : 'Vojaška služba';   // 2. sezona: straža (VT v lik.html)
     const what = r.kind === 'bit' ? 'bitko' : 'tekmovanje';
     let head, sub = '';
     if (r.capped) { head = 'danes je plačanih že 10 iger'; sub = 'Jutri spet! Igra se vseeno šteje v tvojo mero.'; }
-    else if (r.nabor) { head = `+${r.coins} ${coin(r.coins)} za ${what}`; sub = r.nabor_left ? `Nabor: še ${r.nabor_left} ${r.nabor_left === 1 ? 'igra' : r.nabor_left === 2 ? 'igri' : 'igre'}, nato dobiš svojo mero.` : 'Nabor končan – zdaj imaš svojo mero!'; }
+    else if (r.nabor) { head = `+${r.coins} ${coin(r.coins)} za ${what}`; sub = r.nabor_left ? `${s2 ? 'Uvajanje' : 'Nabor'}: še ${r.nabor_left} ${r.nabor_left === 1 ? 'igra' : r.nabor_left === 2 ? 'igri' : 'igre'}, nato dobiš svojo mero.` : `${s2 ? 'Uvajanje končano' : 'Nabor končan'} – zdaj imaš svojo mero!`; }
     else {
       const m = Number(r.measure), pct = Math.round(r.score / m * 100);
       head = r.score > m ? `nad mero! +${r.coins} ${coin(r.coins)}` : r.coins ? `+${r.coins} ${coin(r.coins)}` : 'tokrat brez plačila';
@@ -168,10 +169,10 @@
     if (box) {
       const card = document.createElement('div');
       card.className = 'al-voj';
-      card.innerHTML = `<span class="ico">⚔️</span><div><small>Vojaška služba</small><b>${head.charAt(0).toUpperCase() + head.slice(1)}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+      card.innerHTML = `<span class="ico">⚔️</span><div><small>${sluzba}</small><b>${head.charAt(0).toUpperCase() + head.slice(1)}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
       const at = box.querySelector('.comp-name-prompt') || box.querySelector('#compSaveBtn');
       box.insertBefore(card, at);
-    } else toast(`<span style="font-size:1.6rem">⚔️</span><div>Vojaška služba: <b>${head}</b>${sub ? `<small>${sub}</small>` : ''}</div>`, 6000);
+    } else toast(`<span style="font-size:1.6rem">⚔️</span><div>${sluzba}: <b>${head}</b>${sub ? `<small>${sub}</small>` : ''}</div>`, 6000);
     if (!inState && state && r.coins) { state.coins += r.coins; render(); }
   };
 
