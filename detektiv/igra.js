@@ -203,7 +203,36 @@
     if (nap.poln) return reci(nap.namigi.size ? 'Nekaj še ne drži. Preveri označene namige.' : oGlobusu());
     if (vodic()) return;
     const brez = slepa(); if (brez) return reci(brez + ' Nekdo mora biti drugje. Tapni Pomoč.');
+    if (nauk()) return;
+    if (orodje === 'm' && S.m.globus == null && Object.keys(S.m).length && Object.keys(S.m).length < P.n - 1 && P.kdo.every(k => S.m[k] == null || S.m[k] === P.res[k].i)) {
+      const n = Logika.sklep(P, S.m); if (n.vrsta !== 'zaklep' && n.kdo === 'globus') return reci(`Zdaj poišči ${P.plen.toz}. V istem prostoru je bila natanko ena žival. V kateri prostor ne more nobena?`);
+    }
     const m = Object.keys(S.m).length; reci(m ? `Na mestu: ${m} od ${P.n}. ` + (S.m[izbran] == null ? `${Z(izbran).ime}: ${namig(izbran)}` : 'Kaj lahko zdaj izločiš?') : `${Z(izbran).ime}: ${namig(izbran)}`);
+  }
+  /* Nauk (Nino, 27. 12. 2026: »I have no idea how to continue«): ko ima žival vsa mogoča polja v isti vrstici ali stolpcu, tam ne more biti
+     nihče drug. Sova to pove sama in brez izgube zvezdice, če je igralec označil VSA polja in ima v tej vrstici še koga drugega.
+     Prvi trije nauki povejo vse, pozneje sova samo vpraša. */
+  const oznake = k => Object.keys(S.moz).map(Number).filter(i => S.moz[i].includes(k) && !S.x.includes(i) && prosta(k).includes(i));
+  const skupne = a => ['r', 'c'].map(os => [os, P.polja[a[0]][os]]).find(([os, x]) => a.every(i => P.polja[i][os] === x));
+  function nauk() {
+    if (orodje !== 'p') return false;
+    const kdo = P.kdo.filter(k => S.m[k] == null), mora = {};
+    for (const k of kdo) mora[k] = (k === 'globus' ? prosta(k) : ustreza(k).filter(i => prosta(k).includes(i)));
+    for (let sprem = true; sprem;) {
+      sprem = false;
+      for (const k of kdo) { const l = mora[k].length && skupne(mora[k]); if (l) for (const q of kdo) if (q !== k) { const n = mora[q].filter(i => P.polja[i][l[0]] !== l[1]); if (n.length < mora[q].length) { mora[q] = n; sprem = true; } } }
+    }
+    for (const k of kdo) {
+      const a = oznake(k), l = a.length > 1 && mora[k].length && mora[k].every(i => a.includes(i)) && skupne(a); if (!l) continue;
+      const drugi = kdo.filter(q => q !== k && oznake(q).some(i => P.polja[i][l[0]] === l[1])); if (!drugi.length) continue;
+      const id = P.id + ':' + k, znani = shr.nauk = shr.nauk || []; if (!znani.includes(id) && znani.length < 3) { znani.push(id); shrani(); }
+      if (!znani.includes(id)) { reci(`Vsa mogoča polja za ${Z(k).toz} so v ${l[0] === 'r' ? 'isti vrstici' : 'istem stolpcu'}. Kaj to pove o drugih?`); return true; }
+      const q = drugi[0], polja = oznake(q).filter(i => P.polja[i][l[0]] === l[1]);
+      sij = new Set(polja); narisi();
+      reci(`${Z(k).ime} je zagotovo v ${imeCrte(l[0], l[1], 2)}, zato tam ne more biti nihče drug. Izberi ${Z(q).toz} in tapni ${polja.length > 1 ? 'polja, ki se svetijo' : 'polje, ki se sveti'}, da oznako zbrišeš.`);
+      return true;
+    }
+    return false;
   }
   /* Slepa ulica: za koga med še nepostavljenimi ni več nobenega mesta. */
   function slepa() {
@@ -226,7 +255,10 @@
     if (orodje === 'x') return sprememba(() => { S.x = S.x.includes(i) ? S.x.filter(q => q !== i) : [...S.x, i]; delete S.moz[i]; });
     if (orodje === 'p') {
       if (S.m[izbran] != null) return reci(`${Z(izbran).ime} že ima zagotovo mesto. Izberi drugo žival.`);
-      return sprememba(() => { const a = S.moz[i] || []; S.x = S.x.filter(q => q !== i); S.moz[i] = a.includes(izbran) ? a.filter(q => q !== izbran) : [...a, izbran]; });
+      const brisem = (S.moz[i] || []).includes(izbran);
+      sprememba(() => { const a = S.moz[i] || []; S.x = S.x.filter(q => q !== i); S.moz[i] = brisem ? a.filter(q => q !== izbran) : [...a, izbran]; });
+      const ost = oznake(izbran); if (brisem && ost.length === 1 && !sij.size) { sij = new Set(ost); narisi(); reci(`Za ${Z(izbran).toz} je ostalo samo eno polje. Če je res edino, izberi »Zagotovo« in ga tapni.`); }
+      return;
     }
     sprememba(() => {
       if (k === izbran) { delete S.m[izbran]; return; }
@@ -256,6 +288,9 @@
     if (nap.poln) return po();
     const s = Logika.sklep(P, S.m), id = JSON.stringify(s); pomoc = pomoc && pomoc.id === id ? { id, n: pomoc.n + 1 } : { id, n: 0 };
     const k = s.kdo, n = pomoc.n;
+    /* Zadnja pomoč pokaže polje, da nihče ne obtiči. */
+    if (s.polje != null && n >= (s.vrsta === 'zaklep' ? 2 * s.zaklepi.length + 1 : k === 'globus' ? 3 : 2)) { izbran = k; orodje = 'm'; return kazi(`${Z(k).ime} je ${sp(k, 'bil', 'bila')} na polju, ki se sveti. Tapni ga.`, k, [s.polje]); }
+    if (k === 'globus' && n === 2 && s.vrsta !== 'zaklep') return kazi(`V istem prostoru je bila natanko ena žival. Izloči prostore, kamor ne more nobena ali kjer jih je več.`, k, s.vrsta === 'crta' ? crta(s.os, s.x) : prosta(k));
     if (s.vrsta === 'edino') {
       if (k === 'globus') return kazi(n ? 'Obarvana polja so v vrsticah in stolpcih, ki so še prosti. ' + P.plen.ime + ' je tam, kjer je v prostoru ena sama žival.' : 'Zdaj lahko najdeš ' + P.plen.toz + '. Kje je še prosta vrstica in kje prost stolpec?', k, n ? prosta(k) : []);
       const d = Logika.povezani(P, S.m, k);
