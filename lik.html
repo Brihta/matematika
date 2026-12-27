@@ -2455,7 +2455,6 @@ function renderShop2() {
   if (!S.cat) { try { S.cat = localStorage.getItem('brihta_trg_kat'); } catch (e) {} }
   let cat = S.cat;
   if (cat !== 'kupim' && cat !== 'moje' && !cats.some(c => c[0] === cat)) cat = cats.length ? cats[0][0] : 'moje';
-  if (S.trying && ITEMS[S.trying] && cat !== 'kupim' && cat !== 'moje' && catOf(S.trying) !== cat && ids.includes(S.trying)) cat = catOf(S.trying);
   S.cat = cat;
   const chip = (k, ico, name, extra, sp) => `<button class="cat ${sp ? 'sp' : ''} ${cat === k ? 'on' : ''}" data-cat="${k}"><span class="ci">${ico}</span>${name}${extra !== '' ? ` <small>${extra}</small>` : ''}</button>`;
   const bar = `<nav class="cats" aria-label="Vrste opreme">${cats.map(c => { const l = ids.filter(id => inCat(c, id)); return chip(c[0], c[1], c[2], `${l.filter(id => S.owned.has(id)).length}/${l.length}`); }).join('')}
