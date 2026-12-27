@@ -336,7 +336,9 @@ insert into pet_shop (id, slot, price, season) values
   ('monokel',  'obraz', 30, 2), ('zvocala', 'obraz', 35, 2),
   -- zimska oprema (gamifikacija/zagon-sql/27-dodatki.sql)
   ('snezinka', 'vrat',  20, 2), ('nausniki', 'glava', 25, 2), ('kapacof', 'glava', 30, 2),
-  ('rogovcki', 'glava', 35, 2), ('lucke',  'vrat', 35, 2), ('smucarska', 'obraz', 40, 2)
+  ('rogovcki', 'glava', 35, 2), ('lucke',  'vrat', 35, 2), ('smucarska', 'obraz', 40, 2),
+  -- zimska zbirka (gamifikacija/zagon-sql/28-zimska-zbirka.sql)
+  ('nosek', 'obraz', 15, 2), ('srcki', 'obraz', 25, 2), ('brada', 'obraz', 50, 2), ('zvezdokrog', 'glava', 60, 2)
 on conflict (id) do update set slot = excluded.slot, price = excluded.price, season = excluded.season;
 
 create table if not exists pet_items (

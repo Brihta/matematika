@@ -61,6 +61,7 @@ na vse te strani, zato bodi previden.
   kotliček, snežna krogla, peščena ura). Razlog: 17 halj, a samo 4 klobuki in 2 predmeta za drugo roko, malo stvari do 100 cekinov (srednji učenec je v
   jeseni zaslužil 120). Vse na glavi mora biti pod y ≈ 20 (Čarovnik stoji 18 točk višje, sicer ga rob odreže). Cene se MORAJO ujemati z bazo
   (`gamifikacija/zagon-sql/27-dodatki.sql`, test `test-dodatki.mjs`). Ogled: `gamifikacija/ogled-dodatkov.html` (`?kartice=1`, `?vse=1&id=d-kapa`, `?h=orli`, `?f=f`).
+- `dodatki-2.js`: **zimska zbirka** (Claudio, 27. 12. 2026): metle Sirkova 70, Ledena 210, Zmajeva 390 (`zrcalo: true` = v roki obrnjena, da zmaj gleda stran od obraza), svetova Snežna jasa 80 in Medenjakova vas 240; za ljubljenčka rdeč nosek 15, srčkasta očala 25, modrečeva brada 50, zvezdni obroč 60 (`pet-art.js`, višina smrčka po vrsti v `NOS`). Baza: `gamifikacija/zagon-sql/28-zimska-zbirka.sql` (ZAGNAN 27. 12.), test `test-zimska-zbirka.mjs`. Učenci vidijo od 4. 1. 2027.
 - **Čarovniška straža** (26. 12. 2026): v 2. sezoni se Vojaška služba imenuje Čarovniška straža (`VT()`, `STRAZA_RANKS` v lik.html, `sluzba` v album.js):
   Novinec, Stražar, Izvidnik, Glasnik, Ščitonoša, Vodja straže, Poveljnik straže. Pravila, cekini, meje in napredek so isti; 1. sezona nespremenjena.
 - **Barva brade** (`BARVE_BRADE`, `student_avatar.beard_color`, prazno = kot lasje): vrstica »Barva brade« v Moj videz, ko lik ima brado; do 4. 1. 2027 skrita kot brade. Baza: isti 23. korak.

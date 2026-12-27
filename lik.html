@@ -437,7 +437,7 @@ html { touch-action: manipulation; }
 <div class="modal" id="modal"><div class="box" id="box"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="pet-art.js?v=3"></script>
+<script src="pet-art.js?v=4"></script>
 <script src="grbi.js?v=1"></script>
 <script src="domovi.js?v=1"></script>
 <script src="palice.js?v=4"></script>
@@ -445,6 +445,7 @@ html { touch-action: manipulation; }
 <script src="halje.js?v=6"></script>
 <script src="svetovi.js?v=2"></script>
 <script src="dodatki.js?v=1"></script>
+<script src="dodatki-2.js?v=1"></script>
 <script src="svetloba.js?v=1"></script>
 <script>
 /* ════════════════ RISANJE ════════════════ */
@@ -1864,9 +1865,10 @@ if (window.Halje) ITEMS['klobuk-beli'] = { slot: 'glava', char: 'carovnik', seas
 if (window.Halje) ITEMS['palica-bela'] = { slot: 'v-roki', char: 'carovnik', season: 2, name: 'Palica belega gozda', acc: 'Palico belega gozda', rarity: 'epski', price: 480, crop: '224 -6 260 260', grip: 'v', gripRot: 13, draw: () => hladno(Halje.palicaBela) };
 /* Čarovniški svetovi za nakup (Nino, 23. 12. 2026; risbe in cene v svetovi.js, baza zagon-sql 20). */
 if (window.Svetovi) Object.entries(Svetovi).forEach(([id, d]) => { ITEMS[id] = { slot: 'ozadje', char: 'carovnik', season: 2, name: d.ime, acc: d.acc, rarity: d.red, price: d.cena, draw: d.draw }; });
-/* Klobuki, krila, ogrinjalo in predmeti za drugo roko (26. 12. 2026; risbe in cene v dodatki.js, baza zagon-sql 27). */
+/* Klobuki, krila, ogrinjalo in predmeti za drugo roko (26. 12. 2026; risbe in cene v dodatki.js, baza zagon-sql 27);
+   zimska zbirka: tri metle in dva svetova (27. 12. 2026; dodatki-2.js, zagon-sql 28). */
 if (window.Dodatki) Object.entries(Dodatki).forEach(([id, d]) => { ITEMS[id] = { slot: d.slot, char: 'carovnik', season: 2, name: d.ime, acc: d.acc, rarity: d.cena <= 100 ? 'navaden' : d.cena < 260 ? 'redek' : 'epski', price: d.cena, draw: d.draw,
-  ...Object.fromEntries(['crop', 'hairClip', 'prsti', 'front'].filter(k => d[k]).map(k => [k, d[k]])) }; });
+  ...Object.fromEntries(['crop', 'hairClip', 'prsti', 'front', 'zrcalo'].filter(k => d[k]).map(k => [k, d[k]])) }; });
 const palDel = (eq, k, def) => { const it = eq && ITEMS[eq['palica-' + k]]; return it && it.del ? it.del[1] : def; };
 const palCfg = eq => ({ r: palDel(eq, 'r', 'les'), v: palDel(eq, 'v', 'kristal'), b: palDel(eq, 'b', 0), o: palDel(eq, 'o', 'nic') });
 /* Urok, ki ga palica sproži ob pravilnem odgovoru (samo, če lik drži svojo palico). album.js in akademija.js ga berejo prek mojUrok(). */
@@ -1937,7 +1939,7 @@ function heroIn(look, eq, viewBox = '0 0 512 512', noBg, pet = PET_COMP) {
   const held = it('v-roki');
   /* metla v levi roki: ročaj gre skozi pest (pest je narisana čez), šop spodaj ob nogah */
   const visi = out.robe && !it('scit'), fF = look.form === 'f', krz = !!out.krzno;   // dlan iz konca rokava (dlanHalja)
-  if (broom) s += `<g transform="translate(${visi ? DLAN_HALJA[fF ? 'f' : 'm'][0] : 186} ${visi ? 352 : 374}) rotate(88) scale(.72) translate(-340 -502)">${broom.draw()}</g>`;
+  if (broom) s += `<g transform="translate(${visi ? DLAN_HALJA[fF ? 'f' : 'm'][0] : 186} ${visi ? 352 : 374}) rotate(88) scale(.72 ${broom.zrcalo ? -.72 : .72}) translate(-340 -502)">${broom.draw()}</g>`;
   const scit = it('scit');
   s += (scit && scit.prsti ? '' : visi ? dlanHalja(look.skin, fF, false, krz) : hand(186, 374, look.skin, true))
      + (pose && pose.drzi ? pestDvig(look.skin) : held && held.grip && !pose ? gripHand(326, 374, look.skin, held.grip, held.gripRot || 0, held.gripRing)

@@ -357,7 +357,12 @@
     rogovcki:  { slot: 'glava', name: 'Jelenčkovi rogovi', season: 2 },
     snezinka:  { slot: 'vrat',  name: 'Ogrlica s snežinko', season: 2 },
     lucke:     { slot: 'vrat',  name: 'Pisane lučke', season: 2 },
-    smucarska: { slot: 'obraz', name: 'Smučarska očala', season: 2 }
+    smucarska: { slot: 'obraz', name: 'Smučarska očala', season: 2 },
+    /* Zimska zbirka (27. 12. 2026; baza: zagon-sql 28): na obrazu so bili naprodaj samo trije kosi */
+    nosek:     { slot: 'obraz', name: 'Rdeč nosek', season: 2 },
+    srcki:     { slot: 'obraz', name: 'Srčkasta očala', season: 2 },
+    brada:     { slot: 'obraz', name: 'Modrečeva brada', season: 2 },
+    zvezdokrog: { slot: 'glava', name: 'Zvezdni obroč', season: 2 }
   };
   const SLOT_NAME = { glava: 'Na glavo', vrat: 'Okoli vratu', obraz: 'Na oči' };
   function accHead(id) {
@@ -392,6 +397,10 @@
       + shape('M52 48 C72 38 128 38 148 48 C128 58 72 58 52 48 Z', '#3d3391', '', 3.6)
       + `<path d="${starPath(104, 26, 7)}" fill="#f4c542" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`
       + sparkle(130, 6, 5) + `</g>`;
+    // zvezdni obroč: zlat obroč nad glavo, okoli njega zvezdice in luna
+    if (id === 'zvezdokrog') return `<ellipse cx="100" cy="24" rx="46" ry="12" fill="none" stroke="#fff3b0" stroke-width="12" opacity=".45"/><ellipse cx="100" cy="24" rx="46" ry="12" fill="none" stroke="${OL}" stroke-width="7.4"/><ellipse cx="100" cy="24" rx="46" ry="12" fill="none" stroke="#f4c542" stroke-width="3.2"/>`
+      + [[56, 22, 9, '#7fc8ff'], [80, 36, 8, '#f59ab0'], [122, 35, 9, '#f4c542'], [146, 21, 8, '#a8f0c8']].map(([x, y, r, f]) => `<path d="${starPath(x, y, r)}" fill="${f}" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>`).join('')
+      + `<path d="M105 3 a10 10 0 1 0 5 15 a8 8 0 1 1 -5 -15 Z" fill="#fff3b0" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>` + sparkle(66, 8, 4.5) + sparkle(136, 8, 4.5);
     if (id === 'zvezdica') return `<path d="${starPath(126, 38, 11)}" fill="#f4c542" stroke="${OL}" stroke-width="2.8" stroke-linejoin="round"/>`
       + `<circle cx="126" cy="39" r="3" fill="#fff6b0"/>` + sparkle(142, 26, 5) + sparkle(112, 24, 3.5);
     if (id === 'tiara') return shape('M70 44 L76 28 L86 38 L92 22 L100 34 L108 22 L114 38 L124 28 L130 44 Q100 52 70 44 Z', '#cfeeff',
@@ -423,8 +432,16 @@
       + shape('M96 18 C95 10 97 5 101 5 C105 5 106 10 105 18 Z', '#d63a3a', '', 3) + `</g>`;
     return '';
   }
-  function accFace(id, y, r, X = EYE_X) {
-    const R0 = r + 4;
+  // višina smrčka po vrstah (za rdeč nosek in brado)
+  const NOS = { zmaj: 88, lisica: 90, sova: 92, macka: 88, netopir: 87, zaba: 87, podgana: 88, mocerad: 88, samorog: 96 };
+  function accFace(id, y, r, X = EYE_X, sp = 'macka') {
+    const R0 = r + 4, ny = NOS[sp] || 88;
+    if (id === 'nosek') return `<circle cx="100" cy="${ny}" r="13" fill="#ff8a7a" opacity=".35"/><circle cx="100" cy="${ny}" r="8.6" fill="#e8413d" stroke="${OL}" stroke-width="3"/><ellipse cx="97" cy="${ny - 3}" rx="2.6" ry="2" fill="#fff" opacity=".9"/>`;
+    // modrečeva brada: bela, valovita, z brki; usta ostanejo vidna
+    if (id === 'brada') { const m = ny + 8;
+      return shape(`M62 ${m - 6} C60 ${m + 16} 70 ${m + 24} 74 ${m + 36} C80 ${m + 36} 84 ${m + 44} 88 ${m + 50} C92 ${m + 52} 97 ${m + 60} 101 ${m + 68} C104 ${m + 60} 108 ${m + 52} 113 ${m + 50} C117 ${m + 44} 121 ${m + 36} 126 ${m + 36} C130 ${m + 24} 140 ${m + 16} 138 ${m - 6} C132 ${m + 6} 120 ${m + 10} 112 ${m + 4} C108 ${m + 13} 92 ${m + 13} 88 ${m + 4} C80 ${m + 10} 68 ${m + 6} 62 ${m - 6} Z`, '#ffffff',
+          line(`M76 ${m + 12} C80 ${m + 24} 86 ${m + 32} 92 ${m + 42} M100 ${m + 16} C98 ${m + 32} 102 ${m + 44} 100 ${m + 58} M124 ${m + 12} C120 ${m + 24} 114 ${m + 32} 109 ${m + 42} M88 ${m + 14} C88 ${m + 22} 92 ${m + 30} 95 ${m + 36}`, 2, '#c4d2e4'), 3.6)
+        + both(`M99 ${ny + 5} C91 ${ny + 1} 80 ${ny + 4} 73 ${ny + 1} C74 ${ny + 10} 91 ${ny + 14} 99 ${ny + 5} Z`, d => shape(d, '#ffffff', '', 3)); }
     if (id === 'zvocala') return X.map(x => `<path d="${starPath(x, y + 1, R0 + 4)}" fill="#ffb3d1" fill-opacity=".35" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>`
         + `<path d="${starPath(x, y + 1, R0 + 1)}" fill="none" stroke="#e86aa0" stroke-width="1.6" stroke-linejoin="round"/>`).join('')
       + line(`M${X[0] + R0 + 1} ${y - 2} Q100 ${y - 8} ${X[1] - R0 - 1} ${y - 2}`, 3);
@@ -434,6 +451,9 @@
         + `<path d="M${a} ${y} C${a} ${y - 19} ${a + 12} ${y - 19} ${m} ${y - 18} C${b - 12} ${y - 19} ${b} ${y - 19} ${b} ${y} C${b} ${y + 16} ${b - 10} ${y + 17} ${m + 13} ${y + 15} C${m + 6} ${y + 14} ${m + 5} ${y + 7} ${m} ${y + 7} C${m - 5} ${y + 7} ${m - 6} ${y + 14} ${m - 13} ${y + 15} C${a + 10} ${y + 17} ${a} ${y + 16} ${a} ${y} Z" fill="#7fc8ff" fill-opacity=".5" stroke="${OL}" stroke-width="7" stroke-linejoin="round"/>`
         + `<path d="M${a} ${y} C${a} ${y - 19} ${a + 12} ${y - 19} ${m} ${y - 18} C${b - 12} ${y - 19} ${b} ${y - 19} ${b} ${y} C${b} ${y + 16} ${b - 10} ${y + 17} ${m + 13} ${y + 15} C${m + 6} ${y + 14} ${m + 5} ${y + 7} ${m} ${y + 7} C${m - 5} ${y + 7} ${m - 6} ${y + 14} ${m - 13} ${y + 15} C${a + 10} ${y + 17} ${a} ${y + 16} ${a} ${y} Z" fill="none" stroke="#fdfcf3" stroke-width="2.6" stroke-linejoin="round"/>`
         + `<path d="M${a + 8} ${y - 4} L${a + 17} ${y - 12} M${m + 14} ${y - 6} L${m + 21} ${y - 12}" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".85"/>`; }
+    // srčkasta očala
+    if (id === 'srcki') { const srce = (x, k) => `M${x} ${y + 13 * k} C${x - 19 * k} ${y + 1 * k} ${x - 15 * k} ${y - 14 * k} ${x - 6 * k} ${y - 12 * k} C${x - 2 * k} ${y - 11 * k} ${x} ${y - 7 * k} ${x} ${y - 6 * k} C${x} ${y - 7 * k} ${x + 2 * k} ${y - 11 * k} ${x + 6 * k} ${y - 12 * k} C${x + 15 * k} ${y - 14 * k} ${x + 19 * k} ${y + 1 * k} ${x} ${y + 13 * k} Z`;
+      return line(`M${X[0] + 16} ${y - 4} Q${(X[0] + X[1]) / 2} ${y - 9} ${X[1] - 16} ${y - 4}`, 3.4) + X.map(x => `<path d="${srce(x, 1.32)}" fill="#ff8fb0" fill-opacity=".38" stroke="${OL}" stroke-width="6.4" stroke-linejoin="round"/><path d="${srce(x, 1.32)}" fill="none" stroke="#e8504a" stroke-width="3" stroke-linejoin="round"/><path d="M${x - 11} ${y - 6} L${x - 7} ${y - 10}" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`).join(''); }
     if (id === 'monokel') return `<circle cx="${X[1]}" cy="${y}" r="${R0 + 1}" fill="rgba(255,255,255,.18)" stroke="#d9a63a" stroke-width="4"/><circle cx="${X[1]}" cy="${y}" r="${R0 + 1}" fill="none" stroke="${OL}" stroke-width="1.4"/>`
       + `<path d="M${X[1] + R0} ${y + 4} C${X[1] + R0 + 8} ${y + 20} ${X[1] + R0 - 2} ${y + 34} ${X[1] + R0 + 6} ${y + 44}" fill="none" stroke="#d9a63a" stroke-width="2" stroke-dasharray="3 2.4"/>`
       + `<path d="M${X[1] - 5} ${y - 6} L${X[1] - 1} ${y - 9}" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`;
@@ -503,7 +523,7 @@
     const hat = sp.hatY ? `<g transform="translate(0 ${sp.hatY})">${accHead(eq.glava)}</g>` : accHead(eq.glava);
     const eyesS = eyes(pet.eyes, eyeX[0], eyeX[1], eyeY, eyeR), over = noEars && sp.bumps;
     const headAll = (noEars ? '' : sp.ears || '') + headS + cheeks + sp.face + (over ? hat + sp.bumps : '') + eyesS
-      + accFace(eq.obraz, eyeY, 8, eyeX) + (over ? '' : hat);
+      + accFace(eq.obraz, eyeY, 8, eyeX, pet.species) + (over ? '' : hat);
     // glavo povečamo okoli vratu (100, 110)
     const k = head || 1;
     return (sp.back || '') + body + legs + (sp.over || '') + accNeck(eq.vrat)
@@ -689,7 +709,7 @@
 
   /* Visok klobuk ali rog bi segel čez zgornji rob platna: tako žival narišemo malo manjšo (tla ostanejo na y 186).
      HAT_TOP = zgornji rob predmeta na navadni glavi; žabica ga nosi 16 višje. */
-  const HAT_TOP = { carklobuk: -13, cilinder: 0, celada: 12, baretka: 6, kapa: 14, kapacof: -4, rogovcki: 0, nausniki: 26 };
+  const HAT_TOP = { carklobuk: -13, cilinder: 0, celada: 12, baretka: 6, kapa: 14, kapacof: -4, rogovcki: 0, nausniki: 26, zvezdokrog: -12 };
   function fit(pet) {
     const h = (pet.equip || {}).glava, hides = ACC[h] && ACC[h].hidesEars;
     const top = Math.min(h in HAT_TOP ? HAT_TOP[h] - (pet.species === 'zaba' ? 16 : 0) : 0, pet.species === 'samorog' && !hides ? -5 : 0);
