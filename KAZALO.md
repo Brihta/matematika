@@ -9,7 +9,7 @@ Lokalno so na Macu v `~/Documents/Shared_documents/GitHub/<mapa>`.
 ## Glavno (baza učencev)
 | Program | Spletni naslov | Repozitorij (mapa) | Znanje |
 |---|---|---|---|
-| **Brihta-MAT**: poštevanka, Do 20, album, ljubljenček, nagajivci | brihta.github.io/matematika | Brihta/matematika (`matematika`) | `matematika/CLAUDE.md` |
+| **Brihta-MAT**: poštevanka, Do 20, Računi do 100 (Vzpon), album, ljubljenček, nagajivci | brihta.github.io/matematika | Brihta/matematika (`matematika`) | `matematika/CLAUDE.md` |
 | **Brihta Šola**: portal, gradiva, kvizi | brihta.github.io/sola | Brihta/sola (`sola`) | `sola/CLAUDE.md` |
 | **Moja besedila**: pisanje in popravljanje besedil | brihta.github.io/sola/pisanje-besedil | Brihta/sola (`sola/pisanje-besedil`) | `sola/pisanje-besedil/CLAUDE.md` |
 

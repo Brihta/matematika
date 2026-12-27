@@ -143,6 +143,14 @@ na vse te strani, zato bodi previden.
   svojo hišo«; po tekmovanju »+57 točk za Volkove«; v Moji hiši (lik.html `bitkaHtml`). Zmagovalec prejšnjega tedna
   (`hise_zmagovalec`, za vse obiskovalce) obarva Brihto: `<html class="hz hz-<hiša>">`, pasica, grb ob sovi. pik5 ne šteje v javne točke.
   Enkrat na teden (localStorage `brihta_bh_teden_<pon>_<id>`) okno: čestitka zmagovalni hiši, drugim spodbuda.
+- `racuni100.js`: **Računi do 100, »Vzpon do 100«** (noč 27. 12. 2026) za 5. razred: 90 sekund, 8 taborov (od lahkih računov do oklepajev), metri
+  za vsak pravilen račun, 14 vrhov od Šmarne gore naprej. Strežnik izbere račune in vzpon ponovi po istih pravilih (`gamifikacija/zagon-sql/30-racuni-do-100.sql`,
+  zagnano 27. 12. 2026; test `test-racuni-100.mjs`), aplikacija pošlje samo odgovore. Cekini (`reason = 'racuni100'`): 3 na vzpon (največ 5 na dan), +5 rekord,
+  +10 nov vrh; tedensko 25/20/15 na lestvicah Vzpon, Napredek, Vztrajnost (vsak največ eno nagrado) in 10 za vsaj 3 dni. pik5 vidi vedno, drugim se odpre
+  4. 1. 2027 (`racuni100_config.starts`). Izklop: `update racuni100_config set starts = '2099-01-01'`.
+- **Nagajivci pozimi** (noč 27. 12. 2026): četrti nagajivec Zmrzko, stopnje za vse, začetna stopnja glede na najboljšo, pečati (stopnje 2/4/6/8), naslednji cilj.
+  Baza `gamifikacija/zagon-sql/29-nagajivci-zima.sql` (test `test-nagajivci-zima.mjs`): zažene se OB objavi; do 4. 1. samo pik5. Nova koda deluje tudi s staro bazo.
+  Nazaj: zaženi `supabase_nagajivec.sql`.
 - `navodila.html`, `listki.html`, `plakat.html`: gradiva za učitelje in tisk.
 - Učiteljev list »Natisni« (poštevanke, `printSheet` v script.js): pod tabelo je **Analiza za učitelja** iz `get_class_facts`
   (najtežji računi × in ÷, pravilno a počasi, po poštevankah, po učencih z ⚠). Stolpec % in ločeni kvadratki »ne zna« (prečrtano)
