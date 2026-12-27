@@ -30,8 +30,10 @@
   const TWIST = {
     kujavka: 'Godrnjava Greta zastavlja uganke: »7 + ? = 10«. Rešena uganka je dvojni strel.',
     bahac: 'Bahač ima ščit. Trije pravilni odgovori zapored ga razbijejo – potem vsak strel zadene.',
-    sluzko: 'Sluzko meče sluz na račun in na tipke. Obriši jo z dotikom ali preslednico – ali počakaj, da spolzi dol.'
+    sluzko: 'Sluzko meče sluz na račun in na tipke. Obriši jo z dotikom ali preslednico – ali počakaj, da spolzi dol.',
+    zmrzko: 'Zmrzko je iz ledu. Trije pravilni zapored so ognjeni strel, ki led topi dvojno. Po napaki začneš znova.'
   };
+  const OGENJ = 3;                   // Zmrzko: vsak tretji pravilen zapored je ognjeni strel
   const SHIELD_MS = 10000;           // Bahačev ščit je razbit toliko časa
   const SLIME_MS = [8000, 12000];    // Sluzko zasluzi tipko na 8–12 s
   const SPLAT_MS = [7000, 10000];    // … in vrže sluz na račun na 7–10 s
@@ -64,6 +66,7 @@
   .ng-code { font-size: 2.6rem; font-weight: 900; letter-spacing: .25em; line-height: 1.1; }
   .ng-hint { font-size: .8rem; font-weight: 600; color: var(--g-muted, #5d6b52); }
   .ng-bosses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .ng-bosses.stirje { grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); }
   .ng-boss { position: relative; border: 2px solid var(--g-sand-2, #ecd9bc); border-radius: 16px; background: var(--g-cream, #fdfcf3); padding: 4px 4px 8px;
     cursor: pointer; font: 800 .9rem inherit; font-family: inherit; color: var(--g-forest, #05270b); transition: transform .12s, border-color .12s; }
   .ng-boss svg { width: 100%; height: auto; display: block; max-height: 120px; }
@@ -148,6 +151,7 @@
   .ng-cd { font-size: 4.5rem; font-weight: 900; line-height: 1; color: #e8435f; min-height: 4.6rem; }
   .ng-res-art { height: 150px; }
   .ng-res-art svg { height: 100%; width: auto; }
+  .ng-cilj { display: inline-block; margin: 0 0 10px; background: #e6f1fb; color: #173a5e; border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: .86rem; }
   .ng-treat { display: inline-block; margin-top: 8px; background: var(--g-sand, #f6e5cd); border-radius: 999px; padding: 6px 14px; font-weight: 800; }
   /* ploščica na začetnem zaslonu */
   .t-nag { background: linear-gradient(135deg, #ff9a7a, #f2647e); color: #3a0d16; box-shadow: 0 6px 20px rgba(242,100,126,.3); }
@@ -183,6 +187,8 @@
   const active = () => typeof mode !== 'undefined' && mode === 'nagajivec' && screen !== 'home';
   const bossName = id => (BossArt.find(id) || {}).name || 'Nagajivec';
   const me = () => st && st.players.find(p => p.id === st.me);
+  /* Sezona čarovnikov (pred 4. 1. 2027 samo predogled): Zmrzko in pečati na začetnem zaslonu. V boju odloči baza (st.zima). */
+  const zimaOn = () => !!window.BRIHTA_ZIMA || new Date() >= new Date(2027, 0, 4);
   const isHost = () => !!st && st.host === st.me;
   const hostName = () => { const h = st && st.players.find(p => p.id === st.host); return h ? esc(h.name) : 'gostitelj'; };
   const petSvg = (pet, o = {}) => pet ? PetArt.draw(pet, pet.stage, o) : '';
@@ -245,7 +251,7 @@
   function renderStart(msg) {
     view = 'start'; st = null; overlayOff();
     const a = area(); if (!a) return;
-    const hero = `<div class="ng-hero">${BossArt.group()}</div>`;
+    const zima = zimaOn(), hero = `<div class="ng-hero">${BossArt.group({ zima })}</div>`;
     if (!profile || !window.bossAllowed) {
       a.innerHTML = `<div class="ng-card">${hero}<h2>Odženi nagajivce!</h2>
         <p class="ng-rules">Ljubljenčki skupaj premagajo nagajivca – vsak pravilen račun je strel.</p>
@@ -278,7 +284,8 @@
     const r = await supabaseRPC('boss_trophies', { p_student: profile.id });
     const el = $('ngTrophies'); if (!el || view !== 'start') return;
     if (!Array.isArray(r)) { el.closest('.ng-trophies').remove(); return; }
-    el.innerHTML = BossArt.trophies(r) + (r.length ? '' : '<div class="ng-hint" style="margin-top:6px">Še nobenega – premagaj prvega! 💪</div>');
+    const zima = zimaOn();
+    el.innerHTML = (zima ? `<div class="ng-cilj">🎯 Naslednji cilj: ${BossArt.cilj(r)}</div>` : '') + BossArt.trophies(r, zima) + (r.length ? '' : '<div class="ng-hint" style="margin-top:6px">Še nobenega – premagaj prvega! 💪</div>');
   }
   function petFix() {
     const el = $('ngPetFix'); if (!el || typeof Svet === 'undefined') return;
@@ -398,7 +405,8 @@
   function updateLobby() {
     if (view !== 'lobby' || !st) return;
     const m = me(), mine = m ? m.vote : null;
-    $('ngBosses').innerHTML = BossArt.BOSSES.map(b => `<button class="ng-boss${mine === b.id ? ' on' : ''}" data-vote="${b.id}">
+    $('ngBosses').classList.toggle('stirje', !!st.zima);
+    $('ngBosses').innerHTML = BossArt.list(st.zima).map(b => `<button class="ng-boss${mine === b.id ? ' on' : ''}" data-vote="${b.id}">
         ${BossArt.draw(b.id, 'walk')}${b.name}
         <div class="ng-votes">${st.players.filter(p => p.vote === b.id).map(p => petSvg(p.pet, { viewBox: PetArt.faceBox(p.pet && p.pet.stage) })).join('')}</div>
       </button>`).join('');
@@ -425,7 +433,7 @@
   /* Stopnja naslednjega boja (enako kot boss_start): zmaga +1, poraz −1. */
   function nextStage() {
     const sg = (st && st.stage) || 1;
-    return !st || !st.round ? 1 : st.result === 'win' ? Math.min(8, sg + 1) : st.result === 'lose' ? Math.max(1, sg - 1) : sg;
+    return !st || !st.round ? (st && st.zacetna) || 1 : st.result === 'win' ? Math.min(8, sg + 1) : st.result === 'lose' ? Math.max(1, sg - 1) : sg;
   }
   async function choose(vote, level) {
     const m = me(); if (!m) return;
@@ -502,6 +510,7 @@
           v2, boss: st.boss, stage: v2 ? st.stage || 1 : 1, hits: [], streak: 0,
           weak: v2 ? weakCards(m && m.weak, lvl) : [],
           k: BOSS_K * (v2 ? 1 + .04 * Math.min(7, (st.stage || 1) - 1) : 1),
+          led: v2 && st.boss === 'zmrzko' ? { row: 0 } : null,
           shield: v2 && st.boss === 'bahac' ? { up: true, cracks: 0, back: 0 } : null,
           slime: v2 && st.boss === 'sluzko' ? { key: null, at: Date.now() + 5000, splat: Date.now() + 2500 } : null };
     seen = {};
@@ -531,7 +540,7 @@
         <div class="ng-time" id="ngTime">60</div>
       </div>
       <div class="ng-scene"><svg viewBox="0 16 400 192" xmlns="http://www.w3.org/2000/svg">
-        <ellipse cx="200" cy="214" rx="260" ry="34" fill="#cfe7a6"/>
+        ${st.zima ? '<path d="M0 150 Q70 118 150 146 T400 132 V208 H0 Z" fill="#e3effa"/><path d="M0 176 Q110 160 210 176 T400 172 V208 H0 Z" fill="#fff"/>' : '<ellipse cx="200" cy="214" rx="260" ry="34" fill="#cfe7a6"/>'}
         <rect x="0" y="16" width="${lineX}" height="192" fill="#e8435f" opacity=".06"/>
         <g class="ng-line" id="ngLine">
           <line x1="${lineX}" y1="62" x2="${lineX}" y2="200" stroke="#e8435f" stroke-width="3.5" stroke-dasharray="9 6" stroke-linecap="round"/>
@@ -539,7 +548,7 @@
           <path d="M${lineX} 44 L${lineX + 16} 49 L${lineX} 55 Z" fill="#e8435f" stroke="#4a2733" stroke-width="1.8" stroke-linejoin="round"/>
         </g>
         <g>${pets.join('')}</g>
-        <g id="ngBossG" transform="translate(${BOSS_X0} ${BOSS_Y}) scale(${G.k})"><g id="ngBossIn" class="ng-boss-walk">${BossArt.draw(st.boss, 'walk', { inner: true })}</g>${G.shield ? shieldSvg() : ''}${G.v2 ? BossArt.anger(G.stage) : ''}</g>
+        <g id="ngBossG" transform="translate(${BOSS_X0} ${BOSS_Y}) scale(${G.k})"><g id="ngBossIn" class="ng-boss-walk">${BossArt.draw(st.boss, 'walk', { inner: true })}</g>${G.shield ? shieldSvg() : ''}${G.v2 ? BossArt.anger(G.stage) : ''}${G.led ? `<g id="ngLed" transform="translate(100 ${((196 - BOSS_Y) / G.k).toFixed(1)})">${ledSvg(0)}</g>` : ''}</g>
         <g id="ngBeams"></g>
       </svg></div>
       <div class="ng-tag" id="ngTag"></div>
@@ -557,6 +566,7 @@
       <div class="ng-net" id="ngNet" style="${offline ? '' : 'display:none'}">⚠️ Povezava je prekinjena – računaj naprej.</div>
     </div>`;
     document.querySelectorAll('#ngGrid .keypad-btn').forEach(b => b.addEventListener('click', () => input(b.dataset.d)));
+    window.scrollTo(0, 0);                  // telefon je po gumbu »Začni boj« pomaknjen navzdol, glava bi prekrila srčke
     showQ(); hud();
     G.tick = setInterval(tick, 100);
     schedule(POLL_GAME);
@@ -645,6 +655,7 @@
     } else {
       SFX.wrong(); G.wrong++; G.streak = 0;
       if (G.shield && G.shield.up) { G.shield.cracks = 0; drawShield(); }
+      if (G.led) { G.led.row = 0; drawLed(); }
       if (d) { d.classList.add('wrong'); d.innerHTML = `<span class="keypad-display-text keypad-strike">${esc(G.input)}</span>
         <span class="keypad-display-arrow">→</span><span class="keypad-display-correct">${esc(cur.answer)}</span>`; }
       G.dizzyUntil = Date.now() + DIZZY_MS;
@@ -775,7 +786,9 @@
   function mine() {
     const m = me(); if (!m) return '';
     const c = G && G.round === st.round ? G.correct : m.correct;
-    return `<div class="ng-mine">🎯 Tvoji zadetki: ${c}</div>`;
+    const nov = st.zima && st.result === 'win' && (st.stage || 1) > 1 && [2, 4, 6, 8].includes(st.stage)
+      ? `<div class="ng-cilj" style="margin-top:8px">🏅 Pečat za ${st.stage}. stopnjo je v tvoji zbirki!</div>` : '';
+    return `<div class="ng-mine">🎯 Tvoji zadetki: ${c}</div>${m.late ? '' : nov}`;
   }
   function stageLine(win) {
     const sg = st.stage || 1, nx = win ? Math.min(8, sg + 1) : Math.max(1, sg - 1);
@@ -851,7 +864,22 @@
       drawShield();
       return 0;
     }
+    if (G.led) {
+      G.led.row++;
+      const ogenj = G.led.row % OGENJ === 0;
+      drawLed();
+      if (ogenj) { tag('🔥 Ognjeni strel – led se topi!'); return 2; }
+    }
     return cur.power || 1;
+  }
+  /* Trije plamenčki pod Zmrzkom: koliko pravilnih zapored je do ognjenega strela. */
+  function ledSvg(n) {
+    return [0, 1, 2].map(i => `<path transform="translate(${(i - 1) * 24} 0)" d="M0 -11 C7 -4 8 1 5 6 C3 9 -3 9 -5 6 C-8 1 -3 -2 0 -11 Z" fill="${i < n ? '#ff8a3d' : '#dbe9f6'}" stroke="#4a2733" stroke-width="2" stroke-linejoin="round"/>`).join('');
+  }
+  function drawLed() {
+    const el = $('ngLed'); if (!el || !G || !G.led) return;
+    const n = G.led.row % OGENJ;
+    el.innerHTML = ledSvg(G.led.row && !n ? OGENJ : n);
   }
   /* Sporočilo nad računom ostane vsaj 1,5 s (naslednji račun ga ne zbriše). */
   function tag(t) { const el = $('ngTag'); if (el) el.textContent = t; if (G) G.tagUntil = Date.now() + 1500; }
@@ -925,7 +953,7 @@
 
   /* Vsi trije nagajivci na ploščici na začetnem zaslonu. */
   const hb = $('homeBoss');
-  if (hb) hb.innerHTML = BossArt.group();
+  if (hb) hb.innerHTML = BossArt.group();   // ploščica ostane s tremi (Zmrzka spoznajo v igri)
 
   /* Kdo nagajivca vidi, odloči baza (boss_access: stikalo boss_config.open
      ali preizkuševalec). Brez odgovora ostane skrit. */

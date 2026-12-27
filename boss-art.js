@@ -316,6 +316,58 @@
       + sluzEyes('happy') + sluzFace('happy')
   };
 
+  /* ════════════ ZMRZKO (zima 2026/27) ════════════
+     Čemeren sneženi mož z ledeno krono: premražen in siten, ker ga nihče ne
+     objame. Samo v boju čarovniške sezone (st.zima, 29. korak). */
+  const ICE = '#eef6fd', ICE_D = '#b9d3ea', ICE_B = '#8cc4ee', SCARF = '#3f7fd0', TWIG = '#7a5238', CARROT = '#f28a3a';
+  const zmBall = (x, y, r) => shape(`M${x - r} ${y} a${r} ${r * .94} 0 1 1 ${2 * r} 0 a${r} ${r * .94} 0 1 1 ${-2 * r} 0 Z`, ICE,
+      fill(`M${x + r * .25} ${y - r} C${x + r * 1.1} ${y - r * .5} ${x + r * 1.1} ${y + r * .7} ${x + r * .1} ${y + r} L${x + r * 1.3} ${y + r} L${x + r * 1.3} ${y - r} Z`, ICE_D, .6)
+      + `<ellipse cx="${x - r * .45}" cy="${y - r * .45}" rx="${r * .22}" ry="${r * .32}" fill="#fff" transform="rotate(32 ${x - r * .45} ${y - r * .45})"/>`
+      + `<circle cx="${x - r * .1}" cy="${y + r * .55}" r="${r * .05}" fill="${ICE_D}"/><circle cx="${x + r * .35}" cy="${y + r * .3}" r="${r * .06}" fill="#fff"/>`, 4);
+  /* Veja z rokavico; prsti niso potrebni, rokavica ima palec. */
+  const zmArm = (d, hx, hy) => line(d, 9) + line(d, 4.6, TWIG) + ball(hx, hy, 9, SCARF, 3.2)
+    + `<ellipse cx="${hx - 7}" cy="${hy - 4}" rx="4" ry="5" fill="${SCARF}" stroke="${OL}" stroke-width="2.6"/>` + line(`M${hx - 5} ${hy + 5} q5 3 10 0`, 2, light(SCARF, .6));
+  const zmSnowball = (x, y, r = 10) => ball(x, y, r, '#fff', 3) + fill(`M${x} ${y - r + 2} C${x + r} ${y - r + 2} ${x + r} ${y + r - 2} ${x} ${y + r - 2} Z`, ICE_D, .5);
+  function zmHead(kind, dy = 0) {
+    const Y = y => y + dy;
+    const crown = [[72, 46, 11, -14], [86, 40, 15, -5], [101, 38, 19, 1], [116, 41, 14, 7], [129, 48, 10, 16]].map(([x, y, h, a]) =>
+      `<g transform="rotate(${a} ${x} ${Y(y)})">` + shape(`M${x - 7} ${Y(y + 6)} L${x} ${Y(y - h)} L${x + 7} ${Y(y + 6)} Z`, ICE_B, fill(`M${x} ${Y(y - h)} L${x + 8} ${Y(y + 7)} L${x} ${Y(y + 7)} Z`, '#5aa3dd', .7) + line(`M${x - 3} ${Y(y + 2)} L${x - 1} ${Y(y - h * .4)}`, 1.6, '#fff', .9), 3.2) + '</g>').join('');
+    const coal = (x, y, r = 4.6) => ball(x, y, r, '#33303c', 1.6) + `<circle cx="${x - 1.4}" cy="${y - 1.6}" r="1.3" fill="#fff"/>`;
+    const eyes = kind === 'spin' ? spiral(86, Y(70), 6.5) + spiral(112, Y(70), 6.5)
+      : kind === 'squeeze' ? line(`M80 ${Y(65)} L90 ${Y(70)} L80 ${Y(75)}`, 3) + line(`M118 ${Y(65)} L108 ${Y(70)} L118 ${Y(75)}`, 3)
+      : kind === 'smug' ? line(`M80 ${Y(71)} Q86 ${Y(65)} 92 ${Y(71)}`, 3.2) + line(`M106 ${Y(71)} Q112 ${Y(65)} 118 ${Y(71)}`, 3.2)
+      : coal(86, Y(71)) + coal(112, Y(71));
+    const brows = kind === 'spin' ? '' : kind === 'smug' ? line(`M78 ${Y(59)} Q86 ${Y(55)} 93 ${Y(59)}`, 4, TWIG) + line(`M105 ${Y(59)} Q112 ${Y(55)} 120 ${Y(59)}`, 4, TWIG)
+      : line(`M76 ${Y(58)} L93 ${Y(65)}`, 4.4, TWIG) + line(`M122 ${Y(58)} L105 ${Y(65)}`, 4.4, TWIG);
+    // korenček kaže levo, proti ljubljenčkom
+    const nose = shape(`M99 ${Y(75)} C86 ${Y(74)} 74 ${Y(80)} 64 ${Y(86)} C76 ${Y(88)} 92 ${Y(88)} 100 ${Y(85)} Z`, CARROT, line(`M88 ${Y(78)} l3 4 M79 ${Y(82)} l2 3`, 1.6, dark(CARROT)), 3.2);
+    const mouth = kind === 'smug' ? shape(`M88 ${Y(92)} Q102 ${Y(104)} 116 ${Y(90)} Q102 ${Y(97)} 88 ${Y(92)} Z`, '#33303c', '', 2)
+      : kind === 'spin' ? line(`M92 ${Y(95)} Q97 ${Y(91)} 102 ${Y(95)} Q107 ${Y(99)} 112 ${Y(95)}`, 2.6)
+      : kind === 'squeeze' ? `<ellipse cx="102" cy="${Y(95)}" rx="6" ry="4.5" fill="#33303c"/>`
+      : [[92, 97], [97, 94], [103, 93], [109, 94], [114, 97]].map(([x, y]) => `<circle cx="${x}" cy="${Y(y)}" r="2.3" fill="#33303c"/>`).join('');
+    return crown + zmBall(100, Y(76), 33) + cheek(76, Y(92), 6, 4) + cheek(124, Y(86), 6, 4) + brows + eyes + nose + mouth;
+  }
+  /* Telo, gumbi iz oglja in šal z resami. */
+  const zmBody = (arms, dy = 0) => zmBall(100, 142 + dy, 45)
+    + [130, 146, 162].map(y => ball(96, y + dy, 3.6, '#33303c', 1.6)).join('') + arms;
+  const zmScarf = (dy = 0) => shape(`M68 ${98 + dy} C84 ${110 + dy} 118 ${110 + dy} 134 ${98 + dy} L136 ${110 + dy} C118 ${122 + dy} 82 ${122 + dy} 66 ${110 + dy} Z`, SCARF,
+      line(`M80 ${104 + dy} l-2 10 M100 ${107 + dy} l0 11 M120 ${104 + dy} l2 10`, 4, '#fff', .85), 3.6)
+    + shape(`M118 ${112 + dy} L134 ${108 + dy} L142 ${138 + dy} L127 ${142 + dy} Z`, SCARF, line(`M121 ${122 + dy} l15 -4 M124 ${132 + dy} l15 -4`, 4, '#fff', .85), 3.4);
+  const zmrzko = {
+    walk: () => shadow(54) + zmBody(zmArm('M62 128 C50 124 42 114 40 102', 40, 98) + zmArm('M140 132 C152 138 158 146 160 152', 161, 154))
+      + zmSnowball(30, 86, 11) + zmScarf() + zmHead('angry') + motion(152, 172),
+    hit: () => shadow(58) + `<g transform="rotate(8 100 186)">` + zmBody(zmArm('M62 128 C50 120 46 106 48 94', 48, 90) + zmArm('M140 128 C152 120 156 106 154 94', 154, 90))
+      + zmScarf() + zmHead('squeeze') + `</g>` + zing(102, 82, 62) + zmSnowball(26, 134, 5) + zmSnowball(178, 122, 6),
+    // stopljen v lužo, ven gleda samo glava s šalom
+    down: () => shadow(76)
+      + shape('M22 182 C24 166 56 168 66 162 C84 152 128 152 142 162 C154 170 182 166 182 182 C160 192 46 192 22 182 Z', '#cfe6f8',
+          `<ellipse cx="58" cy="176" rx="16" ry="4" fill="#fff" opacity=".8"/><ellipse cx="150" cy="180" rx="12" ry="3" fill="#fff" opacity=".7"/>`, 4)
+      + ball(44, 180, 3.6, '#33303c', 1.6) + ball(160, 174, 3.6, '#33303c', 1.6)
+      + zmArm('M150 166 C162 160 168 150 168 144', 168, 140) + zmHead('spin', 60) + zmScarf(56) + stars(100, 82, 42),
+    win: () => shadow(54) + zmBody(zmArm('M62 126 C50 112 46 92 50 76', 50, 72) + zmArm('M140 126 C152 112 156 92 152 76', 152, 72))
+      + zmSnowball(50, 54, 10) + zmSnowball(152, 54, 10) + zmScarf() + zmHead('smug')
+  };
+
   /* ════════════ SKUPINSKA SLIKA (ploščica, začetni zaslon igre) ════════════
      Po učiteljevi sliki iz Geminija, a brez verižic in dolarja: Greta se
      prekrižanih rok nasloni na Bahača, Bahač prekrižanih rok gleda vstran,
@@ -355,6 +407,8 @@
     const s = `<g transform="translate(-8 4) rotate(8 100 186) scale(.92)">${gretaCross()}</g>`
       + `<g transform="translate(176 6) scale(.94)">${sluzCool()}</g>`
       + `<g transform="translate(82 -4) scale(1.02)">${bahCrossed('bored')}</g>`;
+    // pozimi se skupini pridruži Zmrzko (o.zima)
+    if (o.zima) return `<svg viewBox="-4 0 484 200" xmlns="http://www.w3.org/2000/svg" class="ba-svg">${s}<g transform="translate(284 4) scale(.94)">${zmrzko.walk()}</g></svg>`;
     if (o.inner) return s;
     return `<svg viewBox="${o.viewBox || '-4 0 380 200'}" xmlns="http://www.w3.org/2000/svg" class="ba-svg">${s}</svg>`;
   }
@@ -364,7 +418,10 @@
     { id: 'bahac',   name: 'Bahač',   art: bahac,   hint: 'velik in bahav' },
     { id: 'sluzko',  name: 'Sluzko',  art: sluzko,  hint: 'sluzast in gnusen' }
   ];
-  const find = id => BOSSES.find(b => b.id === id) || BOSSES[0];
+  /* Zmrzko ni v BOSSES, da ga pred sezono čarovnikov nihče ne vidi. */
+  const ZIMSKI = { id: 'zmrzko', name: 'Zmrzko', art: zmrzko, hint: 'premražen in siten' };
+  const list = zima => zima ? BOSSES.concat(ZIMSKI) : BOSSES;
+  const find = id => list(true).find(b => b.id === id) || BOSSES[0];
 
   /* pose: walk | hit | down | win. o.inner: samo vsebina brez <svg>. */
   function draw(id, pose = 'walk', o = {}) {
@@ -394,20 +451,38 @@
   /* Zbirka premaganih nagajivcev (boss_trophies): za vsakega nagajivca
      največja stopnja in število zmag po ravneh. */
   const LV = { d10: 'Do 10', b20: 'Brez prehoda', pr: 'S prehodom' };
-  function trophies(list) {
-    list = Array.isArray(list) ? list : [];
-    return `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${BOSSES.map(b => {
-      const mine = list.filter(t => t.boss === b.id);
+  /* zima: Zmrzko v zbirki in pečati (bron 2., srebro 4., zlato 6., diamant 8. stopnja). */
+  const PECATI = [[2, 'bronast', '#d99a62'], [4, 'srebrn', '#c3ccd6'], [6, 'zlat', '#f6c945'], [8, 'diamanten', '#7fd3f2']];
+  const pecat = (barva, da) => `<svg viewBox="0 0 24 24" style="width:20px;height:20px;display:inline-block;vertical-align:middle">${star(12, 12.6, 10, da ? barva : '#ece6d8').replace(OL, da ? OL : '#c9bfa8')}</svg>`;
+  function trophies(wins, zima) {
+    wins = Array.isArray(wins) ? wins : [];
+    const all = list(zima);
+    return `<div style="display:grid;grid-template-columns:repeat(${zima ? 'auto-fit,minmax(118px,1fr)' : '3,1fr'});gap:8px">${all.map(b => {
+      const mine = wins.filter(t => t.boss === b.id);
       const best = mine.reduce((m, t) => Math.max(m, t.stage), 0);
+      const seals = `<div aria-label="Pečati: ${PECATI.filter(p => best >= p[0]).length} od 4">${PECATI.map(p => pecat(p[2], best >= p[0])).join('')}</div>`;
       return `<div style="background:#fdfcf3;border-radius:14px;box-shadow:inset 0 0 0 1px #ecd9bc;padding:4px 4px 8px;text-align:center;font-size:.74rem;font-weight:700">
         <div style="${mine.length ? '' : 'filter:grayscale(1);opacity:.35'}">${draw(b.id, mine.length ? 'down' : 'walk', { viewBox: '0 20 200 180' })}</div>
         <div style="font-weight:900;font-size:.84rem">${b.name}</div>
-        ${mine.length ? `<div style="color:#d9465f;font-weight:900">${'★'.repeat(Math.min(best, 8))}</div>`
+        ${zima ? seals : ''}
+        ${mine.length ? (zima ? '' : `<div style="color:#d9465f;font-weight:900">${'★'.repeat(Math.min(best, 8))}</div>`)
           + mine.map(t => `<div style="color:#5d6b52">${LV[t.level] || t.level}: ${t.stage}. st. · ${t.wins}×</div>`).join('')
           : '<div style="color:#5d6b52">Še ne</div>'}
       </div>`;
     }).join('')}</div>`;
   }
+  /* Naslednji cilj zbirke (samo pozimi): najprej nagajivec brez zmage, nato najnižji manjkajoči pečat. */
+  function cilj(wins) {
+    wins = Array.isArray(wins) ? wins : [];
+    const best = id => wins.filter(t => t.boss === id).reduce((m, t) => Math.max(m, t.stage), 0);
+    const all = list(true), nov = all.filter(b => !best(b.id)).pop();
+    if (nov) return `prvič premagaj – ${nov.name}`;
+    for (const [st, ime] of PECATI) {
+      const b = all.find(x => best(x.id) < st);
+      if (b) return `${ime} pečat – ${b.name}, ${st}. stopnja`;
+    }
+    return 'vseh 16 pečatov je že tvojih! 👑';
+  }
 
-  window.BossArt = { draw, group, BOSSES, find, stars, spiral, anger, trophies };
+  window.BossArt = { draw, group, BOSSES, list, find, stars, spiral, anger, trophies, cilj };
 })();
