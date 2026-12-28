@@ -115,6 +115,8 @@
       <polyline points="${POT.map(p => p.join()).join(' ')}" fill="none" stroke="#d9632a" stroke-width="2" stroke-dasharray="5 5" stroke-linejoin="round" stroke-linecap="round"/>
       ${znaki}</svg><div class="lik" style="left:${x / 4}%;top:${(y + 14) / 2.04}%">${lik()}</div></div>`;
   }
+  /* Čarovnik ali čarovnica (Nino, 28. 12. 2026); če lika še ne poznamo, obe obliki. */
+  const sp = (m, z) => { const f = window.albumForm ? albumForm() : ''; return f === 'f' ? z : f === 'm' ? m : `${m}/${z}`; };
   let likS = '';
   function lik() { if (!likS) { try { likS = window.albumHero ? albumHero() : ''; } catch (e) { /* lik se še nalaga */ } } return likS || '<i>🧗</i>'; }
   function premakni(k) { const l = document.querySelector('#r100 .r-odr .lik'); if (!l) return; const [x, y] = tocka(k); l.style.left = x / 4 + '%'; l.style.top = (y + 14) / 2.04 + '%'; }
@@ -142,9 +144,9 @@
       const x = (L.lestvice || {})[tab] || {}, vr = x.vrh || [], j = x.jaz, enota = tab === 'napredek' ? '+' : '';
       const med = ['🥇', '🥈', '🥉'];
       el.innerHTML = `<h2>Lestvice tega tedna</h2><div class="r-tabi" role="tablist">${Object.entries(LEST).map(([k, l]) => `<button type="button" role="tab" aria-selected="${k === tab}" data-l="${k}" class="${k === tab ? 'on' : ''}">${l[0]} ${l[1]}</button>`).join('')}</div>
-        <p class="r-opis">${LEST[tab][2]}</p><div class="r-l">${vr.length ? vr.map((r, i) => `<div class="${r.jaz ? 'jaz' : ''}"><b>${med[i] || i + 1 + '.'}</b><span>${esc(r.ime)}</span><b>${enota}${st(r.x)} m</b></div>`).join('') : '<p class="r-opis">Tu še ni nikogar. Bodi prvi/-a!</p>'}</div>
+        <p class="r-opis">${LEST[tab][2]}</p><div class="r-l">${vr.length ? vr.map((r, i) => `<div class="${r.jaz ? 'jaz' : ''}"><b>${med[i] || i + 1 + '.'}</b><span>${esc(r.ime)}</span><b>${enota}${st(r.x)} m</b></div>`).join('') : `<p class="r-opis">Tu še ni nikogar. Bodi ${sp('prvi', 'prva')}!</p>`}</div>
         ${j && j.manjka > 0 ? `<p class="r-moj">Tvoj rezultat: ${enota}${st(j.x)} m. Do naslednjega mesta še ${st(j.manjka)} m!</p>` : ''}
-        <p class="r-skup">${L.skupaj ? `Skupaj ste ta teden preplezali ${st(L.skupaj)} m${L.skupaj >= 5728 ? `, kot bi šli ${Math.floor(L.skupaj / 2864)}-krat na Triglav` : ''}.` : ''} Nagrade ob koncu tedna: 25, 20 in 15 cekinov za prva tri mesta, 10 cekinov za vse, ki plezate vsaj 3 dni.</p>`;
+        <p class="r-skup">${S.total ? `Skupaj si ${sp('preplezal', 'preplezala')} ${st(S.total)} m${S.total >= 5728 ? `, kot bi ${sp('šel', 'šla')} ${Math.floor(S.total / 2864)}-krat na Triglav` : ''}.` : ''} Nagrade ob koncu tedna: 25, 20 in 15 cekinov za prva tri mesta, 10 cekinov za vse, ki plezate vsaj 3 dni.</p>`;
       el.querySelectorAll('[data-l]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.l; risi(); el.querySelector(`[data-l=${tab}]`).focus(); }));
     };
     risi();

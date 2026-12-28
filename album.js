@@ -116,6 +116,8 @@
 
   /* Cel lik z opremo in lučjo za Areno (vadba.js) in akademijo (l = [stopnja, zvezdice]); '' = ni prijavljenega učenca, sezone ali lika. */
   const luc = () => { try { return window.Akademija ? Akademija.luc() : null; } catch (e) { return null; } };   // čarovna luč (akademija.js)
+  /* Oblika lika: 'm' (čarovnik), 'f' (čarovnica) ali '' (še ni znano), za pravi spol v besedilih. */
+  window.albumForm = () => { try { return (ready() && W().S.look && W().S.look.form) || ''; } catch (e) { return ''; } };
   window.albumHero = l => { if (!active() || !ready()) return ''; const w = W(), S = w.S; return w.hero(S.look, { ...((S.equip && S.equip[S.active]) || {}), __luc: l === undefined ? luc() : l }, '36 -14 440 540', true); };
   window.albumRisi = () => { try { render(); if (ready() && W().S.srv && W().lucNova) W().lucNova(); } catch (e) { /* lik.html se še nalaga */ } };
 
